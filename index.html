@@ -773,6 +773,10 @@
             <label for="dirCycle">دوره پیگیری خودکار (روز)</label>
             <input id="dirCycle" type="number" min="1" value="2" />
           </div>
+          <div class="field">
+            <label for="dirLinkedRef">کد پروژه یا پرونده مرتبط (اختیاری)</label>
+            <input id="dirLinkedRef" dir="ltr" placeholder="PRJ-1405-01 یا LEG-..." />
+          </div>
           <div class="field full">
             <label for="dirDesc">شرح و خروجی مورد انتظار</label>
             <textarea id="dirDesc" rows="2" placeholder="توضیح دقیق دستورکار..."></textarea>
@@ -1001,18 +1005,95 @@
       <div class="card hidden" id="staffContactsCard" style="border-right:4px solid var(--director);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
-            <h2 style="margin:0;">📱 مدیریت شماره تماس همکاران (فقط رئیس اداره)</h2>
-            <p class="muted" style="margin:4px 0 0; font-size:0.84rem;">هر همکار در بله با ارسال شماره تماس ثبت‌شده (بدون رمز) وارد پنل بله خودش می‌شود و برای سایت، کد یک‌بارمصرف در بله دریافت می‌کند. تغییر شماره، اتصال قبلی بله را خودکار لغو می‌کند.</p>
+            <h2 style="margin:0;">مدیریت کارکنان و شماره‌های تماس</h2>
+            <p class="muted" style="margin:4px 0 0; font-size:0.84rem;">افزودن، اصلاح، غیرفعال‌سازی یا حذف همکاران فقط در اختیار رئیس اداره است. با تغییر شماره یا غیرفعال‌سازی، اتصال قبلی بله خودکار لغو می‌شود.</p>
           </div>
-          <button type="button" class="btn btn-primary" id="btnLoadStaffContacts">به‌روزرسانی لیست</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-director" id="btnAddStaffOpen">+ افزودن کارمند</button>
+            <button type="button" class="btn btn-outline" id="btnLoadStaffContacts">به‌روزرسانی</button>
+          </div>
         </div>
         <div style="overflow-x:auto; margin-top:10px;">
           <table>
             <thead>
-              <tr><th>کد</th><th>نام</th><th>سمت</th><th>وضعیت بله</th><th>رمز سایت</th><th>شماره موبایل</th><th>ذخیره</th></tr>
+              <tr><th>کد</th><th>نام</th><th>سمت</th><th>موبایل</th><th>وضعیت</th><th>بله</th><th>عملیات</th></tr>
             </thead>
             <tbody id="staffContactsBody"><tr><td colspan="7" class="muted">در حال بارگذاری...</td></tr></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Modal افزودن / اصلاح کارمند (فقط رئیس اداره) -->
+      <div id="staffEditModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:103; overflow-y:auto;">
+        <div class="card" style="max-width:560px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 id="seModalTitle" style="margin:0;">افزودن کارمند جدید</h2>
+            <button type="button" class="btn btn-outline" id="btnCloseSe" style="padding:4px 10px;">بستن</button>
+          </div>
+          <input type="hidden" id="seStaffId" />
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="seFullName">نام و نام خانوادگی *</label>
+              <input id="seFullName" placeholder="مثال: خانم سمانه بختیاری" />
+            </div>
+            <div class="field">
+              <label for="seMobile">شماره موبایل</label>
+              <input id="seMobile" dir="ltr" placeholder="09111234567" />
+            </div>
+            <div class="field full">
+              <label for="seRoleTitle">سمت / عنوان شغلی *</label>
+              <input id="seRoleTitle" placeholder="مثال: کارشناس مسکن، معاملات ثانویه و استعلام فرم ج" />
+            </div>
+            <div class="field">
+              <label for="seEmail">ایمیل</label>
+              <input id="seEmail" dir="ltr" placeholder="اختیاری" />
+            </div>
+            <div class="field">
+              <label for="seFocus">حوزه تمرکز</label>
+              <select id="seFocus">
+                <option value="امورات متقاضی محور">امورات متقاضی محور</option>
+                <option value="امورات جاری">امورات جاری</option>
+                <option value="پروژه‌ها">پروژه‌ها</option>
+                <option value="پاسخگویی">پاسخگویی</option>
+                <option value="ترکیبی">ترکیبی</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="seSkills">تخصص‌ها</label>
+              <input id="seSkills" dir="ltr" placeholder="housing_applicants|secondary_sales|form_j" />
+              <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="housing_applicants" style="padding:2px 7px; font-size:0.72rem;">مسکن/متقاضیان</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="secondary_sales" style="padding:2px 7px; font-size:0.72rem;">معاملات ثانویه</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="form_j" style="padding:2px 7px; font-size:0.72rem;">فرم ج</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="youth_housing" style="padding:2px 7px; font-size:0.72rem;">جوانی جمعیت</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="property" style="padding:2px 7px; font-size:0.72rem;">املاک</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="surveying" style="padding:2px 7px; font-size:0.72rem;">نقشه‌برداری</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="legal" style="padding:2px 7px; font-size:0.72rem;">حقوقی</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="road" style="padding:2px 7px; font-size:0.72rem;">راه</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="executive_projects" style="padding:2px 7px; font-size:0.72rem;">پروژه اجرایی</button>
+                <button type="button" class="btn btn-outline se-skill-chip" data-sk="office_admin" style="padding:2px 7px; font-size:0.72rem;">دبیرخانه</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="seBackup">کارشناس جانشین</label>
+              <select id="seBackup"><option value="">—</option></select>
+            </div>
+            <div class="field">
+              <label for="seMaxCases">سقف پرونده همزمان</label>
+              <input id="seMaxCases" type="number" min="0" value="15" />
+            </div>
+            <div class="field full">
+              <label for="seNotes">توضیحات</label>
+              <input id="seNotes" placeholder="اختیاری" />
+            </div>
+            <div class="field full">
+              <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.84rem;">
+                <input id="seActive" type="checkbox" checked style="width:auto; min-height:auto;" />
+                <span>فعال در صف ارجاع</span>
+              </label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-director" id="btnSaveSe" style="width:100%;">ذخیره اطلاعات کارمند</button>
         </div>
       </div>
 
@@ -1758,6 +1839,218 @@
     </div>
   </div>
 
+  <!-- Modal اختصاصی ثبت اقدام و خط زمانی پروژه -->
+  <div id="projectActionModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:102; overflow-y:auto;">
+    <div class="card" style="max-width:680px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">🏗 اقدامات و خط زمانی پروژه <span id="paRefId" dir="ltr"></span></h2>
+        <button type="button" class="btn btn-outline" id="btnClosePa" style="padding:4px 10px;">بستن</button>
+      </div>
+      <div id="paChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="btn btn-primary pa-chip" data-pa="جلسه" style="padding:4px 10px; font-size:0.78rem;">جلسه</button>
+        <button type="button" class="btn btn-outline pa-chip" data-pa="مکاتبه" style="padding:4px 10px; font-size:0.78rem;">مکاتبه</button>
+        <button type="button" class="btn btn-outline pa-chip" data-pa="پیگیری تلفنی" style="padding:4px 10px; font-size:0.78rem;">پیگیری تلفنی</button>
+        <button type="button" class="btn btn-outline pa-chip" data-pa="مراجعه به دستگاه" style="padding:4px 10px; font-size:0.78rem;">مراجعه به دستگاه</button>
+        <button type="button" class="btn btn-outline pa-chip" data-pa="بازدید میدانی" style="padding:4px 10px; font-size:0.78rem;">بازدید میدانی</button>
+        <button type="button" class="btn btn-outline pa-chip" data-pa="پیگیری اعتبار/تخصیص" style="padding:4px 10px; font-size:0.78rem;">اعتبار/تخصیص</button>
+        <button type="button" class="btn btn-outline pa-chip" data-pa="پیگیری معارض/انشعاب" style="padding:4px 10px; font-size:0.78rem;">معارض/انشعاب</button>
+        <button type="button" class="btn btn-outline pa-chip" data-pa="پیگیری پیمانکار" style="padding:4px 10px; font-size:0.78rem;">پیگیری پیمانکار</button>
+        <button type="button" class="btn btn-outline pa-chip" data-pa="دستورکار/تصمیم" style="padding:4px 10px; font-size:0.78rem;">دستورکار/تصمیم</button>
+      </div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="paOrigin">منشأ اقدام</label>
+          <select id="paOrigin">
+            <option value="اقدام کارشناس">اقدام کارشناس</option>
+            <option value="دستورکار رئیس">دستورکار رئیس</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="paAgency">نهاد / پیمانکار مرتبط</label>
+          <input id="paAgency" placeholder="مثال: اداره برق، فرمانداری، پیمانکار" />
+        </div>
+        <div class="field">
+          <label for="paContact">مخاطب / شخص طرف گفتگو</label>
+          <input id="paContact" placeholder="نام یا سمت (اختیاری)" />
+        </div>
+        <div class="field">
+          <label for="paOutcomeStatus">وضعیت نتیجه *</label>
+          <select id="paOutcomeStatus">
+            <option value="انجام شد">انجام شد</option>
+            <option value="در انتظار پاسخ">در انتظار پاسخ</option>
+            <option value="موافقت شد">موافقت شد</option>
+            <option value="تجدید/موکول شد">تجدید / موکول شد</option>
+            <option value="رد/عدم همکاری">رد / عدم همکاری</option>
+            <option value="نیاز به ورود رئیس">🚨 نیاز به ورود رئیس</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="paSummary">شرح کوتاه اقدام *</label>
+          <textarea id="paSummary" rows="2" placeholder="چه کاری انجام شد؟"></textarea>
+        </div>
+        <div class="field full">
+          <label for="paOutcome">نتیجه اقدام *</label>
+          <input id="paOutcome" placeholder="خلاصه خروجی یا تعهد طرف مقابل" />
+        </div>
+        <div class="field">
+          <label for="paStatus">وضعیت جدید پروژه</label>
+          <select id="paStatus">
+            <option value="">بدون تغییر</option>
+            <option value="در حال اجرا">در حال اجرا</option>
+            <option value="کند/نیازمند پیگیری">نیازمند پیگیری</option>
+            <option value="متوقف/گلوگاه">متوقف/گلوگاه</option>
+            <option value="تحویل موقت">تحویل موقت</option>
+            <option value="تکمیل شده">تکمیل شده</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="paPct">درصد پیشرفت جدید</label>
+          <input id="paPct" type="number" min="0" max="100" placeholder="مثلاً 45" />
+        </div>
+        <div class="field">
+          <label for="paNextDate">موعد پیگیری بعدی</label>
+          <input id="paNextDate" dir="ltr" placeholder="1405/10/20" />
+        </div>
+        <div class="field">
+          <label for="paLetterNo">شماره نامه</label>
+          <input id="paLetterNo" dir="ltr" placeholder="اختیاری" />
+        </div>
+        <div class="field">
+          <label for="paDirId">دستورکار مرتبط</label>
+          <input id="paDirId" dir="ltr" placeholder="DIR-... (اختیاری)" />
+        </div>
+        <div class="field" style="justify-content:end;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.82rem;">
+            <input id="paCloseDir" type="checkbox" style="width:auto; min-height:auto;" />
+            <span>بستن دستورکار مرتبط</span>
+          </label>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnSavePa" style="width:100%; margin-bottom:14px;">ثبت اقدام پروژه</button>
+      <div style="border-top:1px solid var(--line); padding-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:0.9rem; color:var(--muted);">خط زمانی اقدامات قبلی</h3>
+          <div id="paStatsBar" style="display:flex; gap:5px; flex-wrap:wrap; font-size:0.74rem;"></div>
+        </div>
+        <div id="paTimelineList" class="muted">در حال بارگذاری...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal اختصاصی ثبت اقدام و خط زمانی پرونده حقوقی -->
+  <div id="legalActionModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:102; overflow-y:auto;">
+    <div class="card" style="max-width:680px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">⚖️ اقدامات و خط زمانی پرونده حقوقی <span id="laRefId" dir="ltr"></span></h2>
+        <button type="button" class="btn btn-outline" id="btnCloseLa" style="padding:4px 10px;">بستن</button>
+      </div>
+      <div id="laChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="btn btn-primary la-chip" data-la="جلسه دادرسی" style="padding:4px 10px; font-size:0.78rem;">جلسه دادرسی</button>
+        <button type="button" class="btn btn-outline la-chip" data-la="مراجعه به دادگاه/شعبه" style="padding:4px 10px; font-size:0.78rem;">مراجعه به دادگاه</button>
+        <button type="button" class="btn btn-outline la-chip" data-la="پیگیری تلفنی" style="padding:4px 10px; font-size:0.78rem;">پیگیری تلفنی</button>
+        <button type="button" class="btn btn-outline la-chip" data-la="لایحه/دفاعیه" style="padding:4px 10px; font-size:0.78rem;">لایحه/دفاعیه</button>
+        <button type="button" class="btn btn-outline la-chip" data-la="مکاتبه/استعلام" style="padding:4px 10px; font-size:0.78rem;">مکاتبه/استعلام</button>
+        <button type="button" class="btn btn-outline la-chip" data-la="مراجعه به دستگاه" style="padding:4px 10px; font-size:0.78rem;">مراجعه به دستگاه</button>
+        <button type="button" class="btn btn-outline la-chip" data-la="ابلاغیه/اخطاریه" style="padding:4px 10px; font-size:0.78rem;">ابلاغیه/اخطاریه</button>
+        <button type="button" class="btn btn-outline la-chip" data-la="پیگیری اجرا" style="padding:4px 10px; font-size:0.78rem;">پیگیری اجرا</button>
+        <button type="button" class="btn btn-outline la-chip" data-la="رأی/قرار/تصمیم" style="padding:4px 10px; font-size:0.78rem;">رأی/قرار/تصمیم</button>
+      </div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="laOrigin">منشأ اقدام</label>
+          <select id="laOrigin">
+            <option value="اقدام کارشناس">اقدام کارشناس</option>
+            <option value="دستورکار رئیس">دستورکار رئیس</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="laLetterNo">شماره نامه / کلاسه</label>
+          <input id="laLetterNo" dir="ltr" placeholder="اختیاری" />
+        </div>
+        <div class="field">
+          <label for="laAgency">شعبه / مرجع / دستگاه</label>
+          <input id="laAgency" placeholder="مثال: شعبه ۳، ثبت اسناد، اجرای احکام" />
+        </div>
+        <div class="field">
+          <label for="laContact">مخاطب / دفتر شعبه</label>
+          <input id="laContact" placeholder="نام قاضی/مدیر دفتر/کارشناس (اختیاری)" />
+        </div>
+        <div class="field full">
+          <label for="laOutcomeStatus">وضعیت نتیجه *</label>
+          <select id="laOutcomeStatus">
+            <option value="انجام شد">انجام شد</option>
+            <option value="در انتظار پاسخ">در انتظار پاسخ / نوبت شعبه</option>
+            <option value="موافقت شد">موافقت / قرار به نفع اداره</option>
+            <option value="تجدید/موکول شد">تجدید وقت / موکول شد</option>
+            <option value="رد/عدم همکاری">رد / اخطار / عدم همکاری</option>
+            <option value="نیاز به ورود رئیس">🚨 نیاز به ورود رئیس</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="laSummary">شرح کوتاه اقدام حقوقی *</label>
+          <textarea id="laSummary" rows="2" placeholder="چه دفاعیه، مراجعه، تماس یا استعلامی انجام شد؟"></textarea>
+        </div>
+        <div class="field full">
+          <label for="laOutcome">نتیجه اقدام *</label>
+          <input id="laOutcome" placeholder="خلاصه خروجی یا دستور قاضی/شعبه" />
+        </div>
+        <div class="field">
+          <label for="laStage">مرحله جدید پرونده</label>
+          <select id="laStage">
+            <option value="">بدون تغییر</option>
+            <option value="جمع‌آوری مستندات">جمع‌آوری مستندات</option>
+            <option value="تنظیم لایحه">تنظیم لایحه</option>
+            <option value="دادرسی بدوی">دادرسی بدوی</option>
+            <option value="تجدیدنظر">تجدیدنظر</option>
+            <option value="اجرای احکام">اجرای احکام</option>
+            <option value="مختومه">مختومه</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="laStatus">وضعیت جدید</label>
+          <select id="laStatus">
+            <option value="">بدون تغییر</option>
+            <option value="جاری">جاری</option>
+            <option value="نیازمند توجه فوری">نیازمند توجه فوری</option>
+            <option value="مختومه">مختومه</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="laNextDate">موعد حقوقی بعدی</label>
+          <input id="laNextDate" dir="ltr" placeholder="1405/10/25" />
+        </div>
+        <div class="field">
+          <label for="laDeadlineType">نوع موعد</label>
+          <select id="laDeadlineType">
+            <option value="">بدون تغییر</option>
+            <option value="جلسه رسیدگی">جلسه رسیدگی</option>
+            <option value="مهلت لایحه">مهلت لایحه</option>
+            <option value="مهلت تجدیدنظر">مهلت تجدیدنظر</option>
+            <option value="پیگیری اجرا">پیگیری اجرا</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="laDirId">دستورکار مرتبط</label>
+          <input id="laDirId" dir="ltr" placeholder="DIR-... (اختیاری)" />
+        </div>
+        <div class="field" style="justify-content:end;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.82rem;">
+            <input id="laCloseDir" type="checkbox" style="width:auto; min-height:auto;" />
+            <span>بستن دستورکار مرتبط</span>
+          </label>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnSaveLa" style="width:100%; margin-bottom:14px;">ثبت اقدام حقوقی</button>
+      <div style="border-top:1px solid var(--line); padding-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <h3 style="margin:0; font-size:0.9rem; color:var(--muted);">خط زمانی محرمانه پرونده</h3>
+          <div id="laStatsBar" style="display:flex; gap:5px; flex-wrap:wrap; font-size:0.74rem;"></div>
+        </div>
+        <div id="laTimelineList" class="muted">در حال بارگذاری...</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal مشاهده و دانلود امن مدارک بارگذاری‌شده پرونده (بدون نیاز به اکانت گوگل) -->
   <div id="reqDocsModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:101; overflow-y:auto;">
     <div class="card" style="max-width:620px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
@@ -1774,7 +2067,7 @@
   <div id="liveModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:99; overflow-y:auto;">
     <div class="card" style="max-width:480px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="margin:0;">ورود به پنل مدیریت / همکاران</h2>
+        <h2 style="margin:0;">ورود به سامانه</h2>
         <button type="button" class="btn btn-outline" id="btnCloseLive" style="padding:4px 10px;">بستن</button>
       </div>
       <div style="display:flex; gap:6px; margin-bottom:12px;">
@@ -1786,16 +2079,16 @@
       <div id="loginStaffPane">
         <form id="stfLoginForm" autocomplete="on">
           <div class="field" style="margin-bottom:8px;">
-            <label for="stfIdent">شماره موبایل یا کد پرسنلی (همکاران و رئیس اداره)</label>
+            <label for="stfIdent">شماره موبایل یا کد پرسنلی</label>
             <input id="stfIdent" name="username" autocomplete="username" dir="ltr" placeholder="0902... یا STF-03" />
           </div>
           <div class="field" style="margin-bottom:8px;">
-            <label for="stfPassword">رمز شخصی (برای ورودهای بعدی)</label>
-            <input id="stfPassword" name="password" type="password" autocomplete="current-password" dir="ltr" placeholder="اگر رمز تنظیم نکرده‌اید از کد بله استفاده کنید" />
+            <label for="stfPassword">رمز شخصی</label>
+            <input id="stfPassword" name="password" type="password" autocomplete="current-password" dir="ltr" placeholder="رمز عبور" />
           </div>
           <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem; color:var(--ink); margin-bottom:10px; cursor:pointer; user-select:none;">
             <input id="stfRememberMe" type="checkbox" style="width:auto; min-height:auto; accent-color:var(--brand);" />
-            <span>مرا به خاطر بسپار (روی همین دستگاه تا ۳۰ روز)</span>
+            <span>مرا به خاطر بسپار</span>
           </label>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
             <button type="submit" class="btn btn-primary" id="btnStfLoginPw" style="flex:1;">ورود با رمز</button>
@@ -1803,7 +2096,7 @@
           </div>
         </form>
         <div id="stfOtpArea" class="hidden" style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px;">
-          <div class="muted" style="font-size:0.82rem; margin-bottom:6px;">کد ۶ رقمی ارسال‌شده به پیام‌رسان بله شخصی شما (اعتبار ۵ دقیقه):</div>
+          <div class="muted" style="font-size:0.82rem; margin-bottom:6px;">کد ۶ رقمی ارسال‌شده به پیام‌رسان بله:</div>
           <div style="display:flex; gap:8px;">
             <input id="stfOtpCode" dir="ltr" maxlength="6" placeholder="123456" style="flex:1;" />
             <button type="button" class="btn btn-primary" id="btnStfVerifyOtp">تایید و ورود</button>
@@ -1819,13 +2112,13 @@
           <input id="liveKey" type="password" dir="ltr" placeholder="ADM-..." />
         </div>
         <details style="margin-bottom:12px; font-size:0.82rem; color:var(--muted);">
-          <summary style="cursor:pointer;">تنظیمات پیشرفته سرور (مهاجرت به سرور پشتیبان)</summary>
+          <summary style="cursor:pointer;">تنظیمات پیشرفته سرور</summary>
           <div class="field" style="margin-top:8px;">
             <label for="liveUrl">نشانی API سرور</label>
             <input id="liveUrl" dir="ltr" value="https://script.google.com/macros/s/AKfycbzdR1DGYm585gU0oQENZYH7N9CmDvUJ62HSXSe4ojgq7Ek6klz_3hvcYxaDMDHVkBMw9A/exec" />
           </div>
         </details>
-        <button type="button" class="btn btn-director" id="btnConnectLive" style="width:100%;">ورود رئیس اداره (دسترسی کامل)</button>
+        <button type="button" class="btn btn-director" id="btnConnectLive" style="width:100%;">ورود رئیس اداره</button>
       </div>
     </div>
   </div>
@@ -1833,8 +2126,8 @@
   <!-- Modal تنظیم / تغییر رمز شخصی همکار -->
   <div id="setPwModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:100; overflow-y:auto;">
     <div class="card" style="max-width:420px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
-      <h2 style="margin-top:0;">🔑 تنظیم رمز شخصی ورود به سایت</h2>
-      <p class="muted" style="font-size:0.84rem;">برای ورودهای بعدی بدون نیاز به کد بله، یک رمز شخصی (حداقل ۶ کاراکتر) تعیین کنید. در صورت فراموشی، همیشه می‌توانید دوباره با کد یک‌بارمصرف بله وارد شوید.</p>
+      <h2 style="margin-top:0;">🔑 تنظیم رمز شخصی</h2>
+      <p class="muted" style="font-size:0.84rem;">یک رمز حداقل ۶ کاراکتری تعیین کنید. در صورت فراموشی، همیشه می‌توانید دوباره با کد یک‌بارمصرف بله وارد شوید.</p>
       <div class="field" style="margin-bottom:10px;">
         <label for="newStfPw">رمز جدید *</label>
         <input id="newStfPw" type="password" dir="ltr" placeholder="حداقل ۶ کاراکتر" />
@@ -2554,29 +2847,120 @@
         } catch (err) { alert(err.message); }
       };
 
+      let staffContactsCache = [];
+      function isCurrentDirector() {
+        return Boolean(state.adminKey || (state.actor && String(state.actor.staff_id || '').toUpperCase() === 'STF-00'));
+      }
+      function populateSeBackupOptions(selectedId, excludeId) {
+        const sel = $('seBackup');
+        if (!sel) return;
+        const list = (staffContactsCache.length ? staffContactsCache : (state.data.Staff_KPI || []));
+        sel.innerHTML = '<option value="">—</option>' + list
+          .filter((s) => s.staff_id && s.staff_id !== excludeId)
+          .map((s) => `<option value="${esc(s.staff_id)}" ${s.staff_id === selectedId ? 'selected' : ''}>${esc(s.full_name)} (${esc(s.staff_id)})</option>`)
+          .join('');
+      }
+      document.querySelectorAll('.se-skill-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sk = btn.dataset.sk;
+          const cur = ($('seSkills').value || '').split('|').map((x) => x.trim()).filter(Boolean);
+          if (!cur.includes(sk)) cur.push(sk);
+          $('seSkills').value = cur.join('|');
+        });
+      });
+      $('btnAddStaffOpen')?.addEventListener('click', () => {
+        $('seModalTitle').textContent = 'افزودن کارمند جدید';
+        $('seStaffId').value = '';
+        $('seFullName').value = '';
+        $('seMobile').value = '';
+        $('seRoleTitle').value = '';
+        $('seEmail').value = '';
+        $('seSkills').value = '';
+        $('seFocus').value = 'امورات متقاضی محور';
+        $('seMaxCases').value = '15';
+        $('seNotes').value = '';
+        $('seActive').checked = true;
+        populateSeBackupOptions('', '');
+        $('staffEditModal').classList.remove('hidden');
+      });
+      $('btnCloseSe')?.addEventListener('click', () => $('staffEditModal').classList.add('hidden'));
+      $('btnSaveSe')?.addEventListener('click', async () => {
+        try {
+          const res = await apiCall('admin_upsertStaff', {
+            staff_id: $('seStaffId').value.trim(),
+            full_name: $('seFullName').value.trim(),
+            mobile: $('seMobile').value.trim(),
+            role_title: $('seRoleTitle').value.trim(),
+            email: $('seEmail').value.trim(),
+            skills: $('seSkills').value.trim(),
+            work_track_focus: $('seFocus').value,
+            backup_staff_id: $('seBackup').value,
+            max_active_cases: $('seMaxCases').value,
+            notes: $('seNotes').value.trim(),
+            is_active: $('seActive').checked,
+          });
+          $('staffEditModal').classList.add('hidden');
+          alert(`${res.full_name} (${res.staff_id}) ذخیره شد.${res.bale_reset ? ' اتصال قبلی بله بازنشانی شد.' : ''}`);
+          loadStaffContacts();
+          try { const kpi = await apiCall('admin_getKpiReport'); state.data.Staff_KPI = kpi?.staff || state.data.Staff_KPI; renderAll(); } catch (e) {}
+        } catch (err) { alert(err.message); }
+      });
+
       $('btnLoadStaffContacts')?.addEventListener('click', loadStaffContacts);
       async function loadStaffContacts() {
         const body = $('staffContactsBody');
-        if (!body || !state.adminKey) return;
+        if (!body || !isCurrentDirector()) return;
         try {
           const rows = await apiCall('admin_listStaffContacts', {});
-          body.innerHTML = rows.map((r) => `
+          staffContactsCache = rows || [];
+          body.innerHTML = staffContactsCache.map((r) => `
             <tr>
-              <td dir="ltr">${esc(r.staff_id)}</td>
+              <td dir="ltr"><strong>${esc(r.staff_id)}</strong></td>
               <td>${esc(r.full_name)}</td>
               <td>${esc(r.role_title)}</td>
-              <td>${r.bale_connected ? '<span class="pill pill-ok">متصل</span>' : '<span class="pill pill-warn">منتظر ارسال شماره</span>'}</td>
-              <td>${r.has_password ? '✅ تنظیم‌شده' : '—'}</td>
-              <td><input id="sm_${esc(r.staff_id)}" dir="ltr" value="${esc(r.mobile || '')}" placeholder="09111234567" style="width:130px; padding:4px 6px;" /></td>
-              <td><button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.78rem;" onclick="window.__saveStaffMob('${esc(r.staff_id)}')">ذخیره</button></td>
+              <td dir="ltr">${esc(r.mobile || '—')}</td>
+              <td>${r.staff_id === 'STF-00' ? '<span class="pill pill-info">رئیس</span>' : (r.is_active ? '<span class="pill pill-ok">فعال</span>' : '<span class="pill pill-danger">غیرفعال</span>')}</td>
+              <td>${r.bale_connected ? '<span class="pill pill-ok">متصل</span>' : '<span class="pill pill-warn">منتظر</span>'}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__editStaff('${esc(r.staff_id)}')">اصلاح</button>
+                ${r.staff_id !== 'STF-00' ? (r.is_active
+                  ? `<button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__toggleStaff('${esc(r.staff_id)}','deactivate')">غیرفعال</button>`
+                  : `<button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__toggleStaff('${esc(r.staff_id)}','activate')">فعال</button>`) : ''}
+                ${r.staff_id !== 'STF-00' ? `<button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem; color:var(--danger); border-color:var(--danger);" onclick="window.__deleteStaff('${esc(r.staff_id)}','${esc(r.full_name)}')">حذف</button>` : ''}
+              </td>
             </tr>`).join('');
         } catch (err) { body.innerHTML = `<tr><td colspan="7" style="color:var(--danger);">${esc(err.message)}</td></tr>`; }
       }
-      window.__saveStaffMob = async (sid) => {
+      window.__editStaff = (sid) => {
+        const r = staffContactsCache.find((x) => x.staff_id === sid);
+        if (!r) return;
+        $('seModalTitle').textContent = 'اصلاح کارمند — ' + sid;
+        $('seStaffId').value = r.staff_id;
+        $('seFullName').value = r.full_name || '';
+        $('seMobile').value = r.mobile || '';
+        $('seRoleTitle').value = r.role_title || '';
+        $('seEmail').value = r.email || '';
+        $('seSkills').value = r.skills || '';
+        $('seFocus').value = r.work_track_focus || 'ترکیبی';
+        $('seMaxCases').value = r.max_active_cases ?? 15;
+        $('seNotes').value = r.notes || '';
+        $('seActive').checked = Boolean(r.is_active);
+        populateSeBackupOptions(r.backup_staff_id || '', r.staff_id);
+        $('staffEditModal').classList.remove('hidden');
+      };
+      window.__toggleStaff = async (sid, mode) => {
         try {
-          const r = await apiCall('admin_updateStaffMobile', { staff_id: sid, mobile: $('sm_' + sid).value.trim() });
-          alert(`شماره ${r.full_name} ذخیره شد (${r.mobile || 'پاک شد'}). اتصال قبلی بله بازنشانی شد.`);
+          await apiCall('admin_deleteStaff', { staff_id: sid, mode });
           loadStaffContacts();
+          try { const kpi = await apiCall('admin_getKpiReport'); state.data.Staff_KPI = kpi?.staff || state.data.Staff_KPI; renderAll(); } catch (e) {}
+        } catch (err) { alert(err.message); }
+      };
+      window.__deleteStaff = async (sid, name) => {
+        if (!confirm(`آیا مطمئن هستید که می‌خواهید «${name}» (${sid}) را به‌طور کامل حذف کنید؟\n(اگر سابقه پرونده دارد، بهتر است به‌جای حذف از دکمه «غیرفعال» استفاده کنید.)`)) return;
+        try {
+          await apiCall('admin_deleteStaff', { staff_id: sid, mode: 'delete' });
+          loadStaffContacts();
+          try { const kpi = await apiCall('admin_getKpiReport'); state.data.Staff_KPI = kpi?.staff || state.data.Staff_KPI; renderAll(); } catch (e) {}
         } catch (err) { alert(err.message); }
       };
 
@@ -2649,6 +3033,7 @@
           priority: $('dirPriority').value,
           deadline_jalali: $('dirDeadline').value.trim(),
           followup_cycle_days: Number($('dirCycle').value) || 2,
+          linked_ref_id: ($('dirLinkedRef')?.value || '').trim().toUpperCase(),
           description: $('dirDesc').value.trim(),
         };
         if (!payload.title) return;
@@ -3621,7 +4006,10 @@
                   <td>${esc(c.stage || '—')}</td>
                   <td><span class="pill ${badge}">${lbl}</span> ${toFa(esc(c.next_deadline_jalali || '—'))}<div class="muted" style="font-size:0.75rem;">${esc(c.deadline_type || '')}</div></td>
                   <td>${esc(c.status || 'جاری')}</td>
-                  <td><button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__editLegalCase('${esc(c.case_id)}')">ویرایش</button></td>
+                  <td style="white-space:nowrap;">
+                    <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openLegalActions('${esc(c.case_id)}')">+ اقدام</button>
+                    <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__editLegalCase('${esc(c.case_id)}')">ویرایش</button>
+                  </td>
                 </tr>`;
             }).join('')
           : '<tr><td colspan="7" class="muted">پرونده حقوقی بازی ثبت نشده است (مختومه‌ها در بایگانی هستند).</td></tr>';
@@ -3879,6 +4267,7 @@
                 <td>${esc(p.bottleneck_note || '—')}</td>
                 <td>${toFa(esc(p.last_followup_jalali || '—'))}</td>
                 <td style="white-space:nowrap;">
+                  <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectActions('${esc(p.project_id)}')">+ اقدام</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectBank('${esc(p.project_id)}')">📁 بانک</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__quickEditProject('${esc(p.project_id)}')">✏️ آپدیت</button>
                 </td>
@@ -4308,6 +4697,163 @@
       $('cmChannel').addEventListener('change', () => {
         $('cmToStaffWrap').classList.toggle('hidden', $('cmChannel').value !== 'داخلی');
       });
+      let paCurrentId = '';
+      let paSelectedType = 'جلسه';
+      let laCurrentId = '';
+      let laSelectedType = 'جلسه دادرسی';
+
+      function renderActionStatsBar(stats) {
+        if (!stats || !stats.total) return '';
+        const pills = [`<span class="pill pill-info">کل: ${toFa(stats.total)}</span>`];
+        if (stats.calls) pills.push(`<span class="pill">تماس: ${toFa(stats.calls)}</span>`);
+        if (stats.visits) pills.push(`<span class="pill">مراجعه/بازدید: ${toFa(stats.visits)}</span>`);
+        if (stats.meetings) pills.push(`<span class="pill">جلسه: ${toFa(stats.meetings)}</span>`);
+        if (stats.letters) pills.push(`<span class="pill">مکاتبه/لایحه: ${toFa(stats.letters)}</span>`);
+        if (stats.waiting) pills.push(`<span class="pill pill-warn">منتظر پاسخ: ${toFa(stats.waiting)}</span>`);
+        if (stats.escalations) pills.push(`<span class="pill pill-danger">ورود رئیس: ${toFa(stats.escalations)}</span>`);
+        return pills.join('');
+      }
+
+      function renderActionTimelineHtml(items) {
+        if (!items || !items.length) return '<div class="muted">هنوز اقدامی ثبت نشده است.</div>';
+        return items.map((it) => {
+          const isOrder = it.origin === 'دستورکار رئیس';
+          const badge = isOrder ? 'pill-warn' : 'pill-ok';
+          const os = String(it.outcome_status || '').trim();
+          const osCls = os === 'نیاز به ورود رئیس' || os === 'رد/عدم همکاری' ? 'pill-danger' : (os === 'در انتظار پاسخ' || os === 'تجدید/موکول شد' ? 'pill-warn' : 'pill-ok');
+          const borderCol = os === 'نیاز به ورود رئیس' ? '#dc2626' : (isOrder ? '#d97706' : '#0f766e');
+          const contactLine = [it.external_agency, it.contact_person].filter(Boolean).join(' — ');
+          return `<div style="border:1px solid var(--line); border-right:3px solid ${borderCol}; border-radius:8px; padding:8px 10px; margin-bottom:6px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.78rem;">
+              <span><span class="pill ${badge}">${esc(it.origin)}</span> <strong>${esc(it.action_type)}</strong>${os ? ` <span class="pill ${osCls}">${esc(os)}</span>` : ''}${it.directive_id ? ` <span dir="ltr" class="muted">(${esc(it.directive_id)})</span>` : ''}${it.letter_no ? ` <span dir="ltr" class="muted">#${esc(it.letter_no)}</span>` : ''}</span>
+              <span class="muted">${toFa(esc(it.created_jalali || ''))} — ${esc(it.staff_name || it.staff_id)}</span>
+            </div>
+            ${contactLine ? `<div class="muted" style="margin-top:3px; font-size:0.76rem;">مرجع / مخاطب: ${esc(contactLine)}</div>` : ''}
+            <div style="margin-top:4px; font-size:0.84rem;">${esc(it.summary)}</div>
+            <div style="margin-top:3px; font-size:0.8rem; color:#0f766e;"><strong>نتیجه:</strong> ${esc(it.outcome || '—')}${it.next_followup_jalali ? ` &nbsp;|&nbsp; <span class="muted">پیگیری بعدی: ${toFa(esc(it.next_followup_jalali))}</span>` : ''}</div>
+          </div>`;
+        }).join('');
+      }
+
+      document.querySelectorAll('.pa-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          paSelectedType = btn.dataset.pa;
+          document.querySelectorAll('.pa-chip').forEach((b) => {
+            b.className = b === btn ? 'btn btn-primary pa-chip' : 'btn btn-outline pa-chip';
+          });
+        });
+      });
+      document.querySelectorAll('.la-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          laSelectedType = btn.dataset.la;
+          document.querySelectorAll('.la-chip').forEach((b) => {
+            b.className = b === btn ? 'btn btn-primary la-chip' : 'btn btn-outline la-chip';
+          });
+        });
+      });
+
+      window.__openProjectActions = async (pid) => {
+        if (!state.live) return alert('برای ثبت اقدام، ابتدا به‌صورت آنلاین متصل شوید.');
+        paCurrentId = pid;
+        $('paRefId').textContent = pid;
+        $('paSummary').value = '';
+        $('paOutcome').value = '';
+        $('paAgency').value = '';
+        $('paContact').value = '';
+        $('paOutcomeStatus').value = 'انجام شد';
+        $('paPct').value = '';
+        $('paNextDate').value = '';
+        $('paLetterNo').value = '';
+        $('paDirId').value = '';
+        $('paStatus').value = '';
+        $('paCloseDir').checked = false;
+        $('paStatsBar').innerHTML = '';
+        $('paTimelineList').innerHTML = '<div class="muted">در حال بارگذاری...</div>';
+        $('projectActionModal').classList.remove('hidden');
+        try {
+          const res = await apiCall('admin_getActionTimeline', { ref_type: 'project', ref_id: pid });
+          $('paStatsBar').innerHTML = renderActionStatsBar(res.stats);
+          $('paTimelineList').innerHTML = renderActionTimelineHtml(res.items || []);
+        } catch (err) { $('paTimelineList').innerHTML = `<div style="color:var(--danger);">${esc(err.message)}</div>`; }
+      };
+      $('btnClosePa')?.addEventListener('click', () => $('projectActionModal').classList.add('hidden'));
+      $('btnSavePa')?.addEventListener('click', async () => {
+        try {
+          await apiCall('admin_logAction', {
+            ref_type: 'project',
+            ref_id: paCurrentId,
+            origin: $('paOrigin').value,
+            action_type: paSelectedType,
+            external_agency: $('paAgency').value.trim(),
+            contact_person: $('paContact').value.trim(),
+            outcome_status: $('paOutcomeStatus').value,
+            summary: $('paSummary').value.trim(),
+            outcome: $('paOutcome').value.trim(),
+            new_status: $('paStatus').value,
+            progress_pct: $('paPct').value,
+            next_followup_jalali: $('paNextDate').value.trim(),
+            letter_no: $('paLetterNo').value.trim(),
+            directive_id: $('paDirId').value.trim(),
+            close_directive: $('paCloseDir').checked,
+          });
+          try { state.data.Projects = await apiCall('admin_listProjects'); renderAll(); } catch (e) {}
+          window.__openProjectActions(paCurrentId);
+        } catch (err) { alert(err.message); }
+      });
+
+      window.__openLegalActions = async (cid) => {
+        if (!state.live) return alert('برای ثبت اقدام، ابتدا به‌صورت آنلاین متصل شوید.');
+        laCurrentId = cid;
+        $('laRefId').textContent = cid;
+        $('laSummary').value = '';
+        $('laOutcome').value = '';
+        $('laAgency').value = '';
+        $('laContact').value = '';
+        $('laOutcomeStatus').value = 'انجام شد';
+        $('laStage').value = '';
+        $('laStatus').value = '';
+        $('laNextDate').value = '';
+        $('laDeadlineType').value = '';
+        $('laLetterNo').value = '';
+        $('laDirId').value = '';
+        $('laCloseDir').checked = false;
+        $('laStatsBar').innerHTML = '';
+        $('laTimelineList').innerHTML = '<div class="muted">در حال بارگذاری...</div>';
+        $('legalActionModal').classList.remove('hidden');
+        try {
+          const res = await apiCall('admin_getActionTimeline', { ref_type: 'legal', ref_id: cid });
+          $('laStatsBar').innerHTML = renderActionStatsBar(res.stats);
+          $('laTimelineList').innerHTML = renderActionTimelineHtml(res.items || []);
+        } catch (err) { $('laTimelineList').innerHTML = `<div style="color:var(--danger);">${esc(err.message)}</div>`; }
+      };
+      $('btnCloseLa')?.addEventListener('click', () => $('legalActionModal').classList.add('hidden'));
+      $('btnSaveLa')?.addEventListener('click', async () => {
+        try {
+          await apiCall('admin_logAction', {
+            ref_type: 'legal',
+            ref_id: laCurrentId,
+            origin: $('laOrigin').value,
+            action_type: laSelectedType,
+            external_agency: $('laAgency').value.trim(),
+            contact_person: $('laContact').value.trim(),
+            outcome_status: $('laOutcomeStatus').value,
+            summary: $('laSummary').value.trim(),
+            outcome: $('laOutcome').value.trim(),
+            new_stage: $('laStage').value,
+            new_status: $('laStatus').value,
+            next_followup_jalali: $('laNextDate').value.trim(),
+            deadline_type: $('laDeadlineType').value,
+            letter_no: $('laLetterNo').value.trim(),
+            directive_id: $('laDirId').value.trim(),
+            close_directive: $('laCloseDir').checked,
+          });
+          const lg = await apiCall('admin_listLegalCases', { include_closed: true });
+          state.data.Legal_Cases = lg || [];
+          renderLegalTable(state.data.Legal_Cases);
+          window.__openLegalActions(laCurrentId);
+        } catch (err) { alert(err.message); }
+      });
+
       $('btnCloseRd')?.addEventListener('click', () => {
         $('reqDocsModal').classList.add('hidden');
         $('rdPreviewBox').innerHTML = '';
