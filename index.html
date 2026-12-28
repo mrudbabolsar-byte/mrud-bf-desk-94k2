@@ -1758,6 +1758,18 @@
     </div>
   </div>
 
+  <!-- Modal مشاهده و دانلود امن مدارک بارگذاری‌شده پرونده (بدون نیاز به اکانت گوگل) -->
+  <div id="reqDocsModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:101; overflow-y:auto;">
+    <div class="card" style="max-width:620px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">📎 مدارک پیوست پرونده <span id="rdReqId" dir="ltr"></span></h2>
+        <button type="button" class="btn btn-outline" id="btnCloseRd" style="padding:4px 10px;">بستن</button>
+      </div>
+      <div id="rdFilesList" class="muted">در حال دریافت فهرست مدارک...</div>
+      <div id="rdPreviewBox" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
   <!-- Modal ورود همکاران (بله OTP / رمز شخصی) و رئیس اداره (کلید اصلی) -->
   <div id="liveModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:99; overflow-y:auto;">
     <div class="card" style="max-width:480px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
@@ -1770,20 +1782,26 @@
         <button type="button" class="btn btn-outline" id="tabLoginDirector" style="flex:1;">👑 رئیس اداره</button>
       </div>
 
-      <!-- تب ورود همکاران -->
+      <!-- تب ورود همکاران و رئیس با شماره موبایل -->
       <div id="loginStaffPane">
-        <div class="field" style="margin-bottom:8px;">
-          <label for="stfIdent">شماره موبایل یا کد پرسنلی (مثال: 0911... یا STF-03)</label>
-          <input id="stfIdent" dir="ltr" placeholder="09111234567 یا STF-03" />
-        </div>
-        <div class="field" style="margin-bottom:10px;">
-          <label for="stfPassword">رمز شخصی (برای ورودهای بعدی)</label>
-          <input id="stfPassword" type="password" dir="ltr" placeholder="اگر رمز تنظیم نکرده‌اید از دکمه بله پایین استفاده کنید" />
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <button type="button" class="btn btn-primary" id="btnStfLoginPw" style="flex:1;">ورود با رمز</button>
-          <button type="button" class="btn btn-outline" id="btnStfSendOtp" style="flex:1; border-color:var(--response); color:var(--response);">📲 کد یک‌بارمصرف در بله</button>
-        </div>
+        <form id="stfLoginForm" autocomplete="on">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="stfIdent">شماره موبایل یا کد پرسنلی (همکاران و رئیس اداره)</label>
+            <input id="stfIdent" name="username" autocomplete="username" dir="ltr" placeholder="0902... یا STF-03" />
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="stfPassword">رمز شخصی (برای ورودهای بعدی)</label>
+            <input id="stfPassword" name="password" type="password" autocomplete="current-password" dir="ltr" placeholder="اگر رمز تنظیم نکرده‌اید از کد بله استفاده کنید" />
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem; color:var(--ink); margin-bottom:10px; cursor:pointer; user-select:none;">
+            <input id="stfRememberMe" type="checkbox" style="width:auto; min-height:auto; accent-color:var(--brand);" />
+            <span>مرا به خاطر بسپار (روی همین دستگاه تا ۳۰ روز)</span>
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button type="submit" class="btn btn-primary" id="btnStfLoginPw" style="flex:1;">ورود با رمز</button>
+            <button type="button" class="btn btn-outline" id="btnStfSendOtp" style="flex:1; border-color:var(--response); color:var(--response);">📲 کد یک‌بارمصرف در بله</button>
+          </div>
+        </form>
         <div id="stfOtpArea" class="hidden" style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px;">
           <div class="muted" style="font-size:0.82rem; margin-bottom:6px;">کد ۶ رقمی ارسال‌شده به پیام‌رسان بله شخصی شما (اعتبار ۵ دقیقه):</div>
           <div style="display:flex; gap:8px;">
@@ -1879,15 +1897,44 @@
         toastTimer = setTimeout(() => el.classList.remove('is-show'), Math.min(6500, Math.max(2600, txt.length * 45)));
       }
       const SESS_KEY = 'mrud_exec_session_v1';
-      function saveSession(obj) {
-        try { sessionStorage.setItem(SESS_KEY, JSON.stringify(obj)); } catch (e) {}
+      const REMEMBER_IDENT_KEY = 'mrud_exec_remember_ident_v1';
+      function saveSession(obj, remember = false) {
+        try {
+          // هرگز کلید اصلی مدیر یا رمز ساده در localStorage ذخیره نمی‌شود
+          if (remember && obj && obj.mode === 'staff' && obj.actor && obj.actor.staff_token) {
+            localStorage.setItem(SESS_KEY, JSON.stringify(obj));
+            sessionStorage.setItem(SESS_KEY, JSON.stringify(obj));
+          } else {
+            sessionStorage.setItem(SESS_KEY, JSON.stringify(obj));
+            localStorage.removeItem(SESS_KEY);
+          }
+        } catch (e) {}
       }
       function loadSession() {
-        try { return JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return null; }
+        try {
+          const s = sessionStorage.getItem(SESS_KEY);
+          if (s) return JSON.parse(s);
+          const l = localStorage.getItem(SESS_KEY);
+          if (l) {
+            const parsed = JSON.parse(l);
+            if (parsed && parsed.mode === 'staff' && parsed.actor && parsed.actor.staff_token) return parsed;
+          }
+        } catch (e) {}
+        return null;
       }
       function clearSession() {
-        try { sessionStorage.removeItem(SESS_KEY); } catch (e) {}
+        try {
+          sessionStorage.removeItem(SESS_KEY);
+          localStorage.removeItem(SESS_KEY);
+        } catch (e) {}
       }
+      try {
+        const savedIdent = localStorage.getItem(REMEMBER_IDENT_KEY) || '';
+        if (savedIdent && $('stfIdent')) {
+          $('stfIdent').value = savedIdent;
+          if ($('stfRememberMe')) $('stfRememberMe').checked = true;
+        }
+      } catch (e) {}
 
       const state = {
         live: false,
@@ -2254,6 +2301,7 @@
                       <button type="button" onclick="window.__quickUpdate('${esc(it.refType)}','${esc(it.id)}','${esc(it.status)}')">✏️ به‌روزرسانی وضعیت</button>
                       <button type="button" onclick="window.__openReassign('${esc(it.refType)}','${esc(it.id)}')">↩️ ارجاع به جانشین / همکار</button>
                       <button type="button" onclick="window.__openCaseMsgs('${esc(it.id)}','${esc(it.refType)}')">💬 پیام‌ها و سابقه</button>
+                      ${it.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(it.id)}')">📎 مدارک پیوست</button>` : ''}
                     </div>
                   </details>
                 </div>
@@ -2378,7 +2426,15 @@
             return;
           }
         }
-        saveSession({ mode: 'staff', apiUrl: state.apiUrl || $('liveUrl').value.trim(), actor: sess });
+        const rememberMe = Boolean((sess && sess.remember_me) || ($('stfRememberMe') && $('stfRememberMe').checked));
+        saveSession({ mode: 'staff', apiUrl: state.apiUrl || $('liveUrl').value.trim(), actor: sess }, rememberMe);
+        try {
+          if (rememberMe && $('stfIdent')?.value.trim()) {
+            localStorage.setItem(REMEMBER_IDENT_KEY, $('stfIdent').value.trim());
+          } else if (!isRestore && !rememberMe) {
+            localStorage.removeItem(REMEMBER_IDENT_KEY);
+          }
+        } catch (e) {}
         $('liveModal').classList.add('hidden');
         applyRoleUi(
           isDir ? [] : sess.allowed_tabs,
@@ -2394,15 +2450,18 @@
       $('btnStfVerifyOtp')?.addEventListener('click', async () => {
         state.apiUrl = $('liveUrl').value.trim();
         try {
-          const sess = await apiCall('staff_verifyOtp', { identifier: $('stfIdent').value.trim(), otp: $('stfOtpCode').value.trim() });
+          const rememberMe = Boolean($('stfRememberMe')?.checked);
+          const sess = await apiCall('staff_verifyOtp', { identifier: $('stfIdent').value.trim(), otp: $('stfOtpCode').value.trim(), remember_me: rememberMe });
           await finishStaffLogin(sess, true);
         } catch (err) { alert(err.message); }
       });
 
-      $('btnStfLoginPw')?.addEventListener('click', async () => {
+      $('stfLoginForm')?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
         state.apiUrl = $('liveUrl').value.trim();
         try {
-          const sess = await apiCall('staff_loginPassword', { identifier: $('stfIdent').value.trim(), password: $('stfPassword').value });
+          const rememberMe = Boolean($('stfRememberMe')?.checked);
+          const sess = await apiCall('staff_loginPassword', { identifier: $('stfIdent').value.trim(), password: $('stfPassword').value, remember_me: rememberMe });
           await finishStaffLogin(sess, false);
         } catch (err) { alert(err.message); }
       });
@@ -4249,6 +4308,70 @@
       $('cmChannel').addEventListener('change', () => {
         $('cmToStaffWrap').classList.toggle('hidden', $('cmChannel').value !== 'داخلی');
       });
+      $('btnCloseRd')?.addEventListener('click', () => {
+        $('reqDocsModal').classList.add('hidden');
+        $('rdPreviewBox').innerHTML = '';
+      });
+      window.__openReqDocs = async (reqId) => {
+        if (!state.live) return alert('برای مشاهده مدارک، ابتدا به‌صورت آنلاین متصل شوید.');
+        $('rdReqId').textContent = reqId;
+        $('rdFilesList').innerHTML = '<div class="muted">در حال دریافت فهرست مدارک...</div>';
+        $('rdPreviewBox').innerHTML = '';
+        $('reqDocsModal').classList.remove('hidden');
+        try {
+          const res = await apiCall('admin_listRequestFiles', { request_id: reqId });
+          const files = (res && res.files) || [];
+          if (!files.length) {
+            $('rdFilesList').innerHTML = '<div class="muted">مدرک بارگذاری‌شده‌ای برای این پرونده ثبت نشده است.</div>';
+            return;
+          }
+          $('rdFilesList').innerHTML = files.map((f) => {
+            const kb = Math.max(1, Math.round((Number(f.size_bytes) || 0) / 1024));
+            const isImg = /^image\//i.test(String(f.mime_type || ''));
+            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin-bottom:6px; background:#fff;">
+              <div style="min-width:0;">
+                <div style="font-weight:700; color:var(--ink); font-size:0.86rem; word-break:break-word;">${isImg ? '🖼' : '📄'} ${esc(f.name)}</div>
+                <div class="muted" style="font-size:0.75rem;">${toFa(kb)} کیلوبایت</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="window.__viewReqDoc('${esc(reqId)}','${esc(f.file_id)}',${isImg ? 'true' : 'false'},false)">${isImg ? 'مشاهده' : 'باز کردن'}</button>
+                <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.78rem;" onclick="window.__viewReqDoc('${esc(reqId)}','${esc(f.file_id)}',${isImg ? 'true' : 'false'},true)">دانلود</button>
+              </div>
+            </div>`;
+          }).join('');
+        } catch (err) {
+          $('rdFilesList').innerHTML = `<div style="color:var(--danger);">${esc(err.message)}</div>`;
+        }
+      };
+      window.__viewReqDoc = async (reqId, fileId, isImg, forceDownload) => {
+        const box = $('rdPreviewBox');
+        box.innerHTML = '<div class="muted">در حال دریافت فایل...</div>';
+        try {
+          const f = await apiCall('admin_getRequestFileBase64', { request_id: reqId, file_id: fileId });
+          const bin = atob(f.base64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          const blob = new Blob([arr], { type: f.mime_type || 'application/octet-stream' });
+          const objUrl = URL.createObjectURL(blob);
+          if (forceDownload) {
+            const a = document.createElement('a');
+            a.href = objUrl;
+            a.download = f.name || (reqId + '_doc');
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            box.innerHTML = `<div class="pill pill-ok">دانلود «${esc(f.name)}» آغاز شد.</div>`;
+          } else if (isImg) {
+            box.innerHTML = `<img src="${objUrl}" alt="${esc(f.name)}" style="max-width:100%; border-radius:10px; border:1px solid var(--line);" />`;
+          } else {
+            window.open(objUrl, '_blank', 'noopener');
+            box.innerHTML = `<div class="pill pill-ok">فایل «${esc(f.name)}» باز شد (در صورت بلاک شدن پاپ‌آپ از دکمه دانلود استفاده کنید).</div>`;
+          }
+        } catch (err) {
+          box.innerHTML = `<div style="color:var(--danger);">${esc(err.message)}</div>`;
+        }
+      };
+
       window.__openCaseMsgs = (reqId, refType) => {
         if (!state.live) return alert('برای مشاهده و ارسال پیام، ابتدا به‌صورت آنلاین متصل شوید.');
         cmReqId = reqId;
@@ -5024,6 +5147,7 @@
                       <button type="button" onclick="window.__quickUpdate('${esc(i.refType)}','${esc(i.id)}','${esc(i.status)}')">✏️ به‌روزرسانی وضعیت</button>
                       <button type="button" onclick="window.__openReassign('${esc(i.refType)}','${esc(i.id)}')">↩️ ارجاع به همکار دیگر</button>
                       <button type="button" onclick="window.__openCaseMsgs('${esc(i.id)}','${esc(i.refType)}')">💬 پیام‌ها و سابقه</button>
+                      ${i.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(i.id)}')">📎 مدارک پیوست</button>` : ''}
                       <button type="button" onclick="window.__showCaseHistory('${esc(i.id)}')">📜 سابقه ارجاع‌ها</button>
                       <button type="button" onclick="window.__genCustomLetter('${esc(i.refType)}','${esc(i.id)}',${esc(JSON.stringify(i.title || ''))},${esc(JSON.stringify(i.status || ''))})">✨ نامه رسمی هوشمند (AI)</button>
                       ${i.letter ? `<button type="button" onclick="window.__copyLetter(${esc(JSON.stringify(i.letter))})">📋 کپی متن مکاتبه</button>` : ''}
