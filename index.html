@@ -1002,6 +1002,39 @@
 
     <!-- ۳. کارکنان و BSC -->
     <section class="panel" id="panel-staff">
+      <div class="card" style="border-right:4px solid var(--brand); margin-bottom:14px;">
+        <h2 style="margin:0 0 10px; font-size:1.02rem;">ساختار حوزه‌های کاری همکاران</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px;">
+          <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:10px 12px;">
+            <div style="font-weight:800; color:#0369a1; margin-bottom:6px;">🏠 مسکن و ساختمان</div>
+            <ul style="margin:0; padding-right:16px; font-size:0.81rem; line-height:1.75; color:#0f172a;">
+              <li>نظام مهندسی</li>
+              <li>نظارت نهضت ملی مسکن و ساماندهی متقاضیان</li>
+              <li>نظارت پروژه‌های آماده‌سازی</li>
+              <li>ثبت نام نهضت ملی مسکن و جوانی جمعیت</li>
+              <li>معاملات ثانویه</li>
+            </ul>
+          </div>
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px;">
+            <div style="font-weight:800; color:#15803d; margin-bottom:6px;">⚖️ املاک و حقوقی</div>
+            <ul style="margin:0; padding-right:16px; font-size:0.81rem; line-height:1.75; color:#0f172a;">
+              <li>حقوقی</li>
+              <li>حذف سابقه تسهیلات دولتی مسکن و استعلام فرم ج</li>
+              <li>صدور سند شهرهای زیر ۲۵ هزار نفر</li>
+              <li>خرید عرصه مسکن مهر</li>
+              <li>قراردادهای واگذاری</li>
+              <li>واگذاری اراضی تصرفی</li>
+            </ul>
+          </div>
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 12px;">
+            <div style="font-weight:800; color:#b45309; margin-bottom:6px;">🏗 مهندسی و ساخت</div>
+            <ul style="margin:0; padding-right:16px; font-size:0.81rem; line-height:1.75; color:#0f172a;">
+              <li>نظارت پروژه‌های ساخت راه</li>
+              <li>نظارت پروژه‌های اجرایی</li>
+            </ul>
+          </div>
+        </div>
+      </div>
       <div class="card hidden" id="staffContactsCard" style="border-right:4px solid var(--director);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
@@ -1051,9 +1084,11 @@
             <div class="field">
               <label for="seFocus">حوزه تمرکز</label>
               <select id="seFocus">
+                <option value="مسکن و ساختمان">مسکن و ساختمان</option>
+                <option value="املاک و حقوقی">املاک و حقوقی</option>
+                <option value="مهندسی و ساخت">مهندسی و ساخت</option>
                 <option value="امورات متقاضی محور">امورات متقاضی محور</option>
                 <option value="امورات جاری">امورات جاری</option>
-                <option value="پروژه‌ها">پروژه‌ها</option>
                 <option value="پاسخگویی">پاسخگویی</option>
                 <option value="ترکیبی">ترکیبی</option>
               </select>
@@ -1061,17 +1096,29 @@
             <div class="field full">
               <label for="seSkills">تخصص‌ها</label>
               <input id="seSkills" dir="ltr" placeholder="housing_applicants|secondary_sales|form_j" />
-              <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:4px;">
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="housing_applicants" style="padding:2px 7px; font-size:0.72rem;">مسکن/متقاضیان</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="secondary_sales" style="padding:2px 7px; font-size:0.72rem;">معاملات ثانویه</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="form_j" style="padding:2px 7px; font-size:0.72rem;">فرم ج</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="youth_housing" style="padding:2px 7px; font-size:0.72rem;">جوانی جمعیت</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="property" style="padding:2px 7px; font-size:0.72rem;">املاک</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="surveying" style="padding:2px 7px; font-size:0.72rem;">نقشه‌برداری</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="legal" style="padding:2px 7px; font-size:0.72rem;">حقوقی</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="road" style="padding:2px 7px; font-size:0.72rem;">راه</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="executive_projects" style="padding:2px 7px; font-size:0.72rem;">پروژه اجرایی</button>
-                <button type="button" class="btn btn-outline se-skill-chip" data-sk="office_admin" style="padding:2px 7px; font-size:0.72rem;">دبیرخانه</button>
+              <div style="margin-top:6px; display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+                  <span style="font-size:0.72rem; font-weight:700; color:#0369a1;">مسکن و ساختمان:</span>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="engineering_system" style="padding:2px 6px; font-size:0.7rem;">نظام مهندسی</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="national_housing_supervision" style="padding:2px 6px; font-size:0.7rem;">نظارت نهضت ملی و متقاضیان</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="land_prep_supervision" style="padding:2px 6px; font-size:0.7rem;">نظارت آماده‌سازی</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="national_housing_registration" style="padding:2px 6px; font-size:0.7rem;">ثبت نام نهضت ملی و جوانی</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="secondary_sales" style="padding:2px 6px; font-size:0.7rem;">معاملات ثانویه</button>
+                </div>
+                <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+                  <span style="font-size:0.72rem; font-weight:700; color:#15803d;">املاک و حقوقی:</span>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="legal" style="padding:2px 6px; font-size:0.7rem;">حقوقی</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="form_j_removal" style="padding:2px 6px; font-size:0.7rem;">حذف سابقه و فرم ج</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="deed_under_25k" style="padding:2px 6px; font-size:0.7rem;">سند شهرهای زیر ۲۵ هزار</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="mehr_land_purchase" style="padding:2px 6px; font-size:0.7rem;">خرید عرصه مسکن مهر</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="assignment_contracts" style="padding:2px 6px; font-size:0.7rem;">قراردادهای واگذاری</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="encroached_land_transfer" style="padding:2px 6px; font-size:0.7rem;">واگذاری اراضی تصرفی</button>
+                </div>
+                <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+                  <span style="font-size:0.72rem; font-weight:700; color:#b45309;">مهندسی و ساخت:</span>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="road_construction_supervision" style="padding:2px 6px; font-size:0.7rem;">نظارت ساخت راه</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="executive_projects_supervision" style="padding:2px 6px; font-size:0.7rem;">نظارت پروژه‌های اجرایی</button>
+                </div>
               </div>
             </div>
             <div class="field">
