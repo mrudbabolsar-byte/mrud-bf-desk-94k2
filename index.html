@@ -370,7 +370,7 @@
         z-index: 9999;
       }
       body.print-comprehensive #comprehensivePrintArea, body.print-comprehensive #comprehensivePrintArea * { visibility: visible !important; }
-      body.print-comprehensive #comprehensivePrintArea {
+      body.print-comprehensive #comprehensivePrintArea, #legalDeptPrintArea {
         position: static;
         background: #fff;
         padding: 10px;
@@ -855,19 +855,54 @@
     <!-- بخش مستقل پرونده‌های حقوقی / قضایی (موعدمحور — فقط STF-00، STF-06 و STF-01) -->
     <section class="panel" id="panel-legal">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h2 style="margin:0;">پرونده‌های حقوقی و قضایی (موعدمحور)</h2>
-            <p class="muted" style="margin:3px 0 0; font-size:0.82rem;">روند مجزا بر اساس تاریخ جلسه رسیدگی و مهلت قانونی اعتراض/لایحه — هشدار خودکار ۵ روز و ۱ روز قبل در بله.</p>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h2 style="margin:0;">⚖️ واحد حقوقی و دعاوی</h2>
+              <span class="pill" style="background:#fef2f2; color:#991b1b; font-size:0.72rem;">🔒 به‌شدت محرمانه</span>
+            </div>
+            <p class="muted" style="margin:3px 0 0; font-size:0.82rem;">مدیریت ساختاریافته جلسات دادرسی، لوایح، آرا (با محاسبه خودکار مهلت ۲۰ روزه اعتراض)، اجرای حکم و بایگانی امن اسناد.</p>
           </div>
-          <button type="button" class="btn btn-outline" id="btnRefreshLegal" style="padding:5px 11px; font-size:0.8rem;">بروزرسانی</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnToggleLegalForm" style="padding:6px 13px; font-size:0.82rem;">+ ثبت پرونده جدید</button>
+            <button type="button" class="btn btn-director" id="btnOpenLegalDeptReport" style="padding:6px 13px; font-size:0.82rem;">📊 گزارش جامع بخش حقوقی</button>
+            <button type="button" class="btn btn-outline" id="btnRefreshLegal" style="padding:6px 11px; font-size:0.82rem;">🔄 بروزرسانی</button>
+          </div>
         </div>
 
-        <form id="legalCaseForm" class="form-grid" style="background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px;">
+        <!-- نوار شاخص‌های کلیدی و فیلتر سریع -->
+        <div id="legalKpiStrip" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:8px; margin-bottom:12px;"></div>
+
+        <!-- فرم ثبت / ویرایش پرونده حقوقی (کشویی تا جدول همیشه خلوت و خوانا باشد) -->
+        <form id="legalCaseForm" class="form-grid hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-right:4px solid #7c2d12; border-radius:12px; padding:14px; margin-bottom:14px;">
           <input type="hidden" id="lgCaseId" />
+          <div class="field full" style="display:flex; flex-direction:row; justify-content:space-between; align-items:center; margin-bottom:2px;">
+            <strong id="lgFormHeading" style="font-size:0.92rem; color:#0f172a;">ثبت پرونده حقوقی جدید</strong>
+            <button type="button" class="btn btn-outline" id="btnCloseLegalForm" style="padding:3px 9px; font-size:0.76rem;">بستن فرم</button>
+          </div>
           <div class="field">
             <label for="lgCaseNo">شماره کلاسه پرونده</label>
             <input id="lgCaseNo" dir="ltr" placeholder="مثال: 140500001234" />
+          </div>
+          <div class="field">
+            <label for="lgPartyRole">سمت اداره</label>
+            <select id="lgPartyRole">
+              <option value="خوانده (اداره)">خوانده (اداره)</option>
+              <option value="خواهان (اداره)">خواهان (اداره)</option>
+              <option value="مطلع / ثالث">مطلع / ثالث</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lgClaimType">نوع دعوی</label>
+            <select id="lgClaimType">
+              <option value="خلع ید / رفع تصرف">خلع ید / رفع تصرف</option>
+              <option value="ابطال / اصلاح سند">ابطال / اصلاح سند</option>
+              <option value="الزام به تنظیم سند">الزام به تنظیم سند</option>
+              <option value="اعتراض به تصمیم / دیوان عدالت">اعتراض به تصمیم / دیوان عدالت</option>
+              <option value="مطالبه خسارت / مالی">مطالبه خسارت / مالی</option>
+              <option value="ملکی و ثبتی">ملکی و ثبتی</option>
+              <option value="سایر دعاوی">سایر دعاوی</option>
+            </select>
           </div>
           <div class="field">
             <label for="lgCity">شهر / مرجع</label>
@@ -878,9 +913,9 @@
               <option value="سایر">سایر</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field" style="grid-column:span 2;">
             <label for="lgSubject">موضوع دعوی / پرونده *</label>
-            <input id="lgSubject" required placeholder="مثال: خلع ید اراضی دولتی / دفاعیه دیوان" />
+            <input id="lgSubject" required placeholder="مثال: خلع ید اراضی دولتی / دفاعیه دیوان عدالت" />
           </div>
           <div class="field">
             <label for="lgCounterparty">طرف دعوی</label>
@@ -897,9 +932,18 @@
               <option value="تنظیم لایحه / شکواییه">تنظیم لایحه / شکواییه</option>
               <option value="ثبت در مرجع قضایی">ثبت در مرجع قضایی</option>
               <option value="در انتظار جلسه رسیدگی">در انتظار جلسه رسیدگی</option>
+              <option value="در انتظار صدور رای">در انتظار صدور رای</option>
               <option value="مهلت اعتراض / تجدیدنظر">مهلت اعتراض / تجدیدنظر</option>
               <option value="صدور رای و اجرا">صدور رای و اجرا</option>
               <option value="مختومه">مختومه</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lgPriority">اولویت</label>
+            <select id="lgPriority">
+              <option value="مهم">مهم</option>
+              <option value="فوری">فوری</option>
+              <option value="عادی">عادی</option>
             </select>
           </div>
           <div class="field">
@@ -917,7 +961,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="lgStatus">وضعیت</label>
+            <label for="lgStatus">وضعیت پرونده</label>
             <select id="lgStatus">
               <option value="جاری">جاری</option>
               <option value="فوری / نزدیک موعد">فوری / نزدیک موعد</option>
@@ -926,22 +970,65 @@
               <option value="مختومه">مختومه</option>
             </select>
           </div>
+          <div class="field">
+            <label for="lgRulingOutcome">نتیجه رای</label>
+            <select id="lgRulingOutcome">
+              <option value="نامشخص">نامشخص</option>
+              <option value="به نفع اداره">به نفع اداره</option>
+              <option value="علیه اداره">علیه اداره</option>
+              <option value="سازش / توافق">سازش / توافق</option>
+              <option value="رد دعوی">رد دعوی</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lgEnforcementStatus">وضعیت اجرای حکم</label>
+            <select id="lgEnforcementStatus">
+              <option value="شروع نشده">شروع نشده</option>
+              <option value="در حال اجرا">در حال اجرا</option>
+              <option value="اجرا شده">اجرا شده</option>
+              <option value="متوقف">متوقف</option>
+            </select>
+          </div>
           <div class="field full">
-            <label for="lgRuling">خلاصه آخرین اقدام / رای</label>
+            <label for="lgRuling">خلاصه آخرین اقدام / رای / یادداشت</label>
             <input id="lgRuling" placeholder="مثال: لایحه دفاعیه ثبت شد؛ در انتظار وقت رسیدگی" />
           </div>
           <div class="field full" style="display:flex; gap:8px; flex-direction:row;">
-            <button type="submit" class="btn btn-primary" id="btnSaveLegal">ثبت / بروزرسانی پرونده حقوقی</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveLegal">ذخیره پرونده حقوقی</button>
             <button type="button" class="btn btn-outline" id="btnResetLegal">پاک کردن فرم</button>
           </div>
         </form>
 
-        <div style="overflow-x:auto;">
+        <!-- نوار جستجو و فیلتر هوشمند -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+          <input id="lgSearch" placeholder="🔍 جستجو در موضوع، کلاسه، طرف دعوی یا شعبه..." style="flex:1; min-width:210px;" />
+          <select id="lgFilterCity" style="width:auto;">
+            <option value="">همه شهرها</option>
+            <option value="بابلسر">بابلسر</option>
+            <option value="فریدونکنار">فریدونکنار</option>
+            <option value="ساری / دیوان">ساری / دیوان</option>
+          </select>
+          <select id="lgFilterStage" style="width:auto;">
+            <option value="">همه مراحل</option>
+            <option value="جمع‌آوری مستندات">جمع‌آوری مستندات</option>
+            <option value="تنظیم لایحه / شکواییه">تنظیم لایحه / شکواییه</option>
+            <option value="ثبت در مرجع قضایی">ثبت در مرجع قضایی</option>
+            <option value="در انتظار جلسه رسیدگی">در انتظار جلسه رسیدگی</option>
+            <option value="در انتظار صدور رای">در انتظار صدور رای</option>
+            <option value="مهلت اعتراض / تجدیدنظر">مهلت اعتراض / تجدیدنظر</option>
+            <option value="صدور رای و اجرا">صدور رای و اجرا</option>
+            <option value="مختومه">مختومه</option>
+          </select>
+          <label style="display:flex; align-items:center; gap:5px; font-size:0.8rem; cursor:pointer;">
+            <input type="checkbox" id="lgShowClosed" /> نمایش مختومه‌ها
+          </label>
+        </div>
+
+        <div id="legalCardsBox"></div>
+        <div style="overflow-x:auto; display:none;">
           <table>
-            <thead>
-              <tr><th>کد / کلاسه</th><th>موضوع و طرف دعوی</th><th>مرجع</th><th>مرحله</th><th>موعد حساس بعدی</th><th>وضعیت</th><th>اقدام</th></tr>
-            </thead>
-            <tbody id="legalBody"><tr><td colspan="7" class="muted">پرونده حقوقی بازی ثبت نشده است.</td></tr></tbody>
+            <thead><tr><th>کد</th></tr></thead>
+            <tbody id="legalBody"></tbody>
           </table>
         </div>
       </div>
@@ -2297,6 +2384,125 @@
         </div>
         <div id="laTimelineList" class="muted">در حال بارگذاری...</div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Modal ساختاریافته ثبت رویدادهای حقوقی (جلسه / لایحه / رای / اجرای حکم / ابلاغیه / پیگیری + آپلود سند) -->
+  <div id="legalEventModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.6); display:flex; align-items:center; justify-content:center; padding:16px; z-index:116; overflow-y:auto;">
+    <div class="card" style="max-width:780px; width:100%; max-height:92vh; overflow-y:auto; margin:0;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+        <div>
+          <h2 style="margin:0; font-size:1.06rem;">⚖️ ثبت رویداد و خط زمانی پرونده <span id="leCaseId" dir="ltr"></span></h2>
+          <div id="leCaseSubtitle" class="muted" style="font-size:0.8rem; margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-director" id="btnLeCaseReport" style="padding:4px 10px; font-size:0.78rem;">📄 گزارش پرونده</button>
+          <button type="button" class="btn btn-outline" id="btnCloseLe" style="padding:4px 10px; font-size:0.78rem;">بستن</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px; color:#7f1d1d; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:5px 10px; margin-bottom:10px;">
+        🔒 به‌شدت محرمانه — اسناد پیوست در پوشه خصوصی ذخیره می‌شوند و ثبت هر رویداد به‌صورت خودکار مرحله، وضعیت و موعد بعدی پرونده را به‌روزرسانی می‌کند.
+      </div>
+
+      <div id="leTabs" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn btn-primary le-tab" data-le="hearing" style="padding:5px 11px; font-size:0.8rem;">⚖️ جلسه دادرسی</button>
+        <button type="button" class="btn btn-outline le-tab" data-le="brief" style="padding:5px 11px; font-size:0.8rem;">📝 لایحه / دفاعیه</button>
+        <button type="button" class="btn btn-outline le-tab" data-le="ruling" style="padding:5px 11px; font-size:0.8rem;">📜 رای / قرار</button>
+        <button type="button" class="btn btn-outline le-tab" data-le="enforcement" style="padding:5px 11px; font-size:0.8rem;">🔨 اجرای حکم</button>
+        <button type="button" class="btn btn-outline le-tab" data-le="notice" style="padding:5px 11px; font-size:0.8rem;">📩 ابلاغیه / اخطاریه</button>
+        <button type="button" class="btn btn-outline le-tab" data-le="followup" style="padding:5px 11px; font-size:0.8rem;">📞 پیگیری / مراجعه</button>
+      </div>
+
+      <form id="legalEventForm" class="form-grid" style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:14px;">
+        <div class="field">
+          <label for="leDate">تاریخ رویداد / ابلاغ (شمسی)</label>
+          <input id="leDate" dir="ltr" placeholder="1405/10/09" />
+        </div>
+        <div class="field" id="leSubTypeWrap">
+          <label for="leSubType" id="leSubTypeLabel">نوع / مرتبه</label>
+          <select id="leSubType"></select>
+        </div>
+        <div class="field">
+          <label for="leRefNo" id="leRefNoLabel">شماره نامه / کد رهگیری ثنا</label>
+          <input id="leRefNo" dir="ltr" placeholder="اختیاری" />
+        </div>
+        <div class="field">
+          <label for="leAgency">شعبه / مرجع / اجرا</label>
+          <input id="leAgency" placeholder="مثال: شعبه ۲ حقوقی بابلسر" />
+        </div>
+        <div class="field hidden" id="leRulingOutcomeWrap">
+          <label for="leRulingOutcome">نتیجه رای</label>
+          <select id="leRulingOutcome">
+            <option value="به نفع اداره">به نفع اداره</option>
+            <option value="علیه اداره">علیه اداره</option>
+            <option value="سازش / توافق">سازش / توافق</option>
+            <option value="رد دعوی">رد دعوی</option>
+            <option value="نامشخص">نامشخص</option>
+          </select>
+        </div>
+        <div class="field hidden" id="leEnforcementWrap">
+          <label for="leEnforcementStatus">وضعیت اجرای حکم</label>
+          <select id="leEnforcementStatus">
+            <option value="در حال اجرا">در حال اجرا</option>
+            <option value="اجرا شده">اجرا شده (مختومه)</option>
+            <option value="متوقف">متوقف / دارای مانع</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="leNextDeadline" id="leNextDeadlineLabel">موعد بعدی / جلسه بعدی (شمسی)</label>
+          <input id="leNextDeadline" dir="ltr" placeholder="1405/10/29" />
+        </div>
+        <div class="field hidden" id="leAppeal20Wrap" style="justify-content:flex-end;">
+          <label style="display:flex; align-items:center; gap:6px; font-weight:600; cursor:pointer; font-size:0.8rem;">
+            <input type="checkbox" id="leAppeal20" checked /> محاسبه خودکار مهلت ۲۰ روزه اعتراض
+          </label>
+        </div>
+        <div class="field full">
+          <label for="leSummary" id="leSummaryLabel">شرح رویداد *</label>
+          <textarea id="leSummary" rows="2" required placeholder="خلاصه دقیق جلسه، محورهای لایحه، مفاد رای یا اقدام اجرای حکم..."></textarea>
+        </div>
+        <div class="field full">
+          <label for="leOutcome" id="leOutcomeLabel">نتیجه / دستور بعدی</label>
+          <input id="leOutcome" placeholder="مثال: تجدید وقت شد / ثبت در ثنا انجام شد / خلع ید اجرا شد" />
+        </div>
+        <div class="field full">
+          <label for="leFile">📎 پیوست محرمانه (PDF لایحه/رای/صورتجلسه یا تصویر — اختیاری، تا ۸ مگابایت)</label>
+          <input type="file" id="leFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*" />
+        </div>
+        <div class="field full" style="display:flex; flex-direction:row; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="submit" class="btn btn-primary" id="btnSaveLe">ثبت رویداد و بروزرسانی پرونده</button>
+          <button type="button" class="btn btn-outline" id="btnLeReadyLetter">📄 متن آماده لایحه / نامه</button>
+          <span id="leFormHint" class="muted" style="font-size:0.8rem;"></span>
+        </div>
+      </form>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.9rem;">🕒 خط زمانی کامل و اسناد پرونده</strong>
+          <div id="leStatsBar" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+        </div>
+        <div id="leTimelineList" class="muted">در حال بارگذاری...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal گزارش جامع رسمی بخش حقوقی (با نمودار، مواعد بحرانی، اجرای حکم و تحلیل ناشناس AI) -->
+  <div id="legalDeptReportModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); display:flex; align-items:flex-start; justify-content:center; padding:16px; z-index:122; overflow-y:auto;">
+    <div class="card" id="legalDeptPrintArea" style="max-width:1040px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:20px;">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <strong>📊 گزارش جامع رسمی واحد حقوقی و دعاوی</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" id="btnRefreshLegalDeptRpt">🔄 بازتولید گزارش</button>
+          <button type="button" class="btn btn-primary" id="btnPrintLegalDeptRpt">🖨 چاپ / ذخیره PDF</button>
+          <button type="button" class="btn btn-outline" id="btnCloseLegalDeptRpt">بستن</button>
+        </div>
+      </div>
+      <div class="no-print" style="font-size:11px; color:#7f1d1d; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
+        🔒 به‌شدت محرمانه — واحد حقوقی. دسترسی محدود به رئیس، جانشین و کارشناس حقوقی است؛ تحلیل هوشمند صرفاً روی آمار تجمیعی و ناشناس‌سازی‌شده انجام می‌شود.
+      </div>
+      <div id="legalDeptReportBody"><div class="muted">در حال گردآوری اطلاعات و رسم نمودارها...</div></div>
     </div>
   </div>
 
@@ -4383,9 +4589,43 @@
         return false;
       }
 
+      let __legalQuickFilter = '';
+      let __leCaseId = '';
+      let __leKind = 'hearing';
+      const LEGAL_STAGES = [
+        'جمع‌آوری مستندات',
+        'تنظیم لایحه / شکواییه',
+        'ثبت در مرجع قضایی',
+        'در انتظار جلسه رسیدگی',
+        'در انتظار صدور رای',
+        'مهلت اعتراض / تجدیدنظر',
+        'صدور رای و اجرا',
+        'مختومه',
+      ];
+      const LE_SUBTYPES = {
+        hearing: ['جلسه رسیدگی بدوی', 'جلسه تجدیدنظر', 'جلسه کارشناسی / معاینه محل', 'جلسه صلح و سازش'],
+        brief: ['لایحه دفاعیه', 'تجدیدنظرخواهی / اعتراض', 'دادخواست / شکواییه', 'پاسخ به اخطاریه', 'درخواست کارشناسی'],
+        ruling: ['رای بدوی', 'رای تجدیدنظر', 'رای قطعی', 'رای دیوان عدالت', 'قرار کارشناسی / عدم استماع'],
+        enforcement: ['درخواست صدور اجرائیه', 'پیگیری شعبه اجرا', 'خلع ید / تحویل زمین', 'وصول محکوم‌به', 'تنظیم / اصلاح سند'],
+        notice: ['مهلت لایحه', 'جلسه رسیدگی', 'مهلت اعتراض / تجدیدنظر', 'اخطار رفع نقص', 'اجرای حکم'],
+        followup: ['مراجعه به دادگاه / شعبه', 'پیگیری تلفنی', 'استعلام از ثبت / شهرداری', 'مکاتبه اداری'],
+      };
+
+      function getLegalStageIndex(stage) {
+        const s = String(stage || '');
+        if (/مختومه/.test(s)) return 7;
+        if (/اجرا/.test(s)) return 6;
+        if (/اعتراض|تجدیدنظر/.test(s)) return 5;
+        if (/صدور رای/.test(s)) return 4;
+        if (/انتظار جلسه|دادرسی/.test(s)) return 3;
+        if (/ثبت/.test(s)) return 2;
+        if (/لایحه|شکواییه/.test(s)) return 1;
+        return 0;
+      }
+
       async function loadLegalCases() {
-        const body = $('legalBody');
-        if (!body) return;
+        const box = $('legalCardsBox');
+        if (!box) return;
         if (!state.live) {
           renderLegalTable(state.data.Legal_Cases || []);
           return;
@@ -4395,40 +4635,140 @@
           renderLegalTable(state.data.Legal_Cases);
           renderArchive();
         } catch (err) {
-          body.innerHTML = `<tr><td colspan="7" style="color:var(--danger);">${esc(err.message)}</td></tr>`;
+          box.innerHTML = `<div style="color:var(--danger); padding:10px;">${esc(err.message)}</div>`;
         }
       }
 
       function renderLegalTable(allRows) {
-        const body = $('legalBody');
-        if (!body) return;
-        const open = (allRows || []).filter((c) => !isClosedStatus('legal', c.status) && c.stage !== 'مختومه');
-        body.innerHTML = open.length
-          ? open.map((c) => {
-              const lvl = c.alert_level || 'normal';
-              const badge = lvl === 'overdue' ? 'pill-danger' : (lvl === 'd1' ? 'pill-danger' : (lvl === 'd5' ? 'pill-warn' : 'pill-ok'));
-              const lbl = lvl === 'overdue' ? 'گذشته' : (lvl === 'd1' ? '≤۱ روز' : (lvl === 'd5' ? '≤۵ روز' : 'عادی'));
-              return `
-                <tr>
-                  <td dir="ltr"><strong>${esc(c.case_id)}</strong><div class="muted" style="font-size:0.76rem;">${esc(c.case_no || '—')}</div></td>
-                  <td><strong>${esc(c.subject)}</strong><div class="muted" style="font-size:0.76rem;">${esc(c.counterparty || '—')} (${esc(c.city || '')})</div></td>
-                  <td>${esc(c.court_branch || '—')}</td>
-                  <td>${esc(c.stage || '—')}</td>
-                  <td><span class="pill ${badge}">${lbl}</span> ${toFa(esc(c.next_deadline_jalali || '—'))}<div class="muted" style="font-size:0.75rem;">${esc(c.deadline_type || '')}</div></td>
-                  <td>${esc(c.status || 'جاری')}</td>
-                  <td style="white-space:nowrap;">
-                    <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openItemOfficialReport('legal','${esc(c.case_id)}')">📄 گزارش</button>
-                    <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openLegalActions('${esc(c.case_id)}')">+ اقدام</button>
-                    <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__editLegalCase('${esc(c.case_id)}')">ویرایش</button>
-                  </td>
-                </tr>`;
-            }).join('')
-          : '<tr><td colspan="7" class="muted">پرونده حقوقی بازی ثبت نشده است (مختومه‌ها در بایگانی هستند).</td></tr>';
+        const kpiBox = $('legalKpiStrip');
+        const box = $('legalCardsBox');
+        if (!box) return;
+        const rows = Array.isArray(allRows) ? allRows : [];
+        const open = rows.filter((c) => !isClosedStatus('legal', c.status) && c.stage !== 'مختومه');
+        const closed = rows.filter((c) => isClosedStatus('legal', c.status) || c.stage === 'مختومه');
+        const urgentCnt = open.filter((c) => c.alert_level === 'overdue' || c.alert_level === 'd1').length;
+        const d5Cnt = open.filter((c) => c.alert_level === 'd5').length;
+        const briefCnt = open.filter((c) => /لایحه|مستندات|تجدیدنظر/.test(c.stage || '')).length;
+        const rulingCnt = open.filter((c) => /رای/.test(c.status || '') || /صدور رای/.test(c.stage || '')).length;
+        const enfCnt = open.filter((c) => /اجرا/.test(c.stage || '') || c.enforcement_status === 'در حال اجرا').length;
+
+        if (kpiBox) {
+          const cards = [
+            { k: '', lbl: 'کل فعال', val: open.length, bg: '#f8fafc', col: '#0f172a' },
+            { k: 'urgent', lbl: 'موعد گذشته / فوری', val: urgentCnt, bg: '#fef2f2', col: '#991b1b' },
+            { k: 'd5', lbl: '≤۵ روز', val: d5Cnt, bg: '#fffbeb', col: '#92400e' },
+            { k: 'brief', lbl: 'مستندات / لایحه', val: briefCnt, bg: '#eef2ff', col: '#3730a3' },
+            { k: 'ruling', lbl: 'منتظر رای', val: rulingCnt, bg: '#f5f3ff', col: '#6d28d9' },
+            { k: 'enf', lbl: 'اجرای حکم', val: enfCnt, bg: '#ecfdf5', col: '#065f46' },
+            { k: 'closed', lbl: 'مختومه', val: closed.length, bg: '#f1f5f9', col: '#475569' },
+          ];
+          kpiBox.innerHTML = cards.map((cd) => `
+            <button type="button" onclick="window.__setLegalQuickFilter('${cd.k}')" style="text-align:right; border:${__legalQuickFilter === cd.k ? '2px solid ' + cd.col : '1px solid #e2e8f0'}; background:${cd.bg}; border-radius:10px; padding:8px 10px; cursor:pointer; font-family:inherit;">
+              <div style="font-size:1.25rem; font-weight:800; color:${cd.col};">${toFa(cd.val)}</div>
+              <div style="font-size:0.74rem; color:#475569;">${cd.lbl}</div>
+            </button>`).join('');
+        }
+
+        const q = String(($('lgSearch') && $('lgSearch').value) || '').trim().toLowerCase();
+        const fCity = ($('lgFilterCity') && $('lgFilterCity').value) || '';
+        const fStage = ($('lgFilterStage') && $('lgFilterStage').value) || '';
+        const showClosed = Boolean($('lgShowClosed') && $('lgShowClosed').checked) || __legalQuickFilter === 'closed';
+
+        const filtered = rows.filter((c) => {
+          const isCl = isClosedStatus('legal', c.status) || c.stage === 'مختومه';
+          if (__legalQuickFilter === 'closed') return isCl;
+          if (!showClosed && isCl) return false;
+          if (__legalQuickFilter === 'urgent' && !(c.alert_level === 'overdue' || c.alert_level === 'd1')) return false;
+          if (__legalQuickFilter === 'd5' && c.alert_level !== 'd5') return false;
+          if (__legalQuickFilter === 'brief' && !/لایحه|مستندات|تجدیدنظر/.test(c.stage || '')) return false;
+          if (__legalQuickFilter === 'ruling' && !(/رای/.test(c.status || '') || /صدور رای/.test(c.stage || ''))) return false;
+          if (__legalQuickFilter === 'enf' && !(/اجرا/.test(c.stage || '') || c.enforcement_status === 'در حال اجرا')) return false;
+          if (fCity && c.city !== fCity) return false;
+          if (fStage && c.stage !== fStage) return false;
+          if (q) {
+            const hay = [c.case_id, c.case_no, c.subject, c.counterparty, c.court_branch, c.claim_type].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          box.innerHTML = '<div class="muted" style="padding:18px; text-align:center; border:1px dashed var(--line); border-radius:10px;">پرونده حقوقی با این فیلتر یافت نشد.</div>';
+          return;
+        }
+
+        box.innerHTML = filtered.map((c) => {
+          const lvl = c.alert_level || 'normal';
+          const badge = lvl === 'overdue' ? 'pill-danger' : (lvl === 'd1' ? 'pill-danger' : (lvl === 'd5' ? 'pill-warn' : 'pill-ok'));
+          const dLeft = c.days_until_deadline;
+          const lbl = c.is_closed ? 'مختومه' : (lvl === 'overdue' ? ('گذشته (' + toFa(Math.abs(dLeft || 0)) + ' روز)') : (lvl === 'd1' ? 'فوری ≤۱ روز' : (lvl === 'd5' ? (toFa(dLeft) + ' روز مانده') : (dLeft !== null && dLeft !== undefined ? (toFa(dLeft) + ' روز مانده') : 'بدون موعد'))));
+          const sIdx = getLegalStageIndex(c.stage);
+          const pct = Math.round(((sIdx + 1) / LEGAL_STAGES.length) * 100);
+          const borderCol = (lvl === 'overdue' || lvl === 'd1') ? '#dc2626' : (lvl === 'd5' ? '#d97706' : (c.is_closed ? '#94a3b8' : '#0f766e'));
+          const outCol = c.ruling_outcome === 'به نفع اداره' ? '#065f46' : (c.ruling_outcome === 'علیه اداره' ? '#991b1b' : '#475569');
+          return `
+            <div style="border:1px solid var(--line); border-right:4px solid ${borderCol}; border-radius:12px; padding:12px 14px; margin-bottom:10px; background:#fff;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:240px;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong style="font-size:0.96rem; color:#0f172a;">${esc(c.subject)}</strong>
+                    <span class="pill" style="font-size:0.7rem; background:#f1f5f9; color:#334155;">${esc(c.party_role || 'خوانده (اداره)')}</span>
+                    ${c.claim_type ? `<span class="pill" style="font-size:0.7rem; background:#eef2ff; color:#3730a3;">${esc(c.claim_type)}</span>` : ''}
+                    <span class="pill ${badge}" style="font-size:0.72rem;">${lbl}</span>
+                  </div>
+                  <div class="muted" style="font-size:0.79rem; margin-top:4px;">
+                    کد: <span dir="ltr">${esc(c.case_id)}</span> | کلاسه: <span dir="ltr">${esc(c.case_no || '—')}</span> | طرف دعوی: ${esc(c.counterparty || '—')} | شعبه: ${esc(c.court_branch || '—')} (${esc(c.city || '')})
+                  </div>
+                  <div style="margin-top:7px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.78rem;">
+                    <span><strong>مرحله:</strong> ${esc(c.stage || '—')}</span>
+                    <span style="flex:1; min-width:110px; max-width:200px; height:6px; background:#e2e8f0; border-radius:99px; overflow:hidden; display:inline-block;">
+                      <span style="display:block; height:100%; width:${pct}%; background:${borderCol};"></span>
+                    </span>
+                    <span><strong>موعد بعدی:</strong> ${toFa(esc(c.next_deadline_jalali || '—'))} ${c.deadline_type ? '(' + esc(c.deadline_type) + ')' : ''}</span>
+                  </div>
+                  <div style="margin-top:5px; display:flex; gap:10px; flex-wrap:wrap; font-size:0.76rem; color:#475569;">
+                    <span>وضعیت: <strong>${esc(c.status || 'جاری')}</strong></span>
+                    ${c.ruling_outcome && c.ruling_outcome !== 'نامشخص' ? `<span style="color:${outCol};">رای: <strong>${esc(c.ruling_outcome)}</strong></span>` : ''}
+                    ${c.enforcement_status && c.enforcement_status !== 'شروع نشده' ? `<span>اجرای حکم: <strong>${esc(c.enforcement_status)}</strong></span>` : ''}
+                  </div>
+                  ${c.ruling_summary ? `<div style="margin-top:6px; padding:6px 9px; background:#f8fafc; border-radius:8px; font-size:0.78rem; color:#334155;">${esc(c.ruling_summary)}</div>` : ''}
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="window.__openLegalActions('${esc(c.case_id)}')">⚖️ ثبت رویداد</button>
+                  <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="window.__openItemOfficialReport('legal','${esc(c.case_id)}')">📄 گزارش</button>
+                  <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="window.__editLegalCase('${esc(c.case_id)}')">✏️ ویرایش</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
       }
+
+      window.__setLegalQuickFilter = (k) => {
+        __legalQuickFilter = (__legalQuickFilter === k ? '' : k);
+        renderLegalTable(state.data.Legal_Cases || []);
+      };
+
+      $('lgSearch')?.addEventListener('input', () => renderLegalTable(state.data.Legal_Cases || []));
+      $('lgFilterCity')?.addEventListener('change', () => renderLegalTable(state.data.Legal_Cases || []));
+      $('lgFilterStage')?.addEventListener('change', () => renderLegalTable(state.data.Legal_Cases || []));
+      $('lgShowClosed')?.addEventListener('change', () => renderLegalTable(state.data.Legal_Cases || []));
+
+      $('btnToggleLegalForm')?.addEventListener('click', () => {
+        const f = $('legalCaseForm');
+        if (!f) return;
+        f.classList.toggle('hidden');
+        if (!f.classList.contains('hidden') && !$('lgCaseId').value) {
+          $('lgFormHeading').textContent = 'ثبت پرونده حقوقی جدید';
+          $('lgSubject').focus();
+        }
+      });
+      $('btnCloseLegalForm')?.addEventListener('click', () => $('legalCaseForm')?.classList.add('hidden'));
 
       window.__editLegalCase = (cid) => {
         const c = (state.data.Legal_Cases || []).find((x) => x.case_id === cid);
         if (!c) return;
+        $('legalCaseForm')?.classList.remove('hidden');
+        $('lgFormHeading').textContent = 'ویرایش پرونده ' + cid;
         $('lgCaseId').value = c.case_id || '';
         $('lgCaseNo').value = c.case_no || '';
         $('lgCity').value = c.city || 'بابلسر';
@@ -4439,12 +4779,19 @@
         $('lgDeadline').value = c.next_deadline_jalali || '';
         $('lgDeadlineType').value = c.deadline_type || 'جلسه رسیدگی';
         $('lgStatus').value = c.status || 'جاری';
+        $('lgPartyRole').value = c.party_role || 'خوانده (اداره)';
+        $('lgClaimType').value = c.claim_type || 'خلع ید / رفع تصرف';
+        $('lgPriority').value = c.priority || 'مهم';
+        $('lgRulingOutcome').value = c.ruling_outcome || 'نامشخص';
+        $('lgEnforcementStatus').value = c.enforcement_status || 'شروع نشده';
         $('lgRuling').value = c.ruling_summary || '';
+        $('legalCaseForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         $('lgSubject').focus();
       };
 
       $('btnResetLegal')?.addEventListener('click', () => {
         $('lgCaseId').value = '';
+        $('lgFormHeading').textContent = 'ثبت پرونده حقوقی جدید';
         $('legalCaseForm')?.reset();
       });
       $('btnRefreshLegal')?.addEventListener('click', loadLegalCases);
@@ -4453,6 +4800,9 @@
         const payload = {
           case_id: $('lgCaseId').value.trim(),
           case_no: $('lgCaseNo').value.trim(),
+          party_role: $('lgPartyRole').value,
+          claim_type: $('lgClaimType').value,
+          priority: $('lgPriority').value,
           city: $('lgCity').value,
           subject: $('lgSubject').value.trim(),
           counterparty: $('lgCounterparty').value.trim(),
@@ -4461,25 +4811,274 @@
           next_deadline_jalali: $('lgDeadline').value.trim(),
           deadline_type: $('lgDeadlineType').value,
           status: $('lgStatus').value,
+          ruling_outcome: $('lgRulingOutcome').value,
+          enforcement_status: $('lgEnforcementStatus').value,
           ruling_summary: $('lgRuling').value.trim(),
         };
         if (!payload.subject) return alert('موضوع پرونده حقوقی الزامی است.');
         if (!state.live) {
           state.data.Legal_Cases = state.data.Legal_Cases || [];
-          state.data.Legal_Cases.push({ ...payload, case_id: payload.case_id || ('LEG-DEMO-' + (state.data.Legal_Cases.length + 1)), alert_level: 'd5' });
+          state.data.Legal_Cases.push({ ...payload, case_id: payload.case_id || ('LEG-DEMO-' + (state.data.Legal_Cases.length + 1)), alert_level: 'd5', days_until_deadline: 3 });
           renderLegalTable(state.data.Legal_Cases);
           $('lgCaseId').value = '';
           $('legalCaseForm').reset();
+          $('legalCaseForm').classList.add('hidden');
           return alert('در پیش‌نمایش محلی ثبت شد.');
         }
+        const btn = $('btnSaveLegal');
+        btn.disabled = true;
         try {
           await apiCall('admin_upsertLegalCase', payload);
           $('lgCaseId').value = '';
           $('legalCaseForm').reset();
+          $('legalCaseForm').classList.add('hidden');
           await loadLegalCases();
-          alert('پرونده حقوقی ذخیره شد.');
+          alert('✅ پرونده حقوقی با موفقیت ذخیره شد.');
         } catch (err) { alert(err.message); }
+        finally { btn.disabled = false; }
       });
+
+      function setLeTab(kind) {
+        __leKind = kind;
+        document.querySelectorAll('.le-tab').forEach((b) => {
+          const on = b.dataset.le === kind;
+          b.className = 'btn ' + (on ? 'btn-primary' : 'btn-outline') + ' le-tab';
+        });
+        const sel = $('leSubType');
+        if (sel) sel.innerHTML = (LE_SUBTYPES[kind] || []).map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+        $('leRulingOutcomeWrap')?.classList.toggle('hidden', kind !== 'ruling');
+        $('leAppeal20Wrap')?.classList.toggle('hidden', kind !== 'ruling');
+        $('leEnforcementWrap')?.classList.toggle('hidden', kind !== 'enforcement');
+        const lbls = {
+          hearing: ['شرح جلسه و نکات طرح‌شده *', 'نتیجه جلسه (برگزار شد / تجدید وقت / خاتمه)', 'تاریخ جلسه بعدی (شمسی)'],
+          brief: ['محورهای اصلی لایحه / دفاعیه *', 'وضعیت ثبت (مثال: ثبت در ثنا انجام شد)', 'موعد بعدی پس از ثبت لایحه'],
+          ruling: ['مفاد خلاصه رای / قرار صادره *', 'توضیح تکمیلی / اقدامات لازم', 'مهلت اعتراض (خالی = محاسبه ۲۰ روزه)'],
+          enforcement: ['شرح اقدام اجرای حکم (خلع‌ید / وصول / سند) *', 'نتیجه اقدام اجرا', 'موعد پیگیری بعدی اجرا'],
+          notice: ['خلاصه مفاد ابلاغیه / اخطاریه *', 'دستور یا اقدام لازم', 'مهلت قانونی پاسخ (شمسی)'],
+          followup: ['شرح پیگیری / مکاتبه / مراجعه به شعبه *', 'نتیجه پیگیری', 'موعد پیگیری بعدی'],
+        };
+        const t = lbls[kind] || lbls.followup;
+        if ($('leSummaryLabel')) $('leSummaryLabel').textContent = t[0];
+        if ($('leOutcomeLabel')) $('leOutcomeLabel').textContent = t[1];
+        if ($('leNextDeadlineLabel')) $('leNextDeadlineLabel').textContent = t[2];
+        if ($('leRefNoLabel')) $('leRefNoLabel').textContent = kind === 'brief' ? 'کد رهگیری ثنا / شماره لایحه' : (kind === 'ruling' ? 'شماره دادنامه / قرار' : 'شماره نامه / ابلاغ / اجرائیه');
+      }
+
+      document.querySelectorAll('.le-tab').forEach((b) => b.addEventListener('click', () => setLeTab(b.dataset.le)));
+
+      window.__openLegalActions = async (caseId) => {
+        __leCaseId = caseId;
+        const c = (state.data.Legal_Cases || []).find((x) => x.case_id === caseId);
+        $('leCaseId').textContent = caseId;
+        $('leCaseSubtitle').textContent = c ? `${c.subject} | کلاسه: ${c.case_no || '—'} | ${c.court_branch || '—'} | مرحله: ${c.stage || '—'}` : '';
+        $('leAgency').value = c ? (c.court_branch || '') : '';
+        $('leFormHint').textContent = '';
+        $('legalEventForm')?.reset();
+        $('leAgency').value = c ? (c.court_branch || '') : '';
+        setLeTab('hearing');
+        $('legalEventModal')?.classList.remove('hidden');
+        await loadLeTimeline(caseId);
+      };
+
+      async function loadLeTimeline(caseId) {
+        const list = $('leTimelineList');
+        const stats = $('leStatsBar');
+        if (!list) return;
+        if (!state.live) { list.innerHTML = '<div class="muted">در پیش‌نمایش آفلاین خط زمانی زنده موجود نیست.</div>'; return; }
+        list.innerHTML = '<div class="muted">در حال بارگذاری خط زمانی...</div>';
+        try {
+          const res = await apiCall('admin_getActionTimeline', { ref_type: 'legal', ref_id: caseId });
+          const st = (res && res.stats) || {};
+          if (stats) {
+            const pills = [];
+            if (st.total) pills.push(`<span class="pill">کل: ${toFa(st.total)}</span>`);
+            if (st.meetings) pills.push(`<span class="pill">جلسات: ${toFa(st.meetings)}</span>`);
+            if (st.letters) pills.push(`<span class="pill">لوایح/مکاتبات: ${toFa(st.letters)}</span>`);
+            if (st.visits) pills.push(`<span class="pill">مراجعات: ${toFa(st.visits)}</span>`);
+            stats.innerHTML = pills.join('');
+          }
+          const items = (res && res.items) || [];
+          if (!items.length) {
+            list.innerHTML = '<div class="muted" style="padding:10px; text-align:center;">هنوز رویدادی برای این پرونده ثبت نشده است.</div>';
+            return;
+          }
+          list.innerHTML = items.map((it) => {
+            let outcomeTxt = String(it.outcome || '');
+            let docBtn = '';
+            const dm = outcomeTxt.match(/\[DOC:([^|\]]+)\|([^\]]+)\]/);
+            if (dm) {
+              outcomeTxt = outcomeTxt.replace(dm[0], '').trim();
+              docBtn = `<button type="button" class="btn btn-outline" style="padding:2px 8px; font-size:0.72rem; color:#1d4ed8; border-color:#bfdbfe; margin-top:4px;" onclick="window.__viewLegalDoc('${esc(caseId)}','${esc(dm[1])}','${esc(dm[2])}')">📎 مشاهده سند: ${esc(dm[2])}</button>`;
+            }
+            return `
+              <div style="border-right:3px solid #4338ca; background:#fff; border-radius:8px; padding:8px 11px; margin-bottom:8px; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.76rem;">
+                  <strong style="color:#3730a3;">${esc(it.action_type)}${it.letter_no ? ' — شماره: ' + esc(it.letter_no) : ''}</strong>
+                  <span class="muted">${toFa(esc(it.created_jalali))} | ${esc(it.staff_name || '')}</span>
+                </div>
+                <div style="font-size:0.83rem; margin-top:4px;">${esc(it.summary)}</div>
+                ${outcomeTxt ? `<div style="font-size:0.78rem; color:#0f766e; margin-top:3px;"><strong>نتیجه:</strong> ${esc(outcomeTxt)}</div>` : ''}
+                ${it.next_followup_jalali ? `<div class="muted" style="font-size:0.73rem; margin-top:2px;">موعد بعدی: ${toFa(esc(it.next_followup_jalali))}</div>` : ''}
+                ${docBtn}
+              </div>`;
+          }).join('');
+        } catch (err) {
+          list.innerHTML = `<div style="color:#b91c1c;">${esc(err.message)}</div>`;
+        }
+      }
+
+      window.__viewLegalDoc = async (caseId, fileId, fileName) => {
+        try {
+          const res = await apiCall('admin_getLegalDocBase64', { case_id: caseId, file_id: fileId });
+          const bin = atob(res.base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], { type: res.mime_type || 'application/pdf' });
+          const u = URL.createObjectURL(blob);
+          const w = window.open(u, '_blank', 'noopener');
+          if (!w) { const a = document.createElement('a'); a.href = u; a.download = fileName || res.name || 'legal_doc.pdf'; a.click(); }
+          setTimeout(() => URL.revokeObjectURL(u), 60000);
+        } catch (err) { alert(err.message); }
+      };
+
+      $('btnCloseLe')?.addEventListener('click', () => $('legalEventModal')?.classList.add('hidden'));
+      $('btnLeCaseReport')?.addEventListener('click', () => {
+        if (__leCaseId) window.__openItemOfficialReport('legal', __leCaseId);
+      });
+      $('btnLeReadyLetter')?.addEventListener('click', () => {
+        if (__leCaseId && typeof window.__openReadyLetters === 'function') window.__openReadyLetters('legal', __leCaseId);
+      });
+
+      $('legalEventForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.live) return alert('ابتدا به‌صورت آنلاین متصل شوید.');
+        const btn = $('btnSaveLe');
+        const hint = $('leFormHint');
+        btn.disabled = true;
+        hint.textContent = 'در حال ثبت رویداد و بروزرسانی پرونده...';
+        try {
+          const att = await readFileAsPayload($('leFile'));
+          const res = await apiCall('admin_logLegalEvent', {
+            case_id: __leCaseId,
+            event_kind: __leKind,
+            event_date_jalali: $('leDate').value.trim(),
+            sub_type: $('leSubType').value,
+            ref_no: $('leRefNo').value.trim(),
+            court_or_agency: $('leAgency').value.trim(),
+            ruling_outcome: __leKind === 'ruling' ? $('leRulingOutcome').value : '',
+            enforcement_status: __leKind === 'enforcement' ? $('leEnforcementStatus').value : '',
+            next_deadline_jalali: $('leNextDeadline').value.trim(),
+            auto_appeal_20d: __leKind === 'ruling' ? $('leAppeal20').checked : false,
+            summary: $('leSummary').value.trim(),
+            outcome: $('leOutcome').value.trim(),
+            attachment: att || undefined,
+          });
+          hint.textContent = `✅ ثبت شد — مرحله جدید: ${res.new_stage || '—'}` + (res.next_deadline_jalali ? ` | موعد بعدی: ${toFa(res.next_deadline_jalali)}` : '');
+          $('legalEventForm').reset();
+          setLeTab(__leKind);
+          await loadLeTimeline(__leCaseId);
+          await loadLegalCases();
+        } catch (err) {
+          hint.textContent = '⚠️ ' + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // --- گزارش جامع رسمی بخش حقوقی ---
+      function svgHBarList(items, color) {
+        if (!items || !items.length) return '<div class="muted" style="font-size:0.8rem;">داده‌ای ثبت نشده است.</div>';
+        const max = Math.max(1, ...items.map((x) => Number(x.value) || 0));
+        return items.map((it) => {
+          const w = Math.max(4, Math.round(((Number(it.value) || 0) / max) * 100));
+          return `<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:0.78rem;">
+            <span style="min-width:130px; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(it.label)}</span>
+            <div style="flex:1; background:#e2e8f0; border-radius:6px; height:12px; overflow:hidden;"><div style="width:${w}%; height:100%; background:${color};"></div></div>
+            <strong style="min-width:24px; text-align:left;">${toFa(it.value)}</strong>
+          </div>`;
+        }).join('');
+      }
+
+      async function loadLegalDeptReport() {
+        const body = $('legalDeptReportBody');
+        if (!body) return;
+        $('legalDeptReportModal')?.classList.remove('hidden');
+        if (!state.live) { body.innerHTML = '<div class="muted">در پیش‌نمایش آفلاین گزارش جامع زنده در دسترس نیست.</div>'; return; }
+        body.innerHTML = '<div class="muted">در حال گردآوری داده‌های واحد حقوقی و رسم نمودارها...</div>';
+        try {
+          const r = await apiCall('admin_getLegalDepartmentReport');
+          const s = r.summary || {};
+          const ai = r.ai_report || {};
+          body.innerHTML = `
+            <div style="border-bottom:2px solid #7f1d1d; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div style="font-size:1.15rem; font-weight:800; color:#0f172a;">اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار</div>
+                <div style="font-size:0.9rem; font-weight:700; color:#7f1d1d; margin-top:2px;">گزارش جامع وضعیت واحد حقوقی و دعاوی</div>
+              </div>
+              <div style="font-size:0.78rem; text-align:left; color:#475569;">
+                <div>شماره گزارش: <span dir="ltr">${esc(r.report_no)}</span></div>
+                <div>تاریخ: ${toFa(esc(r.today_jalali))}</div>
+                <div style="color:#991b1b; font-weight:700;">طبقه‌بندی: ${esc(r.classification)}</div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-bottom:14px;">
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px;"><div style="font-size:1.25rem; font-weight:800;">${toFa(s.total)}</div><div class="muted" style="font-size:0.74rem;">کل پرونده‌ها</div></div>
+              <div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:8px 10px;"><div style="font-size:1.25rem; font-weight:800; color:#3730a3;">${toFa(s.open)}</div><div class="muted" style="font-size:0.74rem;">فعال</div></div>
+              <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:8px 10px;"><div style="font-size:1.25rem; font-weight:800; color:#991b1b;">${toFa((s.overdue || 0) + (s.d1 || 0))}</div><div class="muted" style="font-size:0.74rem;">موعد گذشته / فوری</div></div>
+              <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px;"><div style="font-size:1.25rem; font-weight:800; color:#92400e;">${toFa(s.d5)}</div><div class="muted" style="font-size:0.74rem;">≤۵ روز مانده</div></div>
+              <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px;"><div style="font-size:1.25rem; font-weight:800; color:#065f46;">${toFa(s.enforcement_active)}</div><div class="muted" style="font-size:0.74rem;">اجرای حکم</div></div>
+              <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px;"><div style="font-size:1.25rem; font-weight:800; color:#15803d;">${toFa(s.win_rate_pct)}٪</div><div class="muted" style="font-size:0.74rem;">نرخ موفقیت آرا</div></div>
+              <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px;"><div style="font-size:1.25rem; font-weight:800; color:#334155;">${toFa(s.total_events)}</div><div class="muted" style="font-size:0.74rem;">رویدادهای ثبت‌شده</div></div>
+            </div>
+
+            <div style="background:#f8fafc; border-right:4px solid #3730a3; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+              <strong style="font-size:0.9rem;">جمع‌بندی تحلیلی و مدیریتی</strong>
+              <p style="margin:6px 0 8px; font-size:0.86rem; line-height:1.8;">${esc(ai.executive_summary || '')}</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px; font-size:0.82rem;">
+                <div><strong>ریسک‌ها و گلوگاه‌ها:</strong><ul style="margin:4px 0 0; padding-right:18px;">${(ai.risk_points || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+                <div><strong>پیشنهادهای اجرایی:</strong><ul style="margin:4px 0 0; padding-right:18px;">${(ai.recommended_actions || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px; margin-bottom:14px;">
+              <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;"><strong style="font-size:0.84rem; display:block; margin-bottom:8px;">پرونده‌ها به تفکیک مرحله</strong>${svgHBarList(r.charts.by_stage, '#3730a3')}</div>
+              <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;"><strong style="font-size:0.84rem; display:block; margin-bottom:8px;">نتیجه آرا</strong>${svgHBarList(r.charts.by_outcome, '#059669')}</div>
+              <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;"><strong style="font-size:0.84rem; display:block; margin-bottom:8px;">پراکندگی شهرستانی</strong>${svgHBarList(r.charts.by_city, '#0284c7')}</div>
+              <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;"><strong style="font-size:0.84rem; display:block; margin-bottom:8px;">ترکیب رویدادهای ثبت‌شده</strong>${svgHBarList(r.charts.by_action, '#b45309')}</div>
+            </div>
+
+            ${(r.critical_deadlines && r.critical_deadlines.length) ? `
+              <div style="margin-bottom:14px;">
+                <strong style="font-size:0.88rem; color:#991b1b;">⚠️ مواعد حساس پیش‌رو (گذشته و ≤۱۴ روز)</strong>
+                <table style="margin-top:6px; font-size:0.8rem;">
+                  <thead><tr><th>کد / کلاسه</th><th>موضوع</th><th>مرحله</th><th>نوع موعد</th><th>تاریخ</th></tr></thead>
+                  <tbody>${r.critical_deadlines.map((c) => `<tr><td dir="ltr">${esc(c.case_id)}<div class="muted" style="font-size:0.72rem;">${esc(c.case_no)}</div></td><td>${esc(c.subject)}</td><td>${esc(c.stage)}</td><td>${esc(c.deadline_type)}</td><td>${toFa(esc(c.next_deadline_jalali))}</td></tr>`).join('')}</tbody>
+                </table>
+              </div>` : ''}
+
+            ${(r.enforcement_cases && r.enforcement_cases.length) ? `
+              <div style="margin-bottom:14px;">
+                <strong style="font-size:0.88rem; color:#065f46;">🔨 پرونده‌های در مرحله اجرای حکم</strong>
+                <table style="margin-top:6px; font-size:0.8rem;">
+                  <thead><tr><th>کد / کلاسه</th><th>موضوع</th><th>نتیجه رای</th><th>وضعیت اجرا</th><th>پیگیری بعدی</th></tr></thead>
+                  <tbody>${r.enforcement_cases.map((c) => `<tr><td dir="ltr">${esc(c.case_id)}</td><td>${esc(c.subject)}</td><td>${esc(c.ruling_outcome)}</td><td>${esc(c.enforcement_status)}</td><td>${toFa(esc(c.next_deadline_jalali))}</td></tr>`).join('')}</tbody>
+                </table>
+              </div>` : ''}
+
+            <div style="font-size:0.78rem; color:#64748b; border-top:1px solid #e2e8f0; padding-top:8px; margin-top:10px; display:flex; justify-content:space-between; flex-wrap:wrap;">
+              <span>${esc(ai.formal_note || '')}</span>
+              <span>امضا: واحد حقوقی / ریاست اداره راه و شهرسازی بابلسر و فریدونکنار</span>
+            </div>`;
+        } catch (err) {
+          body.innerHTML = `<div style="color:#b91c1c;">${esc(err.message)}</div>`;
+        }
+      }
+
+      $('btnOpenLegalDeptReport')?.addEventListener('click', loadLegalDeptReport);
+      $('btnRefreshLegalDeptRpt')?.addEventListener('click', loadLegalDeptReport);
+      $('btnCloseLegalDeptRpt')?.addEventListener('click', () => $('legalDeptReportModal')?.classList.add('hidden'));
+      $('btnPrintLegalDeptRpt')?.addEventListener('click', () => window.print());
 
       document.querySelector('.tab-btn[data-tab="legal"]')?.addEventListener('click', loadLegalCases);
 
@@ -7142,7 +7741,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v110</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v116</span>
   </footer>
 </body>
 </html>
