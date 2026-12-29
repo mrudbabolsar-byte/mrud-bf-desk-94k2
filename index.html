@@ -2128,6 +2128,51 @@
     </div>
   </div>
 
+  <!-- Modal ارسال PDF نامه دفترخانه / استعلام به متقاضی (با تاکید بر ارسال از شبکه) -->
+  <div id="sendLetterPdfModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; padding:16px; z-index:116; overflow-y:auto;">
+    <div class="card" style="max-width:560px; width:100%; max-height:92vh; overflow-y:auto; margin:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.05rem;">📨 ارسال PDF نامه به متقاضی — <span id="slpReqId" dir="ltr"></span></h2>
+        <button type="button" class="btn btn-outline" id="btnCloseSlp" style="padding:4px 10px;">بستن</button>
+      </div>
+      <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:9px 12px; font-size:0.81rem; color:#78350f; margin-bottom:12px;">
+        ⚠️ در پیام ارسالی ربات بله به متقاضی تاکید می‌شود: <strong>«نسخه رسمی این نامه از طریق شبکه/اتوماسیون اداری نیز ارسال شده است.»</strong>
+      </div>
+      <form id="slpForm" class="form-grid">
+        <div class="field full">
+          <label for="slpKind">نوع نامه *</label>
+          <select id="slpKind">
+            <option value="نامه به دفترخانه">🏛 نامه به دفترخانه</option>
+            <option value="نامه استعلام از دستگاه دیگر">🏢 نامه استعلام از دستگاه دیگر (وقفه +۳ روز کاری)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="slpTarget">نام دفترخانه یا دستگاه مقصد *</label>
+          <input id="slpTarget" required placeholder="مثال: دفترخانه شماره ۱۵ بابلسر یا اداره ثبت اسناد / شهرداری" />
+        </div>
+        <div class="field">
+          <label for="slpLetterNo">شماره نامه اتوماسیون</label>
+          <input id="slpLetterNo" dir="ltr" placeholder="اختیاری" />
+        </div>
+        <div class="field">
+          <label for="slpDate">تاریخ نامه (شمسی)</label>
+          <input id="slpDate" dir="ltr" placeholder="1405/10/08" />
+        </div>
+        <div class="field full">
+          <label for="slpNote">توضیح کوتاه برای متقاضی (اختیاری)</label>
+          <textarea id="slpNote" rows="2" placeholder="مثلاً: لطفاً اصل کارت ملی را همراه داشته باشید..."></textarea>
+        </div>
+        <div class="field full">
+          <label for="slpPdfFile">فایل PDF نامه *</label>
+          <input id="slpPdfFile" type="file" accept="application/pdf,.pdf" required />
+        </div>
+        <div class="field full">
+          <button type="submit" class="btn btn-primary" id="btnSendSlp" style="width:100%;">📤 ذخیره و ارسال PDF نامه در ربات بله متقاضی</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal ثبت و سوابق بازدید میدانی (تصاویر + لوکیشن گوگل مپ) ویژه درخواست/پرونده و پروژه -->
   <div id="fieldVisitModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; padding:16px; z-index:115; overflow-y:auto;">
     <div class="card" style="max-width:780px; width:100%; max-height:92vh; overflow-y:auto; margin:0;">
@@ -2728,7 +2773,7 @@
                       <button type="button" onclick="window.__quickUpdate('${esc(it.refType)}','${esc(it.id)}','${esc(it.status)}')">✏️ به‌روزرسانی وضعیت</button>
                       <button type="button" onclick="window.__openReassign('${esc(it.refType)}','${esc(it.id)}')">↩️ ارجاع به جانشین / همکار</button>
                       <button type="button" onclick="window.__openCaseMsgs('${esc(it.id)}','${esc(it.refType)}')">💬 پیام‌ها و سابقه</button>
-                      ${it.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(it.id)}')">📎 مدارک پیوست</button>` : ''}
+                      ${it.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(it.id)}')">📎 مدارک پیوست</button><button type="button" onclick="window.__openSendLetterPdf('${esc(it.id)}')">📨 ارسال PDF نامه (دفترخانه/استعلام)</button>` : ''}
                       ${['request', 'project'].includes(it.refType) ? `<button type="button" onclick="window.__openFieldVisits('${esc(it.refType)}','${esc(it.id)}')">📍 بازدید و لوکیشن</button>` : ''}
                     </div>
                   </details>
@@ -5342,6 +5387,53 @@
         }
       });
 
+      let slpReqId = '';
+      window.__openSendLetterPdf = (reqId) => {
+        if (!state.live) return alert('برای ارسال PDF نامه، ابتدا به‌صورت آنلاین متصل شوید.');
+        slpReqId = reqId;
+        $('slpReqId').textContent = reqId;
+        $('slpForm').reset();
+        $('slpDate').value = typeof todayJalaliStr === 'function' ? todayJalaliStr() : '';
+        $('sendLetterPdfModal').classList.remove('hidden');
+      };
+      $('btnCloseSlp')?.addEventListener('click', () => $('sendLetterPdfModal').classList.add('hidden'));
+      $('slpForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('btnSendSlp');
+        if (btn.disabled) return;
+        const f = $('slpPdfFile')?.files?.[0];
+        if (!f) return alert('لطفاً فایل PDF نامه را انتخاب کنید.');
+        if (f.size > 10 * 1024 * 1024) return alert('حجم فایل PDF بیش از ۱۰ مگابایت است.');
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = '⏳ در حال آپلود و ارسال PDF به متقاضی...';
+        try {
+          const b64 = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(String(r.result || ''));
+            r.onerror = () => rej(new Error('خطا در خواندن فایل PDF'));
+            r.readAsDataURL(f);
+          });
+          const resp = await apiCall('admin_sendOfficialLetterPdf', {
+            request_id: slpReqId,
+            letter_kind: $('slpKind').value,
+            target_name: $('slpTarget').value.trim(),
+            automation_letter_no: $('slpLetterNo').value.trim(),
+            letter_date_jalali: $('slpDate').value.trim(),
+            note: $('slpNote').value.trim(),
+            file: { name: f.name || ('letter_' + slpReqId + '.pdf'), mimeType: 'application/pdf', base64: b64 },
+          });
+          $('sendLetterPdfModal').classList.add('hidden');
+          alert('✅ ' + resp.letter_kind + ' ثبت شد.\n' + (resp.sent_bale ? 'فایل PDF مستقیماً به ربات بله متقاضی (با تاکید بر ارسال از شبکه) ارسال شد.' : (resp.note || 'متقاضی در بله متصل نبود؛ فایل در پرونده ذخیره شد.')));
+          await refreshLiveData();
+        } catch (err) {
+          alert('خطا: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+
       window.__openCaseMsgs = (reqId, refType) => {
         if (!state.live) return alert('برای مشاهده و ارسال پیام، ابتدا به‌صورت آنلاین متصل شوید.');
         cmReqId = reqId;
@@ -6127,7 +6219,7 @@
                       <button type="button" onclick="window.__quickUpdate('${esc(i.refType)}','${esc(i.id)}','${esc(i.status)}')">✏️ به‌روزرسانی وضعیت</button>
                       <button type="button" onclick="window.__openReassign('${esc(i.refType)}','${esc(i.id)}')">↩️ ارجاع به همکار دیگر</button>
                       <button type="button" onclick="window.__openCaseMsgs('${esc(i.id)}','${esc(i.refType)}')">💬 پیام‌ها و سابقه</button>
-                      ${i.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(i.id)}')">📎 مدارک پیوست</button>` : ''}
+                      ${i.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(i.id)}')">📎 مدارک پیوست</button><button type="button" onclick="window.__openSendLetterPdf('${esc(i.id)}')">📨 ارسال PDF نامه (دفترخانه/استعلام)</button>` : ''}
                       ${['request', 'project'].includes(i.refType) ? `<button type="button" onclick="window.__openFieldVisits('${esc(i.refType)}','${esc(i.id)}')">📍 بازدید و لوکیشن</button>` : ''}
                       <button type="button" onclick="window.__showCaseHistory('${esc(i.id)}')">📜 سابقه ارجاع‌ها</button>
                       <button type="button" onclick="window.__genCustomLetter('${esc(i.refType)}','${esc(i.id)}',${esc(JSON.stringify(i.title || ''))},${esc(JSON.stringify(i.status || ''))})">✨ نامه رسمی هوشمند (AI)</button>
