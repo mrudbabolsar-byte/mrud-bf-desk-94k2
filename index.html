@@ -4646,7 +4646,7 @@
         $('projectsBody').innerHTML = openProjs.length
           ? openProjs.map((p) => {
               const st = String(p.status || 'در حال اجرا');
-              const light = /متوقف|گلوگاه/.test(st) ? '🔴 متوقف/گلوگاه' : (/کند|نیازمند/.test(st) ? '🟡 نیازمند پیگیری' : '🟢 روبه‌راه');
+              const light = /متوقف|گلوگاه/.test(st) ? '🔴 متوقف/گلوگاه' : (/کند|نیازمند/.test(st) ? '🟡 نیازمند پیگیری' : '🟢 در مسیر عادی');
               const pCls = /متوقف|گلوگاه/.test(st) ? 'pill-danger' : (/کند|نیازمند/.test(st) ? 'pill-warn' : 'pill-ok');
               return `
               <tr>
@@ -5058,7 +5058,7 @@
       }
       function buildDonutSvg(lights) {
         const items = [
-          { label: 'روبه‌راه', val: Number(lights.green) || 0, color: '#16a34a' },
+          { label: 'در مسیر عادی', val: Number(lights.green) || 0, color: '#16a34a' },
           { label: 'نیازمند پیگیری', val: Number(lights.yellow) || 0, color: '#d97706' },
           { label: 'متوقف/گلوگاه', val: Number(lights.red) || 0, color: '#dc2626' },
           { label: 'تکمیل شده', val: Number(lights.done) || 0, color: '#0369a1' },
