@@ -366,8 +366,26 @@
         border: none;
         z-index: 9999;
       }
-      body:not(.print-projects) #proxyPrintReceipt, body:not(.print-projects) #proxyPrintReceipt * { visibility: visible !important; }
-      body:not(.print-projects) #proxyPrintReceipt {
+      body.print-comprehensive #comprehensivePrintArea, body.print-comprehensive #comprehensivePrintArea * { visibility: visible !important; }
+      body.print-comprehensive #comprehensivePrintArea {
+        position: static;
+        background: #fff;
+        padding: 10px;
+        width: 100%;
+        max-width: 100%;
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none;
+        border: none;
+      }
+      body.print-comprehensive #comprehensiveReportModal {
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      body:not(.print-projects):not(.print-comprehensive) #proxyPrintReceipt, body:not(.print-projects):not(.print-comprehensive) #proxyPrintReceipt * { visibility: visible !important; }
+      body:not(.print-projects):not(.print-comprehensive) #proxyPrintReceipt {
         position: fixed;
         inset: 0;
         margin: 0 auto;
@@ -1167,6 +1185,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-director hidden" id="btnAiProjectAdvisor">مشاور هوش مصنوعی</button>
+            <button type="button" class="btn btn-director" id="btnOpenCompReport">📊 گزارش جامع هوشمند (AI)</button>
             <button type="button" class="btn btn-primary" id="btnOpenProjectsReport" style="background:#0f766e;">گزارش جلسه (چاپ/PDF)</button>
           </div>
         </div>
@@ -1231,6 +1250,21 @@
         </form>
 
         <div id="pbTimeline" style="max-height:42vh; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Modal گزارش جامع مدیریتی امور جاری (نمودارها، گلوگاه‌ها، تصاویر بازدید، تحلیل AI، چاپ/PDF) -->
+    <div id="comprehensiveReportModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.62); display:flex; align-items:flex-start; justify-content:center; padding:16px; z-index:120; overflow-y:auto;">
+      <div class="card" id="comprehensivePrintArea" style="max-width:1040px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:20px;">
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <strong>📊 گزارش جامع مدیریتی امور جاری (پروژه‌ها، حقوقی، دستورکارها و بازدیدها)</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="btnRefreshCompReport">🔄 بازتولید گزارش</button>
+            <button type="button" class="btn btn-primary" id="btnPrintCompReport">🖨 چاپ / ذخیره PDF</button>
+            <button type="button" class="btn btn-outline" id="btnCloseCompReport">بستن</button>
+          </div>
+        </div>
+        <div id="compReportBody"><div class="muted">در حال گردآوری اطلاعات، رسم نمودارها و تولید تحلیل هوش مصنوعی...</div></div>
       </div>
     </div>
 
@@ -2762,6 +2796,7 @@
           actEl.innerHTML = `
             <button type="button" class="btn btn-director" onclick="window.__openFullTab('directives')">➕ ثبت سریع دستورکار</button>
             <button type="button" class="btn btn-primary" style="background:#0f766e;" onclick="window.__openFullTab('followup'); setTimeout(()=>document.getElementById('btnAutoSchedule')?.click(), 120)">🧠 برنامه‌ریزی و تقسیم بار امروز</button>
+            <button type="button" class="btn btn-primary" onclick="window.__openComprehensiveReport()">📊 گزارش جامع امور جاری (AI)</button>
             <button type="button" class="btn btn-outline" onclick="window.__openProjectsMeetingReport()">📄 گزارش ۱ صفحه‌ای پروژه‌ها</button>
             <button type="button" class="btn btn-outline" onclick="window.__openFullTab('archive')">✅ بایگانی و مختومه‌ها</button>
           `;
@@ -4889,6 +4924,220 @@
         `;
         modal.classList.remove('hidden');
       }
+      function buildDonutSvg(lights) {
+        const items = [
+          { label: 'روبه‌راه', val: Number(lights.green) || 0, color: '#16a34a' },
+          { label: 'نیازمند پیگیری', val: Number(lights.yellow) || 0, color: '#d97706' },
+          { label: 'متوقف/گلوگاه', val: Number(lights.red) || 0, color: '#dc2626' },
+          { label: 'تکمیل شده', val: Number(lights.done) || 0, color: '#0369a1' },
+        ];
+        const total = items.reduce((a, b) => a + b.val, 0) || 1;
+        const r = 56, c = 2 * Math.PI * r;
+        let offset = 0;
+        const segs = items.map((it) => {
+          if (!it.val) return '';
+          const len = (it.val / total) * c;
+          const s = `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${it.color}" stroke-width="24" stroke-dasharray="${len.toFixed(1)} ${(c - len).toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 80 80)" />`;
+          offset += len;
+          return s;
+        }).join('');
+        const legend = items.map((it) =>
+          `<div style="display:flex; align-items:center; gap:6px; font-size:0.8rem;"><span style="width:10px; height:10px; border-radius:2px; background:${it.color}; display:inline-block;"></span><span>${it.label}: <strong>${toFa(it.val)}</strong></span></div>`
+        ).join('');
+        return `<div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center;">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="24" />
+            ${segs}
+            <text x="80" y="77" text-anchor="middle" font-size="22" font-weight="800" fill="#0f2f4f">${toFa(items[0].val + items[1].val + items[2].val)}</text>
+            <text x="80" y="96" text-anchor="middle" font-size="11" fill="#64748b">پروژه فعال</text>
+          </svg>
+          <div style="display:flex; flex-direction:column; gap:6px;">${legend}</div>
+        </div>`;
+      }
+
+      function buildBarsHtml(rows, maxVal, colorFn, suffix = '') {
+        if (!rows || !rows.length) return '<div class="muted" style="font-size:0.82rem;">داده‌ای برای رسم نمودار ثبت نشده است.</div>';
+        const max = Math.max(1, maxVal || Math.max(...rows.map((r) => r.value)));
+        return rows.map((r) => {
+          const w = Math.max(2, Math.round((r.value / max) * 100));
+          return `<div style="margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:2px; gap:8px;">
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:75%;">${esc(r.label)}</span>
+              <strong>${toFa(r.value)}${suffix}</strong>
+            </div>
+            <div style="background:#e2e8f0; border-radius:999px; height:9px; overflow:hidden;">
+              <div style="width:${w}%; height:100%; background:${colorFn(r)}; border-radius:999px;"></div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      async function openComprehensiveReport() {
+        if (!state.live) return alert('برای تولید گزارش جامع زنده و هوشمند، ابتدا به‌صورت آنلاین متصل شوید.');
+        const modal = $('comprehensiveReportModal');
+        const body = $('compReportBody');
+        if (!modal || !body) return;
+        modal.classList.remove('hidden');
+        body.innerHTML = '<div style="padding:24px; text-align:center;" class="muted">⏳ در حال گردآوری اطلاعات پروژه‌ها، حقوقی، دستورکارها، تصاویر بازدید و تحلیل هوش مصنوعی...</div>';
+        try {
+          const rep = await apiCall('admin_getComprehensiveRoutineReport', {});
+          const s = rep.summary || {};
+          const ai = rep.ai_report || {};
+          const ch = rep.charts || {};
+          const projBars = (rep.projects || []).slice(0, 10).map((p) => ({
+            label: p.title,
+            value: Number(p.progress_pct) || 0,
+            code: p.light_code,
+          }));
+          const dirBars = (ch.staff_directives_load || []).map((x) => ({
+            label: x.name + (x.overdue ? ' (' + toFa(x.overdue) + ' عقب‌افتاده)' : ''),
+            value: Number(x.open) || 0,
+            overdue: Number(x.overdue) || 0,
+          }));
+          const legalBars = (ch.legal_stages || []).map((x) => ({ label: x.stage, value: Number(x.count) || 0 }));
+          const bnBars = (ch.top_bottlenecks || []).slice(0, 6).map((x) => ({ label: x.name, value: Number(x.count) || 0 }));
+
+          const photoCardsHtml = (rep.visits || []).length
+            ? `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+                ${rep.visits.map((v) => `
+                  <div style="border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+                    <div id="compVP_${esc(v.visit_id)}" style="height:140px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:0.78rem;">در حال دریافت تصویر...</div>
+                    <div style="padding:8px 10px; font-size:0.78rem;">
+                      <div style="font-weight:700; color:#0f2f4f;">${esc(v.title)}</div>
+                      <div class="muted">${esc(v.ref_id)} | ${toFa(esc(v.visit_date_jalali || ''))}</div>
+                      ${v.address_note ? `<div class="muted">📍 ${esc(v.address_note)}</div>` : ''}
+                      ${v.google_maps_url ? `<a href="${esc(v.google_maps_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand); font-weight:700;">🗺 موقعیت گوگل مپ</a>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+            : '<div class="muted" style="font-size:0.84rem;">هنوز تصویر بازدیدی در دفتر Field_Visits ثبت نشده است.</div>';
+
+          body.innerHTML = `
+            <div style="background:linear-gradient(135deg,#0f2f4f,#0f766e); color:#fff; border-radius:14px; padding:16px 20px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h2 style="margin:0; font-size:1.18rem; color:#fff;">گزارش جامع مدیریتی امور جاری</h2>
+                <div style="font-size:0.82rem; opacity:0.9; margin-top:4px;">اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | تاریخ تولید: ${toFa(esc(rep.generated_at || rep.today_jalali))}</div>
+              </div>
+              <span style="background:rgba(255,255,255,0.18); padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700;">${rep.ai_used ? '🤖 تحلیل هوش مصنوعی (Gemini)' : '🧠 تحلیل هوشمند داده‌محور'}</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-bottom:14px;">
+              <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#0369a1;">${toFa(s.active_projects || 0)}</div><div class="muted" style="font-size:0.75rem;">پروژه فعال</div></div>
+              <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#15803d;">${toFa(s.avg_progress_pct || 0)}٪</div><div class="muted" style="font-size:0.75rem;">میانگین پیشرفت</div></div>
+              <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#dc2626;">${toFa(s.bottleneck_projects || 0)}</div><div class="muted" style="font-size:0.75rem;">گلوگاه / کند (🟡🔴)</div></div>
+              <div style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#6d28d9;">${toFa(s.open_legal || 0)}</div><div class="muted" style="font-size:0.75rem;">پرونده حقوقی جاری</div></div>
+              <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#b45309;">${toFa(s.overdue_directives || 0)} / ${toFa(s.open_directives || 0)}</div><div class="muted" style="font-size:0.75rem;">دستورکار عقب‌افتاده/باز</div></div>
+              <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; text-align:center;"><div style="font-size:1.35rem; font-weight:800; color:#0f2f4f;">${toFa(s.total_visits || 0)}</div><div class="muted" style="font-size:0.75rem;">بازدید میدانی (${toFa(s.total_visit_photos || 0)} عکس)</div></div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid var(--line); border-right:4px solid var(--director); border-radius:12px; padding:14px 16px; margin-bottom:14px;">
+              <h3 style="margin:0 0 8px; font-size:0.98rem; color:var(--brand);">✨ تحلیل و جمع‌بندی مدیریتی</h3>
+              <p style="margin:0 0 10px; font-size:0.89rem; line-height:1.85;">${esc(ai.executive_summary || '')}</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+                <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 12px;">
+                  <div style="font-weight:800; color:#991b1b; font-size:0.84rem; margin-bottom:4px;">🚧 گلوگاه‌ها و ریسک‌های کلیدی</div>
+                  <ul style="margin:0; padding-right:18px; font-size:0.82rem; line-height:1.75;">${(ai.key_bottlenecks || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+                </div>
+                <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px;">
+                  <div style="font-weight:800; color:#166534; font-size:0.84rem; margin-bottom:4px;">🎯 اقدامات فوری پیشنهادی</div>
+                  <ul style="margin:0; padding-right:18px; font-size:0.82rem; line-height:1.75;">${(ai.recommended_actions || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+                </div>
+              </div>
+              ${ai.legal_risk_note ? `<div style="margin-top:10px; font-size:0.82rem; color:#4c1d95; background:#faf5ff; border:1px solid #e9d5ff; border-radius:8px; padding:8px 10px;"><strong>⚖️ نکته حقوقی:</strong> ${esc(ai.legal_risk_note)}</div>` : ''}
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px; margin-bottom:14px;">
+              <div style="border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff;">
+                <h3 style="margin:0 0 10px; font-size:0.9rem; color:var(--brand);">نمودار وضعیت چراغ پروژه‌ها</h3>
+                ${buildDonutSvg(ch.project_lights || {})}
+              </div>
+              <div style="border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff;">
+                <h3 style="margin:0 0 10px; font-size:0.9rem; color:var(--brand);">پیشرفت فیزیکی پروژه‌های فعال</h3>
+                ${buildBarsHtml(projBars, 100, (r) => r.code === 'red' ? '#dc2626' : (r.code === 'yellow' ? '#d97706' : '#0f766e'), '٪')}
+              </div>
+              <div style="border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff;">
+                <h3 style="margin:0 0 10px; font-size:0.9rem; color:var(--brand);">بار دستورکارهای باز به تفکیک همکار</h3>
+                ${buildBarsHtml(dirBars, 0, (r) => r.overdue > 0 ? '#dc2626' : '#1e3a5f', '')}
+              </div>
+              <div style="border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff;">
+                <h3 style="margin:0 0 10px; font-size:0.9rem; color:var(--brand);">مراحل پرونده‌های حقوقی و علت گلوگاه‌ها</h3>
+                ${legalBars.length ? buildBarsHtml(legalBars, 0, () => '#6d28d9', '') : '<div class="muted" style="font-size:0.8rem; margin-bottom:8px;">پرونده حقوقی بازی ثبت نشده است.</div>'}
+                ${bnBars.length ? `<div style="border-top:1px dashed var(--line); padding-top:8px; margin-top:8px;"><div style="font-weight:700; font-size:0.8rem; margin-bottom:6px; color:#991b1b;">فراوانی علل گلوگاه پروژه‌ها</div>${buildBarsHtml(bnBars, 0, () => '#d97706', '')}</div>` : ''}
+              </div>
+            </div>
+
+            <div style="border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px; background:#fff;">
+              <h3 style="margin:0 0 10px; font-size:0.92rem; color:var(--brand);">📸 آخرین تصاویر بازدیدهای میدانی</h3>
+              ${photoCardsHtml}
+            </div>
+
+            ${(rep.stuck_agencies || []).length ? `
+            <div style="border:1px solid #fde68a; background:#fffbeb; border-radius:12px; padding:12px; margin-bottom:14px;">
+              <h3 style="margin:0 0 6px; font-size:0.9rem; color:#92400e;">⏸ دستگاه‌ها و مراجع دارای انتظار پاسخ / توقف</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">${rep.stuck_agencies.map((a) => `<span class="pill pill-warn">${esc(a.agency || a.external_agency)} (${toFa(a.count || a.pending_count || 1)} مورد)</span>`).join('')}</div>
+            </div>` : ''}
+
+            <div style="border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px; background:#fff; overflow-x:auto;">
+              <h3 style="margin:0 0 8px; font-size:0.92rem; color:var(--brand);">🏗 جدول خلاصه پروژه‌های فعال</h3>
+              <table style="width:100%; border-collapse:collapse; font-size:0.81rem;">
+                <thead><tr><th>کد</th><th>پروژه</th><th>شهر</th><th>مسئول</th><th>پیشرفت</th><th>وضعیت</th><th>گلوگاه</th><th>آخرین پیگیری</th></tr></thead>
+                <tbody>${(rep.projects || []).map((p) => `<tr>
+                  <td dir="ltr">${esc(p.project_id)}</td>
+                  <td><strong>${esc(p.title)}</strong></td>
+                  <td>${esc(p.city)}</td>
+                  <td>${esc(p.assigned_staff_name || '—')}</td>
+                  <td>${toFa(p.progress_pct)}٪</td>
+                  <td>${p.light_icon} ${esc(p.status)}</td>
+                  <td>${esc(p.bottleneck_note || '—')}</td>
+                  <td>${toFa(esc(p.last_followup_jalali || '—'))}${p.is_silent_14 ? ' <span style="color:#dc2626; font-weight:700;">(سکوت!)</span>' : ''}</td>
+                </tr>`).join('') || '<tr><td colspan="8" class="muted">پروژه فعالی نیست.</td></tr>'}</tbody>
+              </table>
+            </div>
+
+            ${(rep.overdue_directives || []).length ? `
+            <div style="border:1px solid #fecaca; border-radius:12px; padding:12px; margin-bottom:14px; background:#fff; overflow-x:auto;">
+              <h3 style="margin:0 0 8px; font-size:0.92rem; color:#991b1b;">⚠️ دستورکارهای عقب‌افتاده</h3>
+              <table style="width:100%; border-collapse:collapse; font-size:0.81rem;">
+                <thead><tr><th>کد</th><th>عنوان</th><th>مسئول</th><th>مهلت</th><th>اولویت</th></tr></thead>
+                <tbody>${rep.overdue_directives.map((d) => `<tr><td dir="ltr">${esc(d.directive_id)}</td><td>${esc(d.title)}</td><td>${esc(d.assigned_staff_name)}</td><td>${toFa(esc(d.deadline_jalali || '—'))}</td><td>${esc(d.priority)}</td></tr>`).join('')}</tbody>
+              </table>
+            </div>` : ''}
+          `;
+
+          // بارگذاری امن تصاویر بازدیدهای میدانی از طریق پروکسی سرور (بدون نیاز به اکانت گوگل)
+          (rep.visits || []).forEach(async (v) => {
+            if (!v.visit_id || !v.photo_file_id) return;
+            const holder = document.getElementById('compVP_' + v.visit_id);
+            if (!holder) return;
+            try {
+              const f = await apiCall('admin_getVisitPhotoBase64', { visit_id: v.visit_id, file_id: v.photo_file_id });
+              const bin = atob(f.base64);
+              const arr = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              const url = URL.createObjectURL(new Blob([arr], { type: f.mime_type || 'image/jpeg' }));
+              holder.innerHTML = `<img src="${url}" alt="${esc(v.title)}" style="width:100%; height:100%; object-fit:cover;" />`;
+            } catch (e) {
+              holder.textContent = 'عدم دریافت تصویر';
+            }
+          });
+        } catch (err) {
+          body.innerHTML = `<div style="color:var(--danger); padding:16px;">خطا در تولید گزارش: ${esc(err.message)}</div>`;
+        }
+      }
+      window.__openComprehensiveReport = openComprehensiveReport;
+      $('btnOpenCompReport')?.addEventListener('click', openComprehensiveReport);
+      $('btnRefreshCompReport')?.addEventListener('click', openComprehensiveReport);
+      $('btnCloseCompReport')?.addEventListener('click', () => {
+        document.body.classList.remove('print-comprehensive');
+        $('comprehensiveReportModal')?.classList.add('hidden');
+      });
+      $('btnPrintCompReport')?.addEventListener('click', () => {
+        document.body.classList.add('print-comprehensive');
+        window.print();
+        setTimeout(() => document.body.classList.remove('print-comprehensive'), 700);
+      });
+
       window.__openProjectsMeetingReport = openProjectsMeetingReport;
       $('btnOpenProjectsReport')?.addEventListener('click', openProjectsMeetingReport);
       $('btnCloseProjectsReport')?.addEventListener('click', () => {
