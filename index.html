@@ -3187,14 +3187,17 @@
             <button type="button" class="btn btn-outline" onclick="window.__openFullTab('archive')">✅ بایگانی و مختومه‌ها</button>
           `;
         } else {
+          const nonProjOpen = allOpen.filter((it) => it.refType !== 'project');
+          const projOpen = allOpen.filter((it) => it.refType === 'project');
           const actorName = state.actor?.full_name || 'همکار گرامی';
-          sub.innerHTML = `<div class="focus-header"><h2>کارهای امروز — ${esc(actorName)}</h2><p>کارهای باز اولویت‌دار شما؛ برای انتقال به بایگانی روی «انجام شد» بزنید.</p></div>`;
+          sub.innerHTML = `<div class="focus-header"><h2>کارهای امروز — ${esc(actorName)}</h2><p>دستورکارها، پرونده‌ها و پروژه‌های تحت نظارت شما؛ برای انجام اقدام روی دکمه کنار هر مورد بزنید.</p></div>`;
           statsEl.innerHTML = `
             <div class="focus-stat"><strong>${toFa(allOpen.length)}</strong><span>کل کارهای باز من</span></div>
             <div class="focus-stat ${urgentCnt ? 'is-danger' : ''}"><strong>${toFa(urgentCnt)}</strong><span>فوری / نزدیک موعد</span></div>
+            ${projOpen.length ? `<div class="focus-stat" style="cursor:pointer;" onclick="window.__openFullTab('projects')"><strong>${toFa(projOpen.length)}</strong><span>🏗 پروژه‌های من</span></div>` : ''}
             <div class="focus-stat"><strong>${toFa(collectArchiveItems().length)}</strong><span>انجام‌شده در بایگانی</span></div>
           `;
-          const cards = allOpen.slice(0, 6).map((it) => {
+          const renderStaffCard = (it) => {
             const planned = scheduleMapById.get(it.id);
             const ts = planned ? { code: planned.time_status, label: planned.time_status_label, est: planned.est_minutes } : computeClientTimeStatus(it.due);
             const cls = ts.code === 'overdue' ? 'pill-danger' : ts.code === 'urgent_today' || ts.code === 'due_soon' ? 'pill-warn' : 'pill-ok';
@@ -3202,7 +3205,7 @@
               <div class="focus-card" style="border-right:4px solid ${ts.code === 'overdue' ? 'var(--danger)' : ts.code === 'urgent_today' ? '#d97706' : '#0f766e'};">
                 <div>
                   <div class="focus-card-title">${esc(it.title)} <span dir="ltr" class="muted" style="font-weight:400; font-size:0.8rem;">(${esc(it.id)})</span></div>
-                  <div class="focus-card-meta"><span class="pill ${cls}">${esc(ts.label)}</span> | موعد: ${toFa(esc(it.due || '—'))} | تخمین: ${toFa(ts.est || 45)} دقیقه</div>
+                  <div class="focus-card-meta"><span class="pill ${cls}">${esc(ts.label)}</span> | موعد: ${toFa(esc(it.due || '—'))} | ${it.refType === 'project' ? `پیشرفت: ${toFa(it.progressPct)}٪` : `تخمین: ${toFa(ts.est || 45)} دقیقه`}</div>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
                   ${it.refType === 'project'
@@ -3222,12 +3225,16 @@
                   </details>
                 </div>
               </div>`;
-          }).join('');
+          };
+          const mainCards = nonProjOpen.slice(0, 8).map(renderStaffCard).join('');
+          const projCards = projOpen.map(renderStaffCard).join('');
           listEl.innerHTML = `
-            <h3 style="margin:0 0 10px; font-size:0.94rem; font-weight:700; color:var(--muted);">کارهای باز امروز</h3>
-            ${cards || '<div class="focus-card" style="border-right:3px solid #16a34a;"><div class="focus-card-title">کار بازی ندارید — خسته نباشید.</div></div>'}
+            <h3 style="margin:0 0 10px; font-size:0.94rem; font-weight:700; color:var(--muted);">دستورکارها و پرونده‌های باز من (${toFa(nonProjOpen.length)})</h3>
+            ${mainCards || '<div class="focus-card" style="border-right:3px solid #16a34a;"><div class="focus-card-title">دستورکار یا پرونده بازی ندارید.</div></div>'}
+            ${projOpen.length ? `<h3 style="margin:18px 0 10px; font-size:0.94rem; font-weight:700; color:var(--brand);">🏗 پروژه‌های تحت نظارت من (${toFa(projOpen.length)})</h3>${projCards}` : ''}
           `;
           actEl.innerHTML = `
+            ${projOpen.length ? `<button type="button" class="btn btn-primary" onclick="window.__openFullTab('projects')">🏗 مشاهده جدول کامل پروژه‌ها (${toFa(projOpen.length)})</button>` : ''}
             <button type="button" class="btn btn-outline" onclick="window.__openFullTab('archive')">مشاهده بایگانی و انجام‌شده‌ها</button>
           `;
         }
@@ -3350,7 +3357,7 @@
           } else {
             const settledStaff = await Promise.allSettled([
               apiCall('admin_getFollowUpQueue', {}),
-              (Array.isArray(sess.allowed_tabs) && (sess.allowed_tabs.includes('projects') || sess.staff_id === 'STF-06'))
+              ((Array.isArray(sess.allowed_tabs) && sess.allowed_tabs.includes('projects')) || ['STF-02', 'STF-09', 'STF-06', 'STF-10'].includes(String(sess.staff_id || '').toUpperCase()))
                 ? apiCall('admin_listProjects')
                 : Promise.resolve([]),
             ]);
@@ -7852,7 +7859,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v120</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v121</span>
   </footer>
 </body>
 </html>
