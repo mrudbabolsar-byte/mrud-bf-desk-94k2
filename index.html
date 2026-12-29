@@ -734,6 +734,7 @@
       <button type="button" class="tab-btn is-active" data-ws="work" data-tab="followup">همه امور باز</button>
       <button type="button" class="tab-btn" data-ws="work" data-tab="directives">دستورکارها</button>
       <button type="button" class="tab-btn" data-ws="work" data-tab="letters">نامه‌های وارده</button>
+      <button type="button" class="tab-btn" data-ws="work" data-tab="meetings">جلسات</button>
       <button type="button" class="tab-btn" data-ws="work" data-tab="notary">وقت‌های دفترخانه</button>
       <button type="button" class="tab-btn" data-ws="work" data-tab="legal">حقوقی</button>
       <button type="button" class="tab-btn" data-ws="projects" data-tab="projects">پروژه‌ها</button>
@@ -1687,6 +1688,9 @@
     <section class="panel" id="panel-letters">
       <div class="card" style="border-right:4px solid var(--brand);">
         <h2>۱. ثبت نامه وارده از سازمان‌های دیگر (دبیرخانه `STF-03`)</h2>
+        <div style="margin-bottom:10px;">
+          <button type="button" class="btn btn-outline" id="btnGoMeetingsFromLetters" style="padding:5px 12px; font-size:0.82rem;">📅 ثبت و پیگیری جلسات دبیرخانه</button>
+        </div>
         <form id="incomingLetterForm" class="form-grid">
           <div class="field">
             <label for="ilRegNo">شماره ثبت دبیرخانه *</label>
@@ -1748,6 +1752,108 @@
           </label>
         </div>
         <div id="lettersListBox"><p class="muted">برای مشاهده لیست زنده و ارجاع جانشین، متصل شوید و روی «دریافت گزارش و فهرست زنده» بزنید.</p></div>
+      </div>
+    </section>
+
+    <!-- ۴.۱۱ب ثبت و مدیریت جلسات دبیرخانه -->
+    <section class="panel" id="panel-meetings">
+      <div class="card" style="border-right:4px solid #4338ca;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h2 style="margin:0;">📅 ثبت جلسه جدید (دبیرخانه / دفتر)</h2>
+          <span class="pill" style="background:#eef2ff; color:#3730a3;">🔒 محرمانه داخلی</span>
+        </div>
+        <div style="font-size:11px; color:#3730a3; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:6px 10px; margin-bottom:12px;">
+          دسترسی محدود به رئیس اداره، جانشین، دبیرخانه و دفتر است. جلسات در صورت فعال بودن گزینه تقویم، برای بررسی تداخل با وقت‌های دفترخانه نیز همگام می‌شوند.
+        </div>
+        <form id="secretariatMeetingForm" class="form-grid">
+          <div class="field" style="grid-column:span 2;">
+            <label for="mtgTitle">موضوع / عنوان جلسه *</label>
+            <input id="mtgTitle" required placeholder="مثال: جلسه بررسی وضعیت پروژه‌های آماده تحویل بابلسر" />
+          </div>
+          <div class="field">
+            <label for="mtgType">نوع جلسه</label>
+            <select id="mtgType">
+              <option value="برون‌سازمانی / فرمانداری">برون‌سازمانی / فرمانداری</option>
+              <option value="مدیران و داخل اداره">مدیران و داخل اداره</option>
+              <option value="اداره کل / استان">اداره کل / استان</option>
+              <option value="کارگروه تخصصی">کارگروه تخصصی</option>
+              <option value="بازدید و هماهنگی میدانی">بازدید و هماهنگی میدانی</option>
+              <option value="سایر درخواست‌ها">سایر موارد</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mtgCity">شهر / محدوده</label>
+            <select id="mtgCity">
+              <option value="بابلسر">بابلسر</option>
+              <option value="فریدونکنار">فریدونکنار</option>
+              <option value="ساری / استان">ساری / استان</option>
+              <option value="سایر">سایر</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mtgDate">تاریخ جلسه (شمسی) *</label>
+            <input id="mtgDate" required dir="ltr" placeholder="1405/10/12" />
+          </div>
+          <div class="field">
+            <label for="mtgStart">ساعت شروع *</label>
+            <input id="mtgStart" required dir="ltr" value="09:00" placeholder="09:00" />
+          </div>
+          <div class="field">
+            <label for="mtgEnd">ساعت پایان *</label>
+            <input id="mtgEnd" required dir="ltr" value="10:30" placeholder="10:30" />
+          </div>
+          <div class="field">
+            <label for="mtgLocation">محل برگزاری</label>
+            <input id="mtgLocation" placeholder="مثال: سالن جلسات فرمانداری" />
+          </div>
+          <div class="field">
+            <label for="mtgOrganizer">مرجع دعوت‌کننده / برگزارکننده</label>
+            <input id="mtgOrganizer" placeholder="مثال: فرمانداری بابلسر" />
+          </div>
+          <div class="field" style="grid-column:span 2;">
+            <label for="mtgAttendees">حاضرین / واحدهای مرتبط</label>
+            <input id="mtgAttendees" placeholder="مثال: رئیس اداره، جانشین، کارشناس مسکن" />
+          </div>
+          <div class="field" style="grid-column:1 / -1;">
+            <label for="mtgMinutes">دستورجلسه / یادداشت اولیه یا مصوبات</label>
+            <textarea id="mtgMinutes" rows="2" placeholder="خلاصه دستورجلسه یا مصوبات..."></textarea>
+          </div>
+          <div class="field" style="grid-column:1 / -1; display:flex; flex-direction:row; gap:18px; flex-wrap:wrap; align-items:center;">
+            <label style="display:flex; align-items:center; gap:6px; font-weight:500; cursor:pointer;">
+              <input type="checkbox" id="mtgSyncCalendar" checked /> ثبت در تقویم رئیس و بررسی تداخل دفترخانه
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; font-weight:500; cursor:pointer;">
+              <input type="checkbox" id="mtgNotifyBale" checked /> ارسال اعلان محرمانه در بله برای رئیس اداره
+            </label>
+          </div>
+          <div style="grid-column:1 / -1; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="btnSubmitMeeting">+ ثبت جلسه</button>
+            <span id="mtgFormHint" class="muted" style="font-size:0.84rem;"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 style="margin:0;">۲. فهرست جلسات و ثبت صورتجلسه</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="mtgFilterStatus" style="width:auto;">
+              <option value="">همه وضعیت‌ها</option>
+              <option value="برنامه‌ریزی شده">برنامه‌ریزی شده</option>
+              <option value="برگزار شده">برگزار شده</option>
+              <option value="معوق">معوق</option>
+              <option value="لغو شده">لغو شده</option>
+            </select>
+            <select id="mtgFilterCity" style="width:auto;">
+              <option value="">همه شهرها</option>
+              <option value="بابلسر">بابلسر</option>
+              <option value="فریدونکنار">فریدونکنار</option>
+              <option value="ساری / استان">ساری / استان</option>
+            </select>
+            <button type="button" class="btn btn-outline" id="btnLoadMeetings">🔄 بروزرسانی</button>
+          </div>
+        </div>
+        <div id="meetingsListBox"><p class="muted">برای مشاهده فهرست زنده جلسات روی «بروزرسانی» بزنید.</p></div>
       </div>
     </section>
 
@@ -2575,12 +2681,12 @@
       const PREVIEW_ROLES = {
         'STF-01': { name: 'خانم فاطره حسینی', role: 'کارشناس حقوقی', tabs: ['followup', 'legal'] },
         'STF-02': { name: 'آقای حسام موسوی', role: 'کارشناس نظارت مسکن و پروژه‌ها', tabs: ['followup', 'visit', 'civic', 'projects'] },
-        'STF-03': { name: 'خانم عباسی', role: 'کارشناس دبیرخانه', tabs: ['letters', 'followup'] },
+        'STF-03': { name: 'خانم عباسی', role: 'کارشناس دبیرخانه', tabs: ['letters', 'meetings', 'followup'] },
         'STF-04': { name: 'آقای قربان‌پور', role: 'کارشناس املاک و اراضی', tabs: ['followup', 'civic'] },
         'STF-05': { name: 'خانم سمانه قربانی', role: 'کارشناس مالی و برنامه‌ریزی', tabs: ['followup'] },
-        'STF-06': { name: 'آقای شمس خیری', role: 'جانشین رئیس و کارشناس شهرسازی', tabs: ['followup', 'legal', 'letters', 'civic', 'visit', 'bale', 'callout', 'notary'] },
+        'STF-06': { name: 'آقای شمس خیری', role: 'جانشین رئیس و کارشناس شهرسازی', tabs: ['followup', 'legal', 'letters', 'meetings', 'civic', 'visit', 'bale', 'callout', 'notary'] },
         'STF-07': { name: 'آقای فرهاد پورموسوی', role: 'کارشناس ساماندهی متقاضیان مسکن', tabs: ['followup', 'callout'] },
-        'STF-08': { name: 'خانم مریم حسینی', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'letters', 'bale'] },
+        'STF-08': { name: 'خانم مریم حسینی', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'letters', 'meetings', 'bale'] },
         'STF-09': { name: 'آقای علی کمیلی‌تبار', role: 'کارشناس پروژه‌های راه', tabs: ['followup', 'visit', 'projects'] },
         'STF-10': { name: 'آقای حسام لطفی', role: 'کارشناس نقشه‌برداری، اخذ سند و بازدید املاک', tabs: ['followup', 'visit', 'civic'] },
         'STF-11': { name: 'خانم سمانه بختیاری', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup'] },
@@ -6163,6 +6269,124 @@
       $('ilFilterPriority')?.addEventListener('change', loadLettersAdmin);
       $('ilFilterOverdue')?.addEventListener('change', loadLettersAdmin);
 
+      // --- ماژول ثبت و مدیریت جلسات دبیرخانه ---
+      $('btnGoMeetingsFromLetters')?.addEventListener('click', () => {
+        if (typeof window.__openFullTab === 'function') window.__openFullTab('meetings');
+        else document.querySelector('.tab-btn[data-tab="meetings"]')?.click();
+      });
+      document.querySelector('.tab-btn[data-tab="meetings"]')?.addEventListener('click', loadMeetings);
+      $('btnLoadMeetings')?.addEventListener('click', loadMeetings);
+      $('mtgFilterStatus')?.addEventListener('change', loadMeetings);
+      $('mtgFilterCity')?.addEventListener('change', loadMeetings);
+
+      let __cachedMeetings = [];
+      async function loadMeetings() {
+        const box = $('meetingsListBox');
+        if (!box) return;
+        if (!state.live) {
+          box.innerHTML = '<p class="muted">در حالت پیش‌نمایش آفلاین هستید؛ پس از ورود آنلاین فهرست زنده جلسات نمایش داده می‌شود.</p>';
+          return;
+        }
+        box.innerHTML = '<p class="muted">در حال دریافت فهرست جلسات...</p>';
+        try {
+          const rows = await apiCall('admin_listMeetings', {
+            status: $('mtgFilterStatus')?.value || '',
+            city: $('mtgFilterCity')?.value || '',
+          });
+          __cachedMeetings = Array.isArray(rows) ? rows : [];
+          if (!__cachedMeetings.length) {
+            box.innerHTML = '<p class="muted">جلسه‌ای با این فیلتر ثبت نشده است.</p>';
+            return;
+          }
+          const stColor = {
+            'برنامه‌ریزی شده': '#eef2ff;color:#3730a3',
+            'برگزار شده': '#ecfdf5;color:#065f46',
+            'لغو شده': '#fef2f2;color:#991b1b',
+            'معوق': '#fffbeb;color:#92400e',
+          };
+          box.innerHTML = __cachedMeetings.map((m) => `
+            <div style="border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; background:#fff;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <strong style="font-size:0.95rem;">${esc(m.title)}</strong>
+                  <span class="pill" style="margin-right:6px; background:${stColor[m.status] || '#f1f5f9;color:#334155'};">${esc(m.status)}</span>
+                  <div class="muted" style="font-size:0.8rem; margin-top:4px;">
+                    کد: <span dir="ltr">${esc(m.meeting_id)}</span> | 📅 ${esc(toFa(m.date_jalali))} | ⏰ <span dir="ltr">${esc(m.start_time)}–${esc(m.end_time)}</span> | 📍 ${esc(m.city)}${m.location ? ' — ' + esc(m.location) : ''}
+                  </div>
+                  <div class="muted" style="font-size:0.78rem; margin-top:2px;">
+                    نوع: ${esc(m.meeting_type)}${m.organizer_org ? ' | برگزارکننده: ' + esc(m.organizer_org) : ''}${m.attendees ? ' | حاضرین: ' + esc(m.attendees) : ''}${m.registered_by_name ? ' | ثبت: ' + esc(m.registered_by_name) : ''}
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="window.__editMeetingMinutes('${esc(m.meeting_id)}')">📝 مصوبات</button>
+                  ${m.status === 'برنامه‌ریزی شده' ? `<button type="button" class="btn btn-primary" style="padding:4px 9px; font-size:0.78rem; background:#059669;" onclick="window.__setMeetingStatus('${esc(m.meeting_id)}','برگزار شده')">برگزار شد</button>` : ''}
+                  ${m.status === 'برنامه‌ریزی شده' ? `<button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:0.78rem; color:#b91c1c; border-color:#fecaca;" onclick="window.__setMeetingStatus('${esc(m.meeting_id)}','لغو شده')">لغو</button>` : ''}
+                </div>
+              </div>
+              ${m.minutes_summary ? `<div style="margin-top:8px; padding:8px 10px; background:#f8fafc; border-radius:8px; font-size:0.82rem; white-space:pre-wrap;"><strong>مصوبات / یادداشت:</strong> ${esc(m.minutes_summary)}</div>` : ''}
+            </div>
+          `).join('');
+        } catch (err) {
+          box.innerHTML = `<p style="color:#b91c1c;">${esc(err.message)}</p>`;
+        }
+      }
+
+      window.__setMeetingStatus = async (meetingId, status) => {
+        if (!confirm(`آیا وضعیت جلسه ${meetingId} به «${status}» تغییر کند؟`)) return;
+        try {
+          await apiCall('admin_updateMeeting', { meeting_id: meetingId, status });
+          loadMeetings();
+        } catch (err) { alert(err.message); }
+      };
+
+      window.__editMeetingMinutes = async (meetingId) => {
+        const cur = __cachedMeetings.find((x) => x.meeting_id === meetingId);
+        const val = prompt(`خلاصه مصوبات / صورتجلسه (${meetingId}):`, cur ? (cur.minutes_summary || '') : '');
+        if (val === null) return;
+        try {
+          await apiCall('admin_updateMeeting', { meeting_id: meetingId, minutes_summary: val.trim(), status: cur && cur.status === 'برنامه‌ریزی شده' && val.trim() ? 'برگزار شده' : undefined });
+          loadMeetings();
+        } catch (err) { alert(err.message); }
+      };
+
+      $('secretariatMeetingForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.live) return alert('ابتدا به‌صورت آنلاین متصل شوید.');
+        const btn = $('btnSubmitMeeting');
+        const hint = $('mtgFormHint');
+        btn.disabled = true;
+        hint.textContent = 'در حال ثبت جلسه...';
+        try {
+          const res = await apiCall('admin_addMeeting', {
+            title: $('mtgTitle').value.trim(),
+            meeting_type: $('mtgType').value,
+            city: $('mtgCity').value,
+            date_jalali: $('mtgDate').value.trim(),
+            start_time: $('mtgStart').value.trim(),
+            end_time: $('mtgEnd').value.trim(),
+            location: $('mtgLocation').value.trim(),
+            organizer_org: $('mtgOrganizer').value.trim(),
+            attendees: $('mtgAttendees').value.trim(),
+            minutes_summary: $('mtgMinutes').value.trim(),
+            sync_calendar: $('mtgSyncCalendar').checked,
+            notify_bale: $('mtgNotifyBale').checked,
+          });
+          hint.textContent = `✅ جلسه ${res.meeting_id} ثبت شد` +
+            (res.calendar_synced ? ' و در تقویم رئیس همگام شد.' : '.') +
+            (res.conflicting_notary_count ? ` ⚠️ هشدار: تداخل با ${toFa(res.conflicting_notary_count)} وقت دفترخانه!` : '');
+          $('secretariatMeetingForm').reset();
+          $('mtgStart').value = '09:00';
+          $('mtgEnd').value = '10:30';
+          $('mtgSyncCalendar').checked = true;
+          $('mtgNotifyBale').checked = true;
+          loadMeetings();
+        } catch (err) {
+          hint.textContent = '⚠️ ' + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
       async function loadLettersAdmin() {
         if (!state.live) return alert('ابتدا به‌صورت آنلاین متصل شوید.');
         const repBox = $('lettersReportBox');
@@ -6836,7 +7060,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v108</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v110</span>
   </footer>
 </body>
 </html>
