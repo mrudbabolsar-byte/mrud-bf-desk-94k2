@@ -1943,7 +1943,10 @@
     <div class="card" style="max-width:680px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h2 style="margin:0;">🏗 اقدامات و خط زمانی پروژه <span id="paRefId" dir="ltr"></span></h2>
-        <button type="button" class="btn btn-outline" id="btnClosePa" style="padding:4px 10px;">بستن</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-director" id="btnPaOfficialReport" style="padding:4px 10px; font-size:0.8rem;">📄 گزارش رسمی (AI)</button>
+          <button type="button" class="btn btn-outline" id="btnClosePa" style="padding:4px 10px;">بستن</button>
+        </div>
       </div>
       <div id="paChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
         <button type="button" class="btn btn-primary pa-chip" data-pa="جلسه" style="padding:4px 10px; font-size:0.78rem;">جلسه</button>
@@ -2044,7 +2047,10 @@
     <div class="card" style="max-width:680px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h2 style="margin:0;">⚖️ اقدامات و خط زمانی پرونده حقوقی <span id="laRefId" dir="ltr"></span></h2>
-        <button type="button" class="btn btn-outline" id="btnCloseLa" style="padding:4px 10px;">بستن</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-director" id="btnLaOfficialReport" style="padding:4px 10px; font-size:0.8rem;">📄 گزارش رسمی (AI)</button>
+          <button type="button" class="btn btn-outline" id="btnCloseLa" style="padding:4px 10px;">بستن</button>
+        </div>
       </div>
       <div id="laChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
         <button type="button" class="btn btn-primary la-chip" data-la="جلسه دادرسی" style="padding:4px 10px; font-size:0.78rem;">جلسه دادرسی</button>
@@ -4267,6 +4273,7 @@
                   <td><span class="pill ${badge}">${lbl}</span> ${toFa(esc(c.next_deadline_jalali || '—'))}<div class="muted" style="font-size:0.75rem;">${esc(c.deadline_type || '')}</div></td>
                   <td>${esc(c.status || 'جاری')}</td>
                   <td style="white-space:nowrap;">
+                    <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openItemOfficialReport('legal','${esc(c.case_id)}')">📄 گزارش</button>
                     <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openLegalActions('${esc(c.case_id)}')">+ اقدام</button>
                     <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__editLegalCase('${esc(c.case_id)}')">ویرایش</button>
                   </td>
@@ -4482,7 +4489,10 @@
                 <td>${esc(d.assigned_staff_name)}</td>
                 <td>${toFa(esc(d.deadline_jalali || '—'))}</td>
                 <td>${esc(d.status)}</td>
-                <td><button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.78rem;" onclick="window.__copyLetter(${esc(JSON.stringify(d.suggested_letter || ''))})">کپی نامه</button></td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="window.__openItemOfficialReport('directive','${esc(d.directive_id)}')">📄 گزارش</button>
+                  ${d.suggested_letter ? `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="window.__copyLetter(${esc(JSON.stringify(d.suggested_letter))})">کپی نامه</button>` : ''}
+                </td>
               </tr>`).join('')
           : '<tr><td colspan="8" class="muted">دستورکار بازی وجود ندارد (انجام‌شده‌ها در تب «بایگانی و مختومه‌ها» هستند).</td></tr>';
 
@@ -4529,6 +4539,7 @@
                 <td>${toFa(esc(p.last_followup_jalali || '—'))}</td>
                 <td style="white-space:nowrap;">
                   ${(Number(p.progress_pct) || 0) >= 100 ? `<button type="button" class="btn btn-primary" style="padding:3px 8px; font-size:0.75rem; background:#15803d;" onclick="window.__quickDone('project','${esc(p.project_id)}')">✅ تایید اتمام پروژه</button>` : ''}
+                  <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openItemOfficialReport('project','${esc(p.project_id)}')">📄 گزارش</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectActions('${esc(p.project_id)}')">+ اقدام</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openFieldVisits('project','${esc(p.project_id)}')">📍 بازدید</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectBank('${esc(p.project_id)}')">📁 بانک</button>
@@ -4974,6 +4985,7 @@
 
       async function openComprehensiveReport() {
         if (!state.live) return alert('برای تولید گزارش جامع زنده و هوشمند، ابتدا به‌صورت آنلاین متصل شوید.');
+        lastCompReportCtx = { mode: 'global' };
         const modal = $('comprehensiveReportModal');
         const body = $('compReportBody');
         if (!modal || !body) return;
@@ -5125,9 +5137,205 @@
           body.innerHTML = `<div style="color:var(--danger); padding:16px;">خطا در تولید گزارش: ${esc(err.message)}</div>`;
         }
       }
+      let lastCompReportCtx = null;
+
+      function buildProgressGaugeSvg(pct) {
+        const p = Math.max(0, Math.min(100, Number(pct) || 0));
+        const r = 46, c = 2 * Math.PI * r;
+        const len = (p / 100) * c;
+        const col = p >= 80 ? '#16a34a' : (p >= 40 ? '#0369a1' : '#d97706');
+        return `<svg width="124" height="124" viewBox="0 0 124 124">
+          <circle cx="62" cy="62" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="14" />
+          <circle cx="62" cy="62" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${(c - len).toFixed(1)}" transform="rotate(-90 62 62)" />
+          <text x="62" y="60" text-anchor="middle" font-size="21" font-weight="800" fill="#0f2f4f">${toFa(p)}٪</text>
+          <text x="62" y="78" text-anchor="middle" font-size="10" fill="#64748b">پیشرفت فیزیکی</text>
+        </svg>`;
+      }
+
+      function buildLegalStagesHtml(curStage) {
+        const stages = ['جمع‌آوری مستندات', 'تنظیم لایحه', 'دادرسی بدوی', 'تجدیدنظر', 'اجرای احکام', 'مختومه'];
+        const idx = stages.indexOf(String(curStage || '').trim());
+        return `<div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+          ${stages.map((st, i) => {
+            const done = idx > i;
+            const cur = idx === i;
+            const bg = cur ? '#6d28d9' : (done ? '#16a34a' : '#f1f5f9');
+            const fg = (cur || done) ? '#fff' : '#475569';
+            return `<div style="flex:1; min-width:95px; text-align:center; padding:6px 4px; border-radius:8px; background:${bg}; color:${fg}; font-size:0.74rem; font-weight:${cur ? '800' : '600'};">${toFa(i + 1)}. ${st}</div>`;
+          }).join('')}
+        </div>`;
+      }
+
+      async function openItemOfficialReport(refType, refId) {
+        if (!state.live) return alert('برای تولید گزارش رسمی زنده و هوشمند، ابتدا به‌صورت آنلاین متصل شوید.');
+        lastCompReportCtx = { mode: 'item', refType, refId };
+        const modal = $('comprehensiveReportModal');
+        const body = $('compReportBody');
+        if (!modal || !body) return;
+        modal.classList.remove('hidden');
+        body.innerHTML = '<div style="padding:26px; text-align:center;" class="muted">⏳ در حال تنظیم گزارش رسمی، رسم نمودارها، بارگذاری تصاویر و تحلیل هوش مصنوعی...</div>';
+        try {
+          const rep = await apiCall('admin_getItemOfficialReport', { ref_type: refType, ref_id: refId });
+          const ai = rep.ai_report || {};
+          const ch = rep.charts || {};
+          const metaGrid = (rep.meta_pairs || []).map((m) =>
+            `<div style="border:1px solid #e2e8f0; border-radius:8px; padding:7px 10px; background:#f8fafc;">
+              <div class="muted" style="font-size:0.72rem;">${esc(m.k)}</div>
+              <div style="font-weight:700; font-size:0.84rem; color:#0f172a; margin-top:2px;">${esc(m.v)}</div>
+            </div>`
+          ).join('');
+
+          const allPhotos = [];
+          (rep.visits || []).forEach((v) => {
+            (v.photo_file_ids || []).forEach((fid, idx) => {
+              allPhotos.push({ visit_id: v.visit_id, fid, title: v.title, date: v.visit_date_jalali, addr: v.address_note, map: v.google_maps_url, n: idx + 1 });
+            });
+          });
+          const photoHtml = allPhotos.length
+            ? `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:10px;">
+                ${allPhotos.slice(0, 8).map((ph) => `
+                  <div style="border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+                    <div id="itemRP_${esc(ph.visit_id)}_${esc(ph.fid)}" style="height:145px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:0.76rem;">در حال دریافت تصویر...</div>
+                    <div style="padding:7px 9px; font-size:0.76rem;">
+                      <div style="font-weight:700;">${esc(ph.title)} (#${toFa(ph.n)})</div>
+                      <div class="muted">${toFa(esc(ph.date || ''))}</div>
+                      ${ph.addr ? `<div class="muted">📍 ${esc(ph.addr)}</div>` : ''}
+                      ${ph.map ? `<a href="${esc(ph.map)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand); font-weight:700;">🗺 موقعیت گوگل مپ</a>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+            : '<div class="muted" style="font-size:0.83rem;">تصویر بازدیدی برای این مورد ثبت نشده است.</div>';
+
+          const visualHeader = rep.ref_type === 'project'
+            ? `<div style="display:flex; align-items:center; justify-content:center;">${buildProgressGaugeSvg(rep.progress_pct)}</div>`
+            : (rep.ref_type === 'legal' ? buildLegalStagesHtml(rep.legal_stage) : '');
+
+          body.innerHTML = `
+            <!-- سربرگ رسمی اداری -->
+            <div style="border:2px solid #0f2f4f; border-radius:12px; padding:16px 20px; margin-bottom:14px; background:#fff;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; border-bottom:2px solid #0f2f4f; padding-bottom:10px; margin-bottom:12px;">
+                <div>
+                  <div style="font-size:0.78rem; color:#475569; font-weight:700;">جمهوری اسلامی ایران — وزارت راه و شهرسازی</div>
+                  <div style="font-size:1.08rem; font-weight:900; color:#0f2f4f; margin-top:2px;">اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار</div>
+                  <div style="font-size:0.82rem; color:#0f766e; font-weight:700; margin-top:2px;">${esc(ai.official_subject || ('گزارش رسمی ' + rep.type_label))}</div>
+                </div>
+                <div style="font-size:0.78rem; text-align:left; line-height:1.85; border-right:2px solid #e2e8f0; padding-right:12px;">
+                  <div><strong>شماره گزارش:</strong> <span dir="ltr">${esc(rep.report_no)}</span></div>
+                  <div><strong>تاریخ تنظیم:</strong> ${toFa(esc(rep.today_jalali))}</div>
+                  <div><strong>طبقه‌بندی:</strong> <span style="font-weight:800; color:${rep.classification === 'محرمانه حقوقی' ? '#991b1b' : '#0369a1'};">${esc(rep.classification)}</span></div>
+                  <div><strong>منبع تحلیل:</strong> ${rep.ai_used ? '🤖 هوش مصنوعی' : '🧠 تحلیل هوشمند'}</div>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-bottom:12px;">
+                ${metaGrid}
+              </div>
+
+              ${visualHeader ? `<div style="border-top:1px dashed #cbd5e1; padding-top:12px; margin-top:6px;">${visualHeader}</div>` : ''}
+            </div>
+
+            <!-- تحلیل رسمی هوش مصنوعی -->
+            <div style="border:1px solid var(--line); border-right:4px solid var(--director); border-radius:12px; padding:14px 16px; margin-bottom:14px; background:#f8fafc;">
+              <h3 style="margin:0 0 6px; font-size:0.95rem; color:#0f2f4f;">۱. خلاصه مدیریتی و وضعیت فعلی</h3>
+              <p style="margin:0 0 10px; font-size:0.88rem; line-height:1.85;">${esc(ai.executive_summary || '')}</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:10px;">
+                <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 12px;">
+                  <div style="font-weight:800; color:#991b1b; font-size:0.83rem; margin-bottom:4px;">۲. گلوگاه‌ها، موانع و ریسک‌ها</div>
+                  <ul style="margin:0; padding-right:18px; font-size:0.81rem; line-height:1.75;">${(ai.key_bottlenecks || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+                </div>
+                <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px;">
+                  <div style="font-weight:800; color:#166534; font-size:0.83rem; margin-bottom:4px;">۳. اقدامات پیشنهادی و گام‌های بعدی</div>
+                  <ul style="margin:0; padding-right:18px; font-size:0.81rem; line-height:1.75;">${(ai.recommended_actions || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+                </div>
+              </div>
+              ${ai.formal_conclusion ? `<div style="margin-top:10px; padding:8px 12px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; font-size:0.84rem;"><strong>جمع‌بندی رسمی:</strong> ${esc(ai.formal_conclusion)}</div>` : ''}
+            </div>
+
+            <!-- نمودارهای تحلیلی -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:12px; margin-bottom:14px;">
+              <div style="border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff;">
+                <h3 style="margin:0 0 10px; font-size:0.89rem; color:var(--brand);">نمودار توزیع نوع اقدامات انجام‌شده</h3>
+                ${buildBarsHtml(ch.by_action || [], 0, () => '#0369a1', '')}
+              </div>
+              <div style="border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff;">
+                <h3 style="margin:0 0 10px; font-size:0.89rem; color:var(--brand);">نمودار وضعیت نتایج اقدامات</h3>
+                ${buildBarsHtml(ch.by_outcome || [], 0, (r) => /نیاز به ورود|رد|عدم/.test(r.label) ? '#dc2626' : (/انتظار|تجدید/.test(r.label) ? '#d97706' : '#16a34a'), '')}
+              </div>
+            </div>
+
+            <!-- تصاویر بازدیدهای میدانی -->
+            ${rep.ref_type !== 'directive' || allPhotos.length ? `
+            <div style="border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px; background:#fff;">
+              <h3 style="margin:0 0 10px; font-size:0.9rem; color:var(--brand);">۴. مستندات تصویری بازدیدهای میدانی</h3>
+              ${photoHtml}
+            </div>` : ''}
+
+            <!-- جدول خط زمانی اقدامات -->
+            <div style="border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px; background:#fff; overflow-x:auto;">
+              <h3 style="margin:0 0 8px; font-size:0.9rem; color:var(--brand);">۵. سوابق و خط زمانی اقدامات (${toFa((rep.timeline || []).length)} مورد)</h3>
+              <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
+                <thead><tr><th>تاریخ</th><th>منشأ</th><th>نوع اقدام</th><th>مرجع / مخاطب</th><th>شرح اقدام</th><th>نتیجه</th><th>وضعیت</th></tr></thead>
+                <tbody>${(rep.timeline || []).map((t) => `<tr>
+                  <td>${toFa(esc(t.created_jalali))}</td>
+                  <td>${esc(t.origin || '—')}</td>
+                  <td><strong>${esc(t.action_type)}</strong></td>
+                  <td>${esc([t.external_agency, t.contact_person].filter(Boolean).join(' — ') || '—')}</td>
+                  <td>${esc(t.summary)}</td>
+                  <td>${esc(t.outcome)}</td>
+                  <td>${esc(t.outcome_status)}</td>
+                </tr>`).join('') || '<tr><td colspan="7" class="muted">هنوز اقدامی ثبت نشده است.</td></tr>'}</tbody>
+              </table>
+            </div>
+
+            ${(rep.bank_entries || []).length ? `
+            <div style="border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px; background:#fff; overflow-x:auto;">
+              <h3 style="margin:0 0 8px; font-size:0.9rem; color:var(--brand);">۶. سوابق بانک اطلاعات پروژه</h3>
+              <table style="width:100%; border-collapse:collapse; font-size:0.79rem;">
+                <thead><tr><th>تاریخ</th><th>نوع</th><th>عنوان</th><th>توضیحات</th></tr></thead>
+                <tbody>${rep.bank_entries.map((b) => `<tr><td>${toFa(esc(b.created_jalali))}</td><td>${esc(b.entry_type)}</td><td><strong>${esc(b.title)}</strong></td><td>${esc(b.content || '—')}</td></tr>`).join('')}</tbody>
+              </table>
+            </div>` : ''}
+
+            <!-- پانویس امضای رسمی -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:22px; padding-top:14px; border-top:1px solid #cbd5e1; text-align:center; font-size:0.84rem;">
+              <div><strong>تهیه و تنظیم:</strong><div class="muted" style="margin-top:22px;">${esc(rep.owner_name || 'کارشناس مسئول')}</div></div>
+              <div><strong>تایید و ملاحظه:</strong><div class="muted" style="margin-top:22px;">رئیس اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار</div></div>
+            </div>
+          `;
+
+          // بارگذاری امن تصاویر بازدیدهای مرتبط (بدون نیاز به اکانت گوگل)
+          allPhotos.slice(0, 8).forEach(async (ph) => {
+            const holder = document.getElementById('itemRP_' + ph.visit_id + '_' + ph.fid);
+            if (!holder) return;
+            try {
+              const f = await apiCall('admin_getVisitPhotoBase64', { visit_id: ph.visit_id, file_id: ph.fid });
+              const bin = atob(f.base64);
+              const arr = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              const url = URL.createObjectURL(new Blob([arr], { type: f.mime_type || 'image/jpeg' }));
+              holder.innerHTML = `<img src="${url}" alt="${esc(ph.title)}" style="width:100%; height:100%; object-fit:cover;" />`;
+            } catch (e) {
+              holder.textContent = 'عدم دریافت تصویر';
+            }
+          });
+        } catch (err) {
+          body.innerHTML = `<div style="color:var(--danger); padding:16px;">خطا در تولید گزارش رسمی: ${esc(err.message)}</div>`;
+        }
+      }
+      window.__openItemOfficialReport = openItemOfficialReport;
+      $('btnPaOfficialReport')?.addEventListener('click', () => { if (paCurrentId) openItemOfficialReport('project', paCurrentId); });
+      $('btnLaOfficialReport')?.addEventListener('click', () => { if (laCurrentId) openItemOfficialReport('legal', laCurrentId); });
+
       window.__openComprehensiveReport = openComprehensiveReport;
       $('btnOpenCompReport')?.addEventListener('click', openComprehensiveReport);
-      $('btnRefreshCompReport')?.addEventListener('click', openComprehensiveReport);
+      $('btnRefreshCompReport')?.addEventListener('click', () => {
+        if (lastCompReportCtx && lastCompReportCtx.mode === 'item') {
+          openItemOfficialReport(lastCompReportCtx.refType, lastCompReportCtx.refId);
+        } else {
+          openComprehensiveReport();
+        }
+      });
       $('btnCloseCompReport')?.addEventListener('click', () => {
         document.body.classList.remove('print-comprehensive');
         $('comprehensiveReportModal')?.classList.add('hidden');
