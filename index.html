@@ -417,41 +417,69 @@
     /* ==================== نمای ساده و خلوت روزانه (Focus Mode — پیش‌فرض پس از ورود) ==================== */
     #focusModeBar { display: none !important; }
     /* نوار ناوبری یک‌ردیفه ۶تب (فاز ۱ — حذف شلوغی ۱۵ تب) */
+    #navShell {
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    body.is-locked #navShell,
+    body.is-focus #navShell { display: none !important; }
     #mainNav6 {
       display: flex;
-      gap: 4px;
-      background: #eef2f6;
-      padding: 4px;
-      border-radius: 10px;
-      margin-bottom: 14px;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      margin: 0;
       flex-wrap: wrap;
-      width: fit-content;
-      max-width: 100%;
+      width: 100%;
+      align-items: center;
     }
     body.is-locked #mainNav6,
     body.is-focus #mainNav6 { display: none !important; }
     .nav6-btn {
       background: transparent;
-      border: none;
-      border-radius: 7px;
+      border: 1px solid transparent;
+      border-radius: 8px;
       padding: 7px 14px;
       font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 700;
+      color: #334155;
       cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
     }
-    .nav6-btn:hover { color: var(--ink); }
-    .nav6-btn.is-active { background: #fff; color: var(--brand); box-shadow: var(--shadow-sm); }
+    .nav6-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .nav6-btn.is-active { background: #0f2942; color: #fff; border-color: #0f2942; box-shadow: 0 2px 6px rgba(15, 41, 66, 0.22); }
     .ws-groups { display: none !important; }
     .tabs {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 10px;
+      align-items: center;
+      background: #fff;
+      margin: 0;
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      padding: 8px 12px;
     }
     .tabs.is-single-tab { display: none !important; }
+    .tabs .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tabs .tab-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .tabs .tab-btn.is-active { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; font-weight: 700; }
     body.is-focus .kpis,
     body.is-focus #wsGroups,
     body.is-focus .tabs,
@@ -712,42 +740,42 @@
       <div class="kpi k-director"><span>دستورکار عقب‌افتاده / فوری</span><strong id="kpiDirectives">۰</strong></div>
     </div>
 
-    <!-- نوار ۶تب واحد (فاز ۱) -->
-    <div id="mainNav6" role="tablist" aria-label="بخش‌های اصلی">
-      <button type="button" class="nav6-btn" data-nav6="today">امروز</button>
-      <button type="button" class="nav6-btn is-active" data-nav6="work">کارهای باز</button>
-      <button type="button" class="nav6-btn" data-nav6="projects">پروژه‌ها</button>
-      <button type="button" class="nav6-btn" data-nav6="comms">اطلاع‌رسانی</button>
-      <button type="button" class="nav6-btn" data-nav6="archive">بایگانی</button>
-      <button type="button" class="nav6-btn" data-nav6="admin">مدیریت</button>
-    </div>
+    <!-- ناوبری دوطبقه یکپارچه و منطقی پنل همکاران -->
+    <div id="navShell">
+      <div id="mainNav6" role="tablist" aria-label="بخش‌های اصلی">
+        <button type="button" class="nav6-btn" data-nav6="today">امروز</button>
+        <button type="button" class="nav6-btn is-active" data-nav6="work">کارتابل و دستورکارها</button>
+        <button type="button" class="nav6-btn" data-nav6="secretariat">دبیرخانه و جلسات</button>
+        <button type="button" class="nav6-btn" data-nav6="routine">امور جاری و حقوقی</button>
+        <button type="button" class="nav6-btn" data-nav6="comms">اطلاع‌رسانی</button>
+        <button type="button" class="nav6-btn" data-nav6="admin">مدیریت</button>
+        <button type="button" class="nav6-btn" data-nav6="archive">بایگانی</button>
+      </div>
 
-    <div class="ws-groups" id="wsGroups">
-      <button type="button" class="ws-btn is-active" data-ws="work">کارهای باز</button>
-      <button type="button" class="ws-btn" data-ws="projects">پروژه‌ها</button>
-      <button type="button" class="ws-btn" data-ws="comms">اطلاع‌رسانی</button>
-      <button type="button" class="ws-btn" data-ws="archive">بایگانی</button>
-      <button type="button" class="ws-btn" data-ws="admin">مدیریت</button>
-    </div>
+      <div class="tabs" id="subTabsBar">
+        <button type="button" class="tab-btn is-active" data-ws="work" data-tab="followup">همه امور باز</button>
+        <button type="button" class="tab-btn" data-ws="work" data-tab="directives">دستورکارها</button>
+        <button type="button" class="tab-btn" data-ws="work" data-tab="proxy">ثبت نیابتی</button>
+        <button type="button" class="tab-btn" data-ws="work" data-tab="notary">وقت‌های دفترخانه</button>
 
-    <div class="tabs" id="subTabsBar">
-      <button type="button" class="tab-btn is-active" data-ws="work" data-tab="followup">همه امور باز</button>
-      <button type="button" class="tab-btn" data-ws="work" data-tab="directives">دستورکارها</button>
-      <button type="button" class="tab-btn" data-ws="work" data-tab="letters">نامه‌های وارده</button>
-      <button type="button" class="tab-btn" data-ws="work" data-tab="meetings">جلسات</button>
-      <button type="button" class="tab-btn" data-ws="work" data-tab="notary">وقت‌های دفترخانه</button>
-      <button type="button" class="tab-btn" data-ws="work" data-tab="legal">حقوقی</button>
-      <button type="button" class="tab-btn" data-ws="projects" data-tab="projects">پروژه‌ها</button>
-      <button type="button" class="tab-btn" data-ws="comms" data-tab="bale">اخبار بله</button>
-      <button type="button" class="tab-btn" data-ws="comms" data-tab="visit">گزارش بازدید</button>
-      <button type="button" class="tab-btn" data-ws="comms" data-tab="callout">فراخوان</button>
-      <button type="button" class="tab-btn" data-ws="archive" data-tab="archive">بایگانی</button>
-      <button type="button" class="tab-btn" data-ws="admin" data-tab="staff">کارکنان</button>
-      <button type="button" class="tab-btn" data-ws="admin" data-tab="leave">مرخصی</button>
-      <button type="button" class="tab-btn" data-ws="admin" data-tab="proxy">ثبت نیابتی</button>
-      <button type="button" class="tab-btn" data-ws="admin" data-tab="civic">صیانت از اراضی</button>
-      <button type="button" class="tab-btn" data-ws="admin" data-tab="okr">اهداف (OKR)</button>
-      <button type="button" class="tab-btn" data-ws="admin" data-tab="sms">پیامک‌ها</button>
+        <button type="button" class="tab-btn" data-ws="secretariat" data-tab="letters">نامه‌های وارده</button>
+        <button type="button" class="tab-btn" data-ws="secretariat" data-tab="meetings">جلسات</button>
+
+        <button type="button" class="tab-btn" data-ws="routine" data-tab="projects">پروژه‌ها</button>
+        <button type="button" class="tab-btn" data-ws="routine" data-tab="legal">حقوقی</button>
+        <button type="button" class="tab-btn" data-ws="routine" data-tab="civic">صیانت از اراضی</button>
+
+        <button type="button" class="tab-btn" data-ws="comms" data-tab="bale">اخبار بله</button>
+        <button type="button" class="tab-btn" data-ws="comms" data-tab="visit">گزارش بازدید</button>
+        <button type="button" class="tab-btn" data-ws="comms" data-tab="callout">فراخوان</button>
+        <button type="button" class="tab-btn" data-ws="comms" data-tab="sms">پیامک‌ها</button>
+
+        <button type="button" class="tab-btn" data-ws="admin" data-tab="staff">کارکنان</button>
+        <button type="button" class="tab-btn" data-ws="admin" data-tab="leave">مرخصی</button>
+        <button type="button" class="tab-btn" data-ws="admin" data-tab="okr">اهداف (OKR)</button>
+
+        <button type="button" class="tab-btn" data-ws="archive" data-tab="archive">بایگانی</button>
+      </div>
     </div>
 
     <!-- ۱. دستورکارها -->
@@ -7765,7 +7793,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v116</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v119</span>
   </footer>
 </body>
 </html>
