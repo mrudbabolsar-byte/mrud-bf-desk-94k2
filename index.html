@@ -6224,7 +6224,7 @@
                   </div>
                 </div>
                 <div class="muted" style="margin-top:4px;">مسئول: ${esc(i.staff)} | موعد: ${toFa(esc(i.due || '—'))} | تخمین زمان: ${toFa(ts.est || 45)} دقیقه${planned ? ` | <strong>زمان‌بندی: ${toFa(esc(planned.planned_window))}</strong>` : ''}${planned && planned.rebalanced ? ` <span class="pill pill-warn">پیشنهاد انتقال به جانشین: ${esc(planned.assigned_staff_name)}</span>` : ''}</div>
-                ${i.letter ? `<div class="letter-box">${esc(i.letter)}</div>` : ''}
+                ${i.letter && !/موضوع:\s*(ابلاغ\s*\/\s*پیگیری\s*دستورکار|گزارش\s*ارجاع\s*تأخیر)/.test(i.letter) ? `<div class="letter-box"><div style="font-size:0.75rem; font-weight:700; color:var(--brand); margin-bottom:4px;">📄 پیش‌نویس آماده نامه به دستگاه / اداره کل</div>${esc(i.letter)}</div>` : ''}
                 <div style="display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap;">
                   ${i.refType === 'project'
                     ? (i.progressPct >= 100
@@ -6241,7 +6241,7 @@
                       ${['request', 'project'].includes(i.refType) ? `<button type="button" onclick="window.__openFieldVisits('${esc(i.refType)}','${esc(i.id)}')">📍 بازدید و لوکیشن</button>` : ''}
                       <button type="button" onclick="window.__showCaseHistory('${esc(i.id)}')">📜 سابقه ارجاع‌ها</button>
                       <button type="button" onclick="window.__genCustomLetter('${esc(i.refType)}','${esc(i.id)}',${esc(JSON.stringify(i.title || ''))},${esc(JSON.stringify(i.status || ''))})">✨ نامه رسمی هوشمند (AI)</button>
-                      ${i.letter ? `<button type="button" onclick="window.__copyLetter(${esc(JSON.stringify(i.letter))})">📋 کپی متن مکاتبه</button>` : ''}
+                      ${i.letter && !/موضوع:\s*(ابلاغ\s*\/\s*پیگیری\s*دستورکار|گزارش\s*ارجاع\s*تأخیر)/.test(i.letter) ? `<button type="button" onclick="window.__copyLetter(${esc(JSON.stringify(i.letter))})">📋 کپی پیش‌نویس نامه</button>` : ''}
                     </div>
                   </details>
                 </div>
