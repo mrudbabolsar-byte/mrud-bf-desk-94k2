@@ -2908,6 +2908,7 @@
           state.data.Notary_Appointments = await apiCall('admin_listNotaryAppointments');
           renderNotary();
           renderFocusHome();
+        if (typeof renderLegalTable === 'function') renderLegalTable(state.data.Legal_Cases || []);
         } catch (err) { alert(err.message); }
       };
 
@@ -3045,6 +3046,7 @@
             document.body.classList.add('is-focus');
             syncFocusToggleLabel();
             renderFocusHome();
+        if (typeof renderLegalTable === 'function') renderLegalTable(state.data.Legal_Cases || []);
             syncWorkspaceTabs();
             return;
           }
@@ -3112,6 +3114,7 @@
           }
           renderAll();
           renderFocusHome();
+        if (typeof renderLegalTable === 'function') renderLegalTable(state.data.Legal_Cases || []);
           return alert('✅ ' + refId + ' در پیش‌نمایش انجام و به «بایگانی و مختومه‌ها» منتقل شد.');
         }
         try {
@@ -3304,6 +3307,7 @@
           await finishStaffLogin(state.actor, false, true);
         } else {
           renderFocusHome();
+        if (typeof renderLegalTable === 'function') renderLegalTable(state.data.Legal_Cases || []);
         }
       }
 
@@ -3382,9 +3386,14 @@
               ((Array.isArray(sess.allowed_tabs) && sess.allowed_tabs.includes('projects')) || ['STF-02', 'STF-09', 'STF-06', 'STF-10'].includes(String(sess.staff_id || '').toUpperCase()))
                 ? apiCall('admin_listProjects')
                 : Promise.resolve([]),
+              ['STF-01', 'STF-06'].includes(String(sess.staff_id || '').toUpperCase())
+                ? apiCall('admin_listLegalCases', { include_closed: true })
+                : Promise.resolve([]),
             ]);
             const q = settledStaff[0].status === 'fulfilled' ? settledStaff[0].value : null;
             const projList = settledStaff[1].status === 'fulfilled' && Array.isArray(settledStaff[1].value) ? settledStaff[1].value : null;
+            const legalList = settledStaff[2].status === 'fulfilled' && Array.isArray(settledStaff[2].value) ? settledStaff[2].value : null;
+            if (legalList) state.data.Legal_Cases = legalList;
             if (q && Array.isArray(q.items)) {
               state.data.Requests = q.items
                 .filter((x) => x.ref_type === 'request')
@@ -3706,6 +3715,7 @@
             apiCall('admin_getKpiReport'),
             apiCall('admin_listStaffAbsences'),
             apiCall('admin_listNotaryAppointments'),
+            apiCall('admin_listLegalCases', { include_closed: true }),
           ]);
           const val = (idx, fb) => (settled[idx].status === 'fulfilled' && settled[idx].value !== undefined) ? settled[idx].value : fb;
           state.data.Requests = val(0, []) || [];
@@ -3715,6 +3725,7 @@
           state.data.Staff_KPI = val(4, {})?.staff || [];
           state.data.Leave_Mission = val(5, []) || [];
           state.data.Notary_Appointments = val(6, []) || [];
+          state.data.Legal_Cases = val(7, []) || [];
           state.live = true;
           state.actor = { staff_id: 'STF-00', full_name: 'رئیس اداره' };
           saveSession({ mode: 'director', apiUrl: state.apiUrl, adminKey: state.adminKey });
@@ -4760,6 +4771,9 @@
         const enfCnt = open.filter((c) => /اجرا/.test(c.stage || '') || c.enforcement_status === 'در حال اجرا').length;
 
         if (kpiBox) {
+          const offlineWarn = !state.live
+            ? '<div style="grid-column:1/-1; background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:7px 10px; font-size:0.78rem;">⚠️ حالت پیش‌نمایش آفلاین: اطلاعات واقعی شیت بارگذاری نمی‌شود و تغییرات پس از رفرش ذخیره نمی‌مانند. برای ثبت دائمی، با رمز شخصی یا کد بله وارد شوید.</div>'
+            : '';
           const cards = [
             { k: '', lbl: 'کل فعال', val: open.length, bg: '#f8fafc', col: '#0f172a' },
             { k: 'urgent', lbl: 'موعد گذشته / فوری', val: urgentCnt, bg: '#fef2f2', col: '#991b1b' },
@@ -4769,7 +4783,7 @@
             { k: 'enf', lbl: 'اجرای حکم', val: enfCnt, bg: '#ecfdf5', col: '#065f46' },
             { k: 'closed', lbl: 'مختومه', val: closed.length, bg: '#f1f5f9', col: '#475569' },
           ];
-          kpiBox.innerHTML = cards.map((cd) => `
+          kpiBox.innerHTML = offlineWarn + cards.map((cd) => `
             <button type="button" onclick="window.__setLegalQuickFilter('${cd.k}')" style="text-align:right; border:${__legalQuickFilter === cd.k ? '2px solid ' + cd.col : '1px solid #e2e8f0'}; background:${cd.bg}; border-radius:10px; padding:8px 10px; cursor:pointer; font-family:inherit;">
               <div style="font-size:1.25rem; font-weight:800; color:${cd.col};">${toFa(cd.val)}</div>
               <div style="font-size:0.74rem; color:#475569;">${cd.lbl}</div>
@@ -4954,7 +4968,7 @@
           $('lgCaseId').value = '';
           $('legalCaseForm').reset();
           $('legalCaseForm').classList.add('hidden');
-          return alert('در پیش‌نمایش محلی ثبت شد.');
+          return alert('⚠️ در حالت پیش‌نمایش آزمایشی (آفلاین) هستید؛ این پرونده فقط موقتاً در حافظه صفحه ثبت شد و با رفرش پاک می‌شود.\nبرای ذخیره دائمی، با رمز شخصی یا کد بله به‌صورت آنلاین وارد شوید.');
         }
         const btn = $('btnSaveLegal');
         btn.disabled = true;
@@ -5469,6 +5483,7 @@
         renderNewsMgmt();
         renderNotary();
         renderFocusHome();
+        if (typeof renderLegalTable === 'function') renderLegalTable(state.data.Legal_Cases || []);
 
         // Staff table
         $('staffBody').innerHTML = (state.data.Staff_KPI || []).length
@@ -7975,7 +7990,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v122</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v123</span>
   </footer>
 </body>
 </html>
