@@ -4737,6 +4737,7 @@
                   <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="window.__openLegalActions('${esc(c.case_id)}')">⚖️ ثبت رویداد</button>
                   <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="window.__openItemOfficialReport('legal','${esc(c.case_id)}')">📄 گزارش</button>
                   <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="window.__editLegalCase('${esc(c.case_id)}')">✏️ ویرایش</button>
+                  <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.78rem; color:#b91c1c; border-color:#fecaca;" onclick="window.__deleteLegalCase('${esc(c.case_id)}')">🗑 حذف</button>
                 </div>
               </div>
             </div>`;
@@ -4746,6 +4747,29 @@
       window.__setLegalQuickFilter = (k) => {
         __legalQuickFilter = (__legalQuickFilter === k ? '' : k);
         renderLegalTable(state.data.Legal_Cases || []);
+      };
+
+      window.__deleteLegalCase = async (cid) => {
+        const c = (state.data.Legal_Cases || []).find((x) => x.case_id === cid);
+        const label = c ? `«${c.subject}» (${cid})` : cid;
+        if (!confirm(`آیا مطمئن هستید که می‌خواهید پرونده حقوقی ${label} را حذف کنید؟\nاین عملیات قابل بازگشت نیست.`)) return;
+        if (!state.live) {
+          state.data.Legal_Cases = (state.data.Legal_Cases || []).filter((x) => x.case_id !== cid);
+          renderLegalTable(state.data.Legal_Cases);
+          return;
+        }
+        try {
+          await apiCall('admin_deleteLegalCase', { case_id: cid });
+          if ($('lgCaseId').value === cid) {
+            $('lgCaseId').value = '';
+            $('legalCaseForm')?.reset();
+            $('legalCaseForm')?.classList.add('hidden');
+          }
+          await loadLegalCases();
+          alert('✅ پرونده حقوقی حذف شد.');
+        } catch (err) {
+          alert(err.message);
+        }
       };
 
       $('lgSearch')?.addEventListener('input', () => renderLegalTable(state.data.Legal_Cases || []));
