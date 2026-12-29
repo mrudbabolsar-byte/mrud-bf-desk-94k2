@@ -624,7 +624,7 @@
             <option value="STF-04">STF-04 — املاک و اراضی</option>
             <option value="STF-10">STF-10 — نقشه‌برداری و اخذ سند</option>
             <option value="STF-01">STF-01 — حقوقی</option>
-            <option value="STF-05">STF-05 — مالی و برنامه‌ریزی</option>
+            <option value="STF-05">STF-05 — امور اداری - مالی و برنامه‌ریزی</option>
             <option value="STF-11">STF-11 — متقاضیان مسکن، معاملات ثانویه و فرم ج</option>
             <option value="STF-12">STF-12 — متقاضیان مسکن، معاملات ثانویه و فرم ج</option>
           </select>
@@ -1059,6 +1059,16 @@
               <li>نظارت پروژه‌های اجرایی</li>
             </ul>
           </div>
+          <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:10px; padding:10px 12px;">
+            <div style="font-weight:800; color:#9d174d; margin-bottom:6px;">💼 امور اداری - مالی</div>
+            <ul style="margin:0; padding-right:16px; font-size:0.81rem; line-height:1.75; color:#0f172a;">
+              <li>کمیته برنامه‌ریزی (اعتبار پروژه‌ها)</li>
+              <li>امور اداری (بیمه کارکنان، امور رفاهی)</li>
+              <li>امور مالی (اسناد هزینه‌کرد، تنخواه)</li>
+              <li>دریافت اسناد در جریان وصول</li>
+            </ul>
+            <div style="margin-top:6px; font-size:0.74rem; color:#831843;">مسئول: خانم سمانه قربانی</div>
+          </div>
         </div>
       </div>
       <div class="card hidden" id="staffContactsCard" style="border-right:4px solid var(--director);">
@@ -1113,6 +1123,7 @@
                 <option value="مسکن و ساختمان">مسکن و ساختمان</option>
                 <option value="املاک و حقوقی">املاک و حقوقی</option>
                 <option value="مهندسی و ساخت">مهندسی و ساخت</option>
+                <option value="امور اداری - مالی">امور اداری - مالی</option>
                 <option value="امورات متقاضی محور">امورات متقاضی محور</option>
                 <option value="امورات جاری">امورات جاری</option>
                 <option value="پاسخگویی">پاسخگویی</option>
@@ -1144,6 +1155,13 @@
                   <span style="font-size:0.72rem; font-weight:700; color:#b45309;">مهندسی و ساخت:</span>
                   <button type="button" class="btn btn-outline se-skill-chip" data-sk="road_construction_supervision" style="padding:2px 6px; font-size:0.7rem;">نظارت ساخت راه</button>
                   <button type="button" class="btn btn-outline se-skill-chip" data-sk="executive_projects_supervision" style="padding:2px 6px; font-size:0.7rem;">نظارت پروژه‌های اجرایی</button>
+                </div>
+                <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
+                  <span style="font-size:0.72rem; font-weight:700; color:#9d174d;">امور اداری - مالی:</span>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="planning_committee_credits" style="padding:2px 6px; font-size:0.7rem;">کمیته برنامه‌ریزی (اعتبار پروژه‌ها)</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="admin_welfare_insurance" style="padding:2px 6px; font-size:0.7rem;">امور اداری (بیمه و رفاهی)</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="finance_expenses_petty_cash" style="padding:2px 6px; font-size:0.7rem;">امور مالی (اسناد هزینه‌کرد و تنخواه)</button>
+                  <button type="button" class="btn btn-outline se-skill-chip" data-sk="docs_in_collection" style="padding:2px 6px; font-size:0.7rem;">دریافت اسناد در جریان وصول</button>
                 </div>
               </div>
             </div>
@@ -2683,7 +2701,7 @@
         'STF-02': { name: 'آقای حسام موسوی', role: 'کارشناس نظارت مسکن و پروژه‌ها', tabs: ['followup', 'visit', 'civic', 'projects'] },
         'STF-03': { name: 'خانم عباسی', role: 'کارشناس دبیرخانه', tabs: ['letters', 'meetings', 'followup'] },
         'STF-04': { name: 'آقای قربان‌پور', role: 'کارشناس املاک و اراضی', tabs: ['followup', 'civic'] },
-        'STF-05': { name: 'خانم سمانه قربانی', role: 'کارشناس مالی و برنامه‌ریزی', tabs: ['followup'] },
+        'STF-05': { name: 'خانم سمانه قربانی', role: 'کارشناس امور اداری - مالی و کمیته برنامه‌ریزی', tabs: ['followup'] },
         'STF-06': { name: 'آقای شمس خیری', role: 'جانشین رئیس و کارشناس شهرسازی', tabs: ['followup', 'legal', 'letters', 'meetings', 'civic', 'visit', 'bale', 'callout', 'notary'] },
         'STF-07': { name: 'آقای فرهاد پورموسوی', role: 'کارشناس ساماندهی متقاضیان مسکن', tabs: ['followup', 'callout'] },
         'STF-08': { name: 'خانم مریم حسینی', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'letters', 'meetings', 'bale'] },
@@ -3697,7 +3715,7 @@
           { sid: 'STF-02', nameRe: /حسام\s*موسوی|آقای\s*موسوی|(?:^|\s)موسوی(?:\s|$)/, kw: /نظارت مسکن|پروژه اجرایی|عمرانی|نظام مهندسی|ساختمان|ناظر/, track: 'امورات جاری' },
           { sid: 'STF-03', nameRe: /عباسی/, kw: /بایگانی|اندیکاتور|اتوماسیون|دبیرخانه/, track: 'امورات جاری' },
           { sid: 'STF-04', nameRe: /قربان\s*پور|قربان‌پور/, kw: /تصرفی|خرید عرصه|واگذاری زمین|رفع تصرف|عرصه/, track: 'امورات متقاضی محور' },
-          { sid: 'STF-05', nameRe: /قربانی|سمانه/, kw: /مالی|بودجه|صورت\s*وضعیت|فاکتور|پرداخت|مناقصه|کمیته برنامه/, track: 'امورات جاری' },
+          { sid: 'STF-05', nameRe: /قربانی|سمانه/, kw: /مالی|بودجه|صورت\s*وضعیت|فاکتور|پرداخت|مناقصه|کمیته\s*برنامه|امور\s*اداری|بیمه\s*کارکنان|امور\s*رفاهی|رفاهی|هزینه[‌ ]?کرد|تن[‌ ]?خواه|جریان\s*وصول|اسناد\s*وصول/, track: 'امورات جاری' },
           { sid: 'STF-06', nameRe: /خیری|شمس|جانشین/, kw: /شهرسازی|طرح جامع|طرح تفصیلی|طرح هادی|کاربری|ماده/, track: 'امورات جاری' },
           { sid: 'STF-08', nameRe: /مریم\s*حسینی|منشی/, kw: /منشی|وقت ملاقات|جلسه|هماهنگی دفتر|پاسخگویی/, track: 'پاسخگویی' },
           { sid: 'STF-09', nameRe: /کمیلی/, kw: /پروژه.*راه|تعریض|آسفالت|روکش|محور|جاده|پل|راهسازی/, track: 'امورات جاری' },
@@ -6429,7 +6447,7 @@
             ['STF-02', 'آقای موسوی (نظارت مسکن)'],
             ['STF-03', 'خانم عباسی (دبیرخانه)'],
             ['STF-04', 'آقای قربان‌پور (املاک)'],
-            ['STF-05', 'خانم قربانی (مالی)'],
+            ['STF-05', 'خانم قربانی (امور اداری - مالی)'],
             ['STF-07', 'آقای پورموسوی (مسکن)'],
             ['STF-08', 'خانم مریم حسینی (منشی)'],
             ['STF-09', 'آقای کمیلی‌تبار (راه)'],
