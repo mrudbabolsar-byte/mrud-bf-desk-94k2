@@ -5031,7 +5031,7 @@
                 <h2 style="margin:0; font-size:1.18rem; color:#fff;">گزارش جامع مدیریتی امور جاری</h2>
                 <div style="font-size:0.82rem; opacity:0.9; margin-top:4px;">اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | تاریخ تولید: ${toFa(esc(rep.generated_at || rep.today_jalali))}</div>
               </div>
-              <span style="background:rgba(255,255,255,0.18); padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700;">${rep.ai_used ? '🤖 تحلیل هوش مصنوعی (Gemini)' : '🧠 تحلیل هوشمند داده‌محور'}</span>
+              <span style="background:rgba(255,255,255,0.18); padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700;">گزارش رسمی</span>
             </div>
 
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-bottom:14px;">
@@ -5224,7 +5224,6 @@
                   <div><strong>شماره گزارش:</strong> <span dir="ltr">${esc(rep.report_no)}</span></div>
                   <div><strong>تاریخ تنظیم:</strong> ${toFa(esc(rep.today_jalali))}</div>
                   <div><strong>طبقه‌بندی:</strong> <span style="font-weight:800; color:${rep.classification === 'محرمانه حقوقی' ? '#991b1b' : '#0369a1'};">${esc(rep.classification)}</span></div>
-                  <div><strong>منبع تحلیل:</strong> ${rep.ai_used ? '🤖 هوش مصنوعی' : '🧠 تحلیل هوشمند'}</div>
                 </div>
               </div>
 
