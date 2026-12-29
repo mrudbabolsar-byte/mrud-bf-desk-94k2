@@ -2587,6 +2587,15 @@
 
       window.__quickDone = async (refType, refId) => {
         const doneSt = refType === 'directive' ? 'انجام شده' : 'تکمیل شده';
+        if (refType === 'project') {
+          const pj = (state.data.Projects || []).find((x) => x.project_id === refId);
+          const pct = Number(pj && pj.progress_pct) || 0;
+          if (pct < 100) {
+            alert('پروژه تا رسیدن پیشرفت فیزیکی به ۱۰۰٪ قابل بستن نیست (پیشرفت فعلی: ' + toFa(pct) + '٪). لطفاً اقدام مربوط به پروژه را ثبت کنید.');
+            return window.__openProjectActions(refId);
+          }
+          if (!confirm('پیشرفت فیزیکی پروژه «' + (pj?.title || refId) + '» به ۱۰۰٪ رسیده است.\nآیا اتمام پروژه و انتقال به بایگانی تایید می‌شود؟')) return;
+        }
         if (!state.live) {
           // پشتیبانی در حالت پیش‌نمایش آفلاین تا کاربر همین‌الان انتقال به بایگانی را ببیند
           if (refType === 'request') {
@@ -2630,7 +2639,7 @@
         const allOpen = [
           ...openDirs.map((d) => ({ refType: 'directive', id: d.directive_id, title: d.title, owner: d.assigned_staff_name, due: d.deadline_jalali, status: d.status })),
           ...openReqs.map((r) => ({ refType: 'request', id: r.request_id, title: r.service_name, owner: r.assigned_staff_name, due: r.next_followup_date || r.sla_deadline_jalali, status: r.status })),
-          ...openProjs.map((p) => ({ refType: 'project', id: p.project_id, title: p.title, owner: p.assigned_staff_name, due: p.next_followup_jalali, status: p.status })),
+          ...openProjs.map((p) => ({ refType: 'project', id: p.project_id, title: p.title, owner: p.assigned_staff_name, due: p.next_followup_jalali, status: p.status, progressPct: Number(p.progress_pct) || 0 })),
         ];
         const urgentCnt = allOpen.filter((it) => {
           const ts = scheduleMapById.get(it.id) || computeClientTimeStatus(it.due);
@@ -2715,7 +2724,11 @@
                   <div class="focus-card-meta"><span class="pill ${cls}">${esc(ts.label)}</span> | موعد: ${toFa(esc(it.due || '—'))} | تخمین: ${toFa(ts.est || 45)} دقیقه</div>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  <button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:0.81rem;" onclick="window.__quickDone('${esc(it.refType)}','${esc(it.id)}')">انجام شد</button>
+                  ${it.refType === 'project'
+                    ? (it.progressPct >= 100
+                      ? `<button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:0.81rem; background:#15803d;" onclick="window.__quickDone('project','${esc(it.id)}')">✅ تایید اتمام پروژه</button>`
+                      : `<button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="window.__openProjectActions('${esc(it.id)}')">+ ثبت اقدام (${toFa(it.progressPct)}٪)</button>`)
+                    : `<button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:0.81rem;" onclick="window.__quickDone('${esc(it.refType)}','${esc(it.id)}')">انجام شد</button>`}
                   <details class="more-menu">
                     <summary>⋯</summary>
                     <div class="more-menu-pop">
@@ -4420,6 +4433,7 @@
                 <td>${esc(p.bottleneck_note || '—')}</td>
                 <td>${toFa(esc(p.last_followup_jalali || '—'))}</td>
                 <td style="white-space:nowrap;">
+                  ${(Number(p.progress_pct) || 0) >= 100 ? `<button type="button" class="btn btn-primary" style="padding:3px 8px; font-size:0.75rem; background:#15803d;" onclick="window.__quickDone('project','${esc(p.project_id)}')">✅ تایید اتمام پروژه</button>` : ''}
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectActions('${esc(p.project_id)}')">+ اقدام</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openFieldVisits('project','${esc(p.project_id)}')">📍 بازدید</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectBank('${esc(p.project_id)}')">📁 بانک</button>
@@ -6109,7 +6123,7 @@
         });
         (state.data.Projects || []).forEach((p) => {
           if (isClosedStatus('project', p.status)) return;
-          items.push({ refType: 'project', id: p.project_id, track: 'امورات جاری', title: p.title, staff: p.assigned_staff_name, due: p.next_followup_jalali, status: p.status, letter: p.suggested_letter || '' });
+          items.push({ refType: 'project', id: p.project_id, track: 'امورات جاری', title: p.title, staff: p.assigned_staff_name, due: p.next_followup_jalali, status: p.status, progressPct: Number(p.progress_pct) || 0, letter: p.suggested_letter || '' });
         });
         (state.data.Directives || []).forEach((d) => {
           if (isClosedStatus('directive', d.status)) return;
@@ -6133,7 +6147,11 @@
                 <div class="muted" style="margin-top:4px;">مسئول: ${esc(i.staff)} | موعد: ${toFa(esc(i.due || '—'))} | تخمین زمان: ${toFa(ts.est || 45)} دقیقه${planned ? ` | <strong>زمان‌بندی: ${toFa(esc(planned.planned_window))}</strong>` : ''}${planned && planned.rebalanced ? ` <span class="pill pill-warn">پیشنهاد انتقال به جانشین: ${esc(planned.assigned_staff_name)}</span>` : ''}</div>
                 ${i.letter ? `<div class="letter-box">${esc(i.letter)}</div>` : ''}
                 <div style="display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.8rem;" onclick="window.__quickDone('${esc(i.refType)}','${esc(i.id)}')">انجام شد</button>
+                  ${i.refType === 'project'
+                    ? (i.progressPct >= 100
+                      ? `<button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.8rem; background:#15803d;" onclick="window.__quickDone('project','${esc(i.id)}')">✅ تایید اتمام پروژه</button>`
+                      : `<button type="button" class="btn btn-outline" style="padding:6px 12px;font-size:0.8rem;" onclick="window.__openProjectActions('${esc(i.id)}')">+ ثبت اقدام (${toFa(i.progressPct)}٪)</button>`)
+                    : `<button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.8rem;" onclick="window.__quickDone('${esc(i.refType)}','${esc(i.id)}')">انجام شد</button>`}
                   <details class="more-menu">
                     <summary>⋯ بیشتر</summary>
                     <div class="more-menu-pop">
