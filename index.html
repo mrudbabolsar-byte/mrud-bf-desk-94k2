@@ -1508,11 +1508,13 @@
               <input id="vsProjectTitle" placeholder="مثال: بازدید میدانی از پروژه نهضت ملی مسکن بابلسر" />
             </div>
             <div class="field full">
-              <label for="vsLocationInput">موقعیت گوگل مپ (اختیاری — لینک Google Maps یا مختصات)</label>
+              <label for="vsLocationInput">لینک گوگل مپ یا مختصات (اختیاری)</label>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <input id="vsLocationInput" dir="ltr" placeholder="https://maps.google.com/?q=36.70,52.65 یا 36.70, 52.65" style="flex:1; min-width:200px;" />
-                <button type="button" class="btn btn-outline" id="btnVsGps" style="white-space:nowrap;">📡 GPS فعلی</button>
-                <a id="vsMapLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden" style="white-space:nowrap;">🗺 نقشه</a>
+                <a id="vsMapLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden" style="white-space:nowrap;">🗺 باز کردن نقشه</a>
+              </div>
+              <div id="vsMapPreviewWrap" class="hidden" style="margin-top:8px;">
+                <iframe id="vsMapFrame" title="پیش‌نمایش گوگل مپ" style="width:100%; height:190px; border:1px solid var(--line); border-radius:10px;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
               </div>
             </div>
             <div class="field full">
@@ -2155,21 +2157,12 @@
           <input id="fvAddress" placeholder="مثال: بابلسر، بلوار... جنب... یا پلاک ثبتی..." />
         </div>
         <div class="field full">
-          <label for="fvMapsInput">لوکیشن گوگل مپ (لینک Google Maps یا مختصات Lat, Lng)</label>
+          <label for="fvMapsInput">لینک گوگل مپ (اختیاری — پیش‌نمایش خودکار)</label>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <input id="fvMapsInput" dir="ltr" placeholder="https://www.google.com/maps?q=36.7012,52.6543 یا 36.7012, 52.6543" style="flex:1; min-width:210px;" />
-            <button type="button" class="btn btn-outline" id="btnFvGps" style="white-space:nowrap;">📡 موقعیت فعلی (GPS)</button>
             <a id="fvOpenMapLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline hidden" style="white-space:nowrap;">🗺 باز کردن گوگل مپ</a>
           </div>
-          <div id="fvLocStatus" class="muted" style="font-size:0.77rem; margin-top:4px;">می‌توانید دکمه GPS را بزنید یا لینک اشتراک‌گذاری گوگل مپ را جای‌گذاری کنید.</div>
-        </div>
-        <div class="field">
-          <label for="fvLat">عرض جغرافیایی (Latitude)</label>
-          <input id="fvLat" dir="ltr" placeholder="36.701234" />
-        </div>
-        <div class="field">
-          <label for="fvLng">طول جغرافیایی (Longitude)</label>
-          <input id="fvLng" dir="ltr" placeholder="52.654321" />
+          <div id="fvLocStatus" class="muted" style="font-size:0.77rem; margin-top:4px;">لینک گوگل مپ را جای‌گذاری کنید تا پیش‌نمایش نقشه نمایش داده شود.</div>
         </div>
         <div class="field full hidden" id="fvMapPreviewWrap">
           <iframe id="fvMapFrame" title="پیش‌نمایش گوگل مپ" style="width:100%; height:220px; border:1px solid var(--line); border-radius:10px;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -5129,10 +5122,8 @@
       }
 
       function syncFvMapPreview() {
-        const lat = ($('fvLat')?.value || '').trim();
-        const lng = ($('fvLng')?.value || '').trim();
         const raw = ($('fvMapsInput')?.value || '').trim();
-        const parsed = (lat && lng) ? parseClientMapLocation(lat + ',' + lng) : parseClientMapLocation(raw);
+        const parsed = parseClientMapLocation(raw);
         const link = $('fvOpenMapLink');
         const wrap = $('fvMapPreviewWrap');
         const frame = $('fvMapFrame');
@@ -5146,15 +5137,15 @@
               frame.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(parsed.lat + ',' + parsed.lng) + '&z=16&output=embed';
             }
             wrap.classList.remove('hidden');
-            st.textContent = '✅ مختصات شناسایی شد: ' + parsed.lat + ' , ' + parsed.lng;
+            st.textContent = '✅ پیش‌نمایش موقعیت: ' + parsed.lat + ' , ' + parsed.lng;
           } else {
             wrap.classList.add('hidden');
-            st.textContent = '✅ لینک گوگل مپ معتبر است (برای پیش‌نمایش نقشه، مختصات یا لینک کامل قرار دهید).';
+            st.textContent = '✅ لینک گوگل مپ معتبر است (برای پیش‌نمایش نقشه، لینک کامل یا مختصات قرار دهید).';
           }
         } else {
           link.classList.add('hidden');
           wrap.classList.add('hidden');
-          st.textContent = raw ? '⚠️ لینک یا مختصات معتبر گوگل مپ شناسایی نشد.' : 'می‌توانید دکمه GPS را بزنید یا لینک اشتراک‌گذاری گوگل مپ را جای‌گذاری کنید.';
+          st.textContent = raw ? '⚠️ لینک گوگل مپ معتبر شناسایی نشد.' : 'لینک گوگل مپ را جای‌گذاری کنید تا پیش‌نمایش نقشه نمایش داده شود.';
         }
       }
 
@@ -5191,52 +5182,29 @@
         window.__openFieldVisits('project', currentBankProjectId);
       });
 
-      $('btnVsGps')?.addEventListener('click', () => {
-        if (!navigator.geolocation) return alert('مرورگر شما از موقعیت‌یاب GPS پشتیبانی نمی‌کند.');
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const u = 'https://www.google.com/maps?q=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
-            $('vsLocationInput').value = u;
-            $('vsMapLink').href = u;
-            $('vsMapLink').classList.remove('hidden');
-          },
-          (err) => alert('خطا در دریافت GPS: ' + err.message),
-          { enableHighAccuracy: true, timeout: 12000 }
-        );
-      });
       $('vsLocationInput')?.addEventListener('input', () => {
         const p = parseClientMapLocation($('vsLocationInput').value);
-        if (p && p.url) { $('vsMapLink').href = p.url; $('vsMapLink').classList.remove('hidden'); }
-        else $('vsMapLink').classList.add('hidden');
-      });
-
-      $('fvMapsInput')?.addEventListener('input', () => {
-        const p = parseClientMapLocation($('fvMapsInput').value);
-        if (p && p.lat && p.lng) {
-          $('fvLat').value = p.lat;
-          $('fvLng').value = p.lng;
+        const wrap = $('vsMapPreviewWrap');
+        const frame = $('vsMapFrame');
+        if (p && p.url) {
+          $('vsMapLink').href = p.url;
+          $('vsMapLink').classList.remove('hidden');
+          if (p.lat && p.lng && frame && wrap) {
+            if (frame.dataset.q !== p.lat + ',' + p.lng) {
+              frame.dataset.q = p.lat + ',' + p.lng;
+              frame.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(p.lat + ',' + p.lng) + '&z=16&output=embed';
+            }
+            wrap.classList.remove('hidden');
+          } else if (wrap) {
+            wrap.classList.add('hidden');
+          }
+        } else {
+          $('vsMapLink').classList.add('hidden');
+          if (wrap) wrap.classList.add('hidden');
         }
-        syncFvMapPreview();
       });
-      $('fvLat')?.addEventListener('input', syncFvMapPreview);
-      $('fvLng')?.addEventListener('input', syncFvMapPreview);
 
-      $('btnFvGps')?.addEventListener('click', () => {
-        if (!navigator.geolocation) return alert('مرورگر شما از موقعیت‌یاب GPS پشتیبانی نمی‌کند.');
-        $('fvLocStatus').textContent = '⏳ در حال دریافت موقعیت فعلی از GPS...';
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const lat = pos.coords.latitude.toFixed(6);
-            const lng = pos.coords.longitude.toFixed(6);
-            $('fvLat').value = lat;
-            $('fvLng').value = lng;
-            $('fvMapsInput').value = 'https://www.google.com/maps?q=' + lat + ',' + lng;
-            syncFvMapPreview();
-          },
-          (err) => { $('fvLocStatus').textContent = '⚠️ خطا در دریافت GPS: ' + err.message; },
-          { enableHighAccuracy: true, timeout: 12000 }
-        );
-      });
+      $('fvMapsInput')?.addEventListener('input', syncFvMapPreview);
 
       $('fvPhotos')?.addEventListener('change', async () => {
         const files = Array.from($('fvPhotos').files || []).slice(0, 5);
@@ -5347,6 +5315,7 @@
         const origTxt = btn.textContent;
         btn.textContent = '⏳ در حال آپلود تصاویر و ثبت...';
         try {
+          const parsedLoc = parseClientMapLocation($('fvMapsInput').value.trim());
           await apiCall('admin_addFieldVisit', {
             ref_type: fvState.refType,
             ref_id: fvState.refId,
@@ -5354,9 +5323,9 @@
             visit_date_jalali: $('fvDate').value.trim(),
             notes: $('fvNotes').value.trim(),
             address_note: $('fvAddress').value.trim(),
-            latitude: $('fvLat').value.trim(),
-            longitude: $('fvLng').value.trim(),
-            google_maps_url: $('fvMapsInput').value.trim(),
+            latitude: (parsedLoc && parsedLoc.lat) || '',
+            longitude: (parsedLoc && parsedLoc.lng) || '',
+            google_maps_url: (parsedLoc && parsedLoc.url) || $('fvMapsInput').value.trim(),
             photos: fvState.photos,
           });
           fvState.photos = [];
