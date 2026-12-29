@@ -5308,7 +5308,7 @@
           : (state.data.Requests || []).find((x) => x.request_id === refId);
         const subjCheck = String(itemObj?.service_name || '') + ' ' + String(itemObj?.title || '') + ' ' + String(itemObj?.category || '');
         const srvCode = String(itemObj?.service_id || '').toUpperCase();
-        const inspLabel = ['SRV-04', 'SRV-05', 'SRV-13'].includes(srvCode) || /املاک|تصرف|سند|واگذاری|عرصه|الحاق/.test(subjCheck)
+        const inspLabel = ['SRV-04', 'SRV-05', 'SRV-13', 'SRV-14', 'SRV-15'].includes(srvCode) || /املاک|تصرف|سند|واگذاری|عرصه|الحاق/.test(subjCheck)
           ? ' | مسئول بازدید: آقای حسام لطفی (STF-10)'
           : (/راه|محور|جاده|آسفالت/.test(subjCheck) ? ' | مسئول بازدید: آقای علی کمیلی‌تبار (STF-09)' : (refType === 'project' ? ' | مسئول بازدید: آقای حسام موسوی (STF-02)' : ''));
         $('fvRefSubtitle').textContent = (refType === 'project'
