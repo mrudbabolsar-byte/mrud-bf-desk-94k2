@@ -2480,8 +2480,7 @@
             status: doneSt, staff_note: 'تکمیل از نمای ساده روزانه', progress_note: 'تکمیل از نمای ساده روزانه',
           });
           alert('✅ ' + refId + ' تکمیل و به بایگانی منتقل شد.');
-          if (state.adminKey) connectDirectorLive(false);
-          else renderFocusHome();
+          await refreshLiveData();
         } catch (err) { alert(err.message); }
       };
 
@@ -2497,7 +2496,7 @@
         const openProjs = (state.data.Projects || []).filter((p) => !isClosedStatus('project', p.status));
         const pendingNotary = (state.data.Notary_Appointments || []).filter((n) => n.status === 'در انتظار تایید رئیس');
         const pendingNews = (state.data.News_Guide || []).filter((n) => String(n.status || '').includes('انتظار'));
-        const isDir = Boolean(state.adminKey);
+        const isDir = isCurrentDirector();
 
         const allOpen = [
           ...openDirs.map((d) => ({ refType: 'directive', id: d.directive_id, title: d.title, owner: d.assigned_staff_name, due: d.deadline_jalali, status: d.status })),
@@ -2640,28 +2639,49 @@
         }
       }
 
+      function isIdempotentReadAction(action) {
+        return /^(health|get|track|admin_list|admin_get|admin_check|admin_fetch)/.test(String(action || ''));
+      }
+
+      async function refreshLiveData() {
+        if (!state.live) { renderFocusHome(); return; }
+        if (state.adminKey) {
+          await connectDirectorLive(true);
+        } else if (state.staffToken && state.actor) {
+          await finishStaffLogin(state.actor, false, true);
+        } else {
+          renderFocusHome();
+        }
+      }
+
       async function apiCall(action, payload = {}) {
         const auth = state.adminKey ? { admin_key: state.adminKey } : (state.staffToken ? { staff_token: state.staffToken } : {});
         const url = state.apiUrl || $('liveUrl').value.trim();
         const body = JSON.stringify({ action, ...auth, ...payload });
+        const canRetry = isIdempotentReadAction(action);
         let res;
         try {
           res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
         } catch (e1) {
+          if (!canRetry) {
+            const detail = (e1 && e1.message) ? (' [' + action + ': ' + e1.message + ']') : (' [' + action + ']');
+            throw new Error('ارتباط با سرور قطع شد یا پاسخ دیر رسید؛ برای جلوگیری از ثبت تکراری، قبل از تلاش مجدد وضعیت را تازه‌سازی کنید.' + detail);
+          }
           try {
             await new Promise((r) => setTimeout(r, 1200));
             res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
           } catch (e2) {
-            throw new Error('ارتباط با سرور برقرار نشد؛ لطفاً اتصال اینترنت (یا وضعیت VPN/افزونه مسدودکننده) را بررسی کرده و دوباره تلاش کنید.');
+            const detail = (e2 && e2.message) ? (' [' + action + ': ' + e2.message + ']') : (' [' + action + ']');
+            throw new Error('ارتباط با سرور برقرار نشد؛ اتصال اینترنت یا وضعیت VPN را بررسی کنید.' + detail);
           }
         }
         let json;
         try {
           json = await res.json();
         } catch (parseErr) {
-          throw new Error('پاسخ نامعتبر از سرور (HTTP ' + res.status + '). لطفاً مجدداً تلاش کنید.');
+          throw new Error('پاسخ نامعتبر از سرور (HTTP ' + res.status + ' | ' + action + '). لطفاً مجدداً تلاش کنید.');
         }
-        if (!json.ok) throw new Error(json.error?.message || 'خطا در API');
+        if (!json.ok) throw new Error((json.error?.message || 'خطا در API') + ' [' + action + ']');
         return json.data;
       }
 
@@ -3952,7 +3972,7 @@
               status: newStatus.trim(), staff_note: note, progress_note: note, bottleneck_note: note,
             });
             alert('با موفقیت به‌روزرسانی شد.');
-            $('btnConnectLive').click();
+            await refreshLiveData();
           } catch (err) { alert(err.message); }
         } else {
           alert('به‌روزرسانی زنده نیاز به اتصال آنلاین دارد.');
@@ -4140,7 +4160,7 @@
                 <td>${toFa(esc(it.date))}</td>
                 <td style="white-space:nowrap;">
                   ${['request', 'directive', 'project'].includes(it.kind) ? `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="window.__openCaseMsgs('${esc(it.id)}','${esc(it.kind)}')">💬 سوابق</button>` : ''}
-                  ${it.canReopen && state.adminKey ? `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="window.__reopenMatter('${esc(it.kind)}','${esc(it.id)}')">↩️ بازگشایی</button>` : ''}
+                  ${it.canReopen && isCurrentDirector() ? `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="window.__reopenMatter('${esc(it.kind)}','${esc(it.id)}')">↩️ بازگشایی</button>` : ''}
                 </td>
               </tr>`).join('')
           : '<tr><td colspan="7" class="muted">مورد انجام‌شده‌ای با این فیلتر یافت نشد.</td></tr>';
@@ -4155,7 +4175,7 @@
             status: 'در حال بررسی', staff_note: 'بازگشایی مجدد از بایگانی', progress_note: 'بازگشایی مجدد از بایگانی',
           });
           alert('مورد دوباره به صف امور باز منتقل شد.');
-          connectDirectorLive(false);
+          await refreshLiveData();
         } catch (err) { alert(err.message); }
       };
 
@@ -4778,6 +4798,11 @@
       };
       $('btnClosePa')?.addEventListener('click', () => $('projectActionModal').classList.add('hidden'));
       $('btnSavePa')?.addEventListener('click', async () => {
+        const btn = $('btnSavePa');
+        if (btn.disabled) return;
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'در حال ثبت...';
         try {
           await apiCall('admin_logAction', {
             ref_type: 'project',
@@ -4799,6 +4824,7 @@
           try { state.data.Projects = await apiCall('admin_listProjects'); renderAll(); } catch (e) {}
           window.__openProjectActions(paCurrentId);
         } catch (err) { alert(err.message); }
+        finally { btn.disabled = false; btn.textContent = origTxt; }
       });
 
       window.__openLegalActions = async (cid) => {
@@ -4828,6 +4854,11 @@
       };
       $('btnCloseLa')?.addEventListener('click', () => $('legalActionModal').classList.add('hidden'));
       $('btnSaveLa')?.addEventListener('click', async () => {
+        const btn = $('btnSaveLa');
+        if (btn.disabled) return;
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'در حال ثبت...';
         try {
           await apiCall('admin_logAction', {
             ref_type: 'legal',
@@ -4852,6 +4883,7 @@
           renderLegalTable(state.data.Legal_Cases);
           window.__openLegalActions(laCurrentId);
         } catch (err) { alert(err.message); }
+        finally { btn.disabled = false; btn.textContent = origTxt; }
       });
 
       $('btnCloseRd')?.addEventListener('click', () => {
@@ -4963,8 +4995,13 @@
       };
       $('btnCloseRa').addEventListener('click', () => $('reassignModal').classList.add('hidden'));
       $('btnConfirmRa').addEventListener('click', async () => {
+        const btn = $('btnConfirmRa');
+        if (btn.disabled) return;
         const toStaffId = $('raToStaff').value;
         if (!toStaffId) return alert('کارشناس مقصد را انتخاب کنید.');
+        btn.disabled = true;
+        const origTxt = btn.textContent;
+        btn.textContent = 'در حال ارجاع...';
         try {
           const r = await apiCall('admin_reassignCase', {
             ref_type: raTarget.refType,
@@ -4976,8 +5013,9 @@
           });
           $('reassignModal').classList.add('hidden');
           alert(`ارجاع ${r.ref_id} از ${r.from_staff_name || '—'} به ${r.to_staff_name} انجام شد.${r.redirected_from ? '\n(جانشینی خودکار به‌جای ' + r.redirected_from + ')' : ''}`);
-          $('btnConnectLive').click();
+          await refreshLiveData();
         } catch (err) { alert(err.message); }
+        finally { btn.disabled = false; btn.textContent = origTxt; }
       });
 
       window.__showCaseHistory = async (refId) => {
