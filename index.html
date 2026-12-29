@@ -2135,8 +2135,8 @@
         <h2 style="margin:0; font-size:1.05rem;">📨 ارسال PDF نامه به متقاضی — <span id="slpReqId" dir="ltr"></span></h2>
         <button type="button" class="btn btn-outline" id="btnCloseSlp" style="padding:4px 10px;">بستن</button>
       </div>
-      <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:9px 12px; font-size:0.81rem; color:#78350f; margin-bottom:12px;">
-        ⚠️ در پیام ارسالی ربات بله به متقاضی تاکید می‌شود: <strong>«نسخه رسمی این نامه از طریق شبکه/اتوماسیون اداری نیز ارسال شده است.»</strong>
+      <div id="slpHintBox" style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:9px 12px; font-size:0.81rem; color:#0c4a6e; margin-bottom:12px;">
+        لطفاً برای انجام امور مربوطه، متقاضی با همراه داشتن این نامه (PDF یا نسخه چاپی) به دفترخانه مشخص‌شده مراجعه نماید.
       </div>
       <form id="slpForm" class="form-grid">
         <div class="field full">
@@ -5388,12 +5388,30 @@
       });
 
       let slpReqId = '';
+      function syncSlpHint() {
+        const box = $('slpHintBox');
+        if (!box) return;
+        const isInq = /استعلام/.test($('slpKind')?.value || '');
+        if (isInq) {
+          box.style.background = '#fffbeb';
+          box.style.borderColor = '#fde68a';
+          box.style.color = '#78350f';
+          box.innerHTML = '⚠️ در پیام متقاضی تاکید می‌شود: <strong>«نسخه رسمی این نامه از طریق شبکه/اتوماسیون اداری نیز ارسال شده است. در صورت تمایل، می‌توانید جهت تسریع در بررسی و دریافت پاسخ با همراه داشتن این فایل PDF به دستگاه مقصد مراجعه یا پیگیری فرمایید.»</strong>';
+        } else {
+          box.style.background = '#f0f9ff';
+          box.style.borderColor = '#bae6fd';
+          box.style.color = '#0c4a6e';
+          box.textContent = 'در پیام متقاضی ذکر می‌شود: «لطفاً برای انجام امور مربوطه، با همراه داشتن این نامه (فایل PDF یا نسخه چاپی آن) به دفترخانه مشخص‌شده مراجعه فرمایید.»';
+        }
+      }
+      $('slpKind')?.addEventListener('change', syncSlpHint);
       window.__openSendLetterPdf = (reqId) => {
         if (!state.live) return alert('برای ارسال PDF نامه، ابتدا به‌صورت آنلاین متصل شوید.');
         slpReqId = reqId;
         $('slpReqId').textContent = reqId;
         $('slpForm').reset();
         $('slpDate').value = typeof todayJalaliStr === 'function' ? todayJalaliStr() : '';
+        syncSlpHint();
         $('sendLetterPdfModal').classList.remove('hidden');
       };
       $('btnCloseSlp')?.addEventListener('click', () => $('sendLetterPdfModal').classList.add('hidden'));
@@ -5424,7 +5442,7 @@
             file: { name: f.name || ('letter_' + slpReqId + '.pdf'), mimeType: 'application/pdf', base64: b64 },
           });
           $('sendLetterPdfModal').classList.add('hidden');
-          alert('✅ ' + resp.letter_kind + ' ثبت شد.\n' + (resp.sent_bale ? 'فایل PDF مستقیماً به ربات بله متقاضی (با تاکید بر ارسال از شبکه) ارسال شد.' : (resp.note || 'متقاضی در بله متصل نبود؛ فایل در پرونده ذخیره شد.')));
+          alert('✅ ' + resp.letter_kind + ' ثبت شد.\n' + (resp.sent_bale ? ('فایل PDF مستقیماً به ربات بله متقاضی ارسال شد.' + (/استعلام/.test(resp.letter_kind) ? ' (همراه با یادآوری ارسال از شبکه)' : '')) : (resp.note || 'متقاضی در بله متصل نبود؛ فایل در پرونده ذخیره شد.')));
           await refreshLiveData();
         } catch (err) {
           alert('خطا: ' + err.message);
