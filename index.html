@@ -1429,7 +1429,7 @@
     <section class="panel" id="panel-visit">
       <div class="card" style="border-right:4px solid var(--project);">
         <h2>📸 بارگذاری تصویر بازدید + ساخت خودکار عکس خبر اختصاصی اداره + متن خبر هوش مصنوعی</h2>
-        <p class="muted" style="margin-top:0;">ویژه کارشناسان نظارت مسکن (<code>STF-02</code>)، پروژه‌های راه (<code>STF-09</code>)، جانشین و رئیس اداره. عکس خبر بلافاصله در مرورگر آماده می‌شود و پس از تایید رئیس در بله، در کانال و سایت منتشر می‌گردد.</p>
+        <p class="muted" style="margin-top:0;">ویژه کارشناسان نظارت مسکن (<code>STF-02</code>)، پروژه‌های راه (<code>STF-09</code>)، املاک و اراضی (<code>STF-10</code> — تصرفی، اخذ سند و قرارداد واگذاری)، جانشین و رئیس اداره. عکس خبر بلافاصله در مرورگر آماده می‌شود و پس از تایید رئیس در بله، در کانال و سایت منتشر می‌گردد.</p>
         <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:20px; align-items:start;">
           <form id="visitForm" class="form-grid" style="grid-template-columns:1fr 1fr;">
             <div class="field">
@@ -1437,6 +1437,7 @@
               <select id="vsDomain">
                 <option value="نظارت مسکن و پروژه‌های اجرایی">🏗 نظارت مسکن و پروژه‌های اجرایی (STF-02)</option>
                 <option value="پروژه‌های راه">🛣 پروژه‌های راه و حمل‌ونقل (STF-09)</option>
+                <option value="املاک و اراضی (تصرفی، اخذ سند و واگذاری)">🏠 املاک و اراضی — تصرفی، اخذ سند و واگذاری (STF-10)</option>
               </select>
             </div>
             <div class="field">
@@ -2425,7 +2426,7 @@
         'STF-07': { name: 'آقای فرهاد پورموسوی', role: 'کارشناس ساماندهی متقاضیان مسکن', tabs: ['followup', 'callout'] },
         'STF-08': { name: 'خانم مریم حسینی', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'letters', 'bale'] },
         'STF-09': { name: 'آقای علی کمیلی‌تبار', role: 'کارشناس پروژه‌های راه', tabs: ['followup', 'visit', 'projects'] },
-        'STF-10': { name: 'آقای حسام لطفی', role: 'کارشناس نقشه‌برداری و اخذ سند', tabs: ['followup', 'civic'] },
+        'STF-10': { name: 'آقای حسام لطفی', role: 'کارشناس نقشه‌برداری، اخذ سند و بازدید املاک', tabs: ['followup', 'visit', 'civic'] },
       };
 
       $('btnEnterStaffPreview')?.addEventListener('click', () => {
@@ -3380,7 +3381,7 @@
             date_jalali,
             location_input: ($('vsLocationInput')?.value || '').trim(),
             address_note: ($('vsAddressNote')?.value || '').trim(),
-            staff_id: /راه/.test(domain) ? 'STF-09' : 'STF-02',
+            staff_id: /راه/.test(domain) ? 'STF-09' : (/املاک|اراضی|تصرف|سند|واگذاری/.test(domain) ? 'STF-10' : 'STF-02'),
             photo_base64: visitState.origBase64,
             photo_mime: visitState.origMime,
             branded_png_base64,
@@ -5258,9 +5259,14 @@
         const itemObj = refType === 'project'
           ? (state.data.Projects || []).find((x) => x.project_id === refId)
           : (state.data.Requests || []).find((x) => x.request_id === refId);
-        $('fvRefSubtitle').textContent = refType === 'project'
+        const subjCheck = String(itemObj?.service_name || '') + ' ' + String(itemObj?.title || '') + ' ' + String(itemObj?.category || '');
+        const srvCode = String(itemObj?.service_id || '').toUpperCase();
+        const inspLabel = ['SRV-04', 'SRV-05', 'SRV-13'].includes(srvCode) || /املاک|تصرف|سند|واگذاری|عرصه|الحاق/.test(subjCheck)
+          ? ' | مسئول بازدید: آقای حسام لطفی (STF-10)'
+          : (/راه|محور|جاده|آسفالت/.test(subjCheck) ? ' | مسئول بازدید: آقای علی کمیلی‌تبار (STF-09)' : (refType === 'project' ? ' | مسئول بازدید: آقای حسام موسوی (STF-02)' : ''));
+        $('fvRefSubtitle').textContent = (refType === 'project'
           ? ('پروژه: ' + (itemObj?.title || refId))
-          : ('درخواست/پرونده: ' + (itemObj?.service_name || refId) + (itemObj?.full_name ? ' — ' + itemObj.full_name : ''));
+          : ('درخواست/پرونده: ' + (itemObj?.service_name || refId) + (itemObj?.full_name ? ' — ' + itemObj.full_name : ''))) + inspLabel;
         $('fvForm').reset();
         $('fvTitle').value = 'بازدید میدانی ' + (itemObj?.title || itemObj?.service_name || refId);
         $('fvDate').value = typeof todayJalaliStr === 'function' ? todayJalaliStr() : '';
