@@ -1991,7 +1991,10 @@
           </label>
         </div>
       </div>
-      <button type="button" class="btn btn-primary" id="btnSavePa" style="width:100%; margin-bottom:14px;">ثبت اقدام پروژه</button>
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btnSavePa" style="flex:1; min-width:160px;">ثبت اقدام پروژه</button>
+        <button type="button" class="btn btn-outline" id="btnPaReadyLetter" style="white-space:nowrap;">📄 متن آماده نامه</button>
+      </div>
       <div style="border-top:1px solid var(--line); padding-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
           <h3 style="margin:0; font-size:0.9rem; color:var(--muted);">خط زمانی اقدامات قبلی</h3>
@@ -2105,7 +2108,10 @@
           </label>
         </div>
       </div>
-      <button type="button" class="btn btn-primary" id="btnSaveLa" style="width:100%; margin-bottom:14px;">ثبت اقدام حقوقی</button>
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btnSaveLa" style="flex:1; min-width:160px;">ثبت اقدام حقوقی</button>
+        <button type="button" class="btn btn-outline" id="btnLaReadyLetter" style="white-space:nowrap;">📄 متن آماده لایحه / نامه</button>
+      </div>
       <div style="border-top:1px solid var(--line); padding-top:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
           <h3 style="margin:0; font-size:0.9rem; color:var(--muted);">خط زمانی محرمانه پرونده</h3>
@@ -2125,6 +2131,22 @@
       </div>
       <div id="rdFilesList" class="muted">در حال دریافت فهرست مدارک...</div>
       <div id="rdPreviewBox" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal متن‌های آماده مکاتبه (تمام مراحل خدمت، اقدامات پروژه و پرونده حقوقی) -->
+  <div id="readyLettersModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; padding:16px; z-index:117; overflow-y:auto;">
+    <div class="card" style="max-width:720px; width:100%; max-height:92vh; overflow-y:auto; margin:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.05rem;">📄 متن‌های آماده نامه / لایحه — <span id="rlRefId" dir="ltr"></span></h2>
+        <button type="button" class="btn btn-outline" id="btnCloseRl" style="padding:4px 10px;">بستن</button>
+      </div>
+      <div id="rlTabs" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
+      <div id="rlTarget" class="muted" style="font-size:0.82rem; margin-bottom:6px;"></div>
+      <textarea id="rlText" rows="10" style="width:100%; font-family:inherit; line-height:1.8; font-size:0.9rem; padding:12px; border:1px solid var(--line); border-radius:10px;"></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btnCopyRl">📋 کپی متن نامه</button>
+      </div>
     </div>
   </div>
 
@@ -2773,7 +2795,7 @@
                       <button type="button" onclick="window.__quickUpdate('${esc(it.refType)}','${esc(it.id)}','${esc(it.status)}')">✏️ به‌روزرسانی وضعیت</button>
                       <button type="button" onclick="window.__openReassign('${esc(it.refType)}','${esc(it.id)}')">↩️ ارجاع به جانشین / همکار</button>
                       <button type="button" onclick="window.__openCaseMsgs('${esc(it.id)}','${esc(it.refType)}')">💬 پیام‌ها و سابقه</button>
-                      ${it.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(it.id)}')">📎 مدارک پیوست</button><button type="button" onclick="window.__openSendLetterPdf('${esc(it.id)}')">📨 ارسال PDF نامه (دفترخانه/استعلام)</button>` : ''}
+                      ${it.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(it.id)}')">📎 مدارک پیوست</button><button type="button" onclick="window.__openReadyLetters('request','${esc(it.id)}')">📄 متن آماده مکاتبات مرحله</button><button type="button" onclick="window.__openSendLetterPdf('${esc(it.id)}')">📨 ارسال PDF نامه (دفترخانه/استعلام)</button>` : (it.refType === 'project' ? `<button type="button" onclick="window.__openReadyLetters('project','${esc(it.id)}')">📄 متن آماده نامه</button>` : '')}
                       ${['request', 'project'].includes(it.refType) ? `<button type="button" onclick="window.__openFieldVisits('${esc(it.refType)}','${esc(it.id)}')">📍 بازدید و لوکیشن</button>` : ''}
                     </div>
                   </details>
@@ -4990,7 +5012,7 @@
         const origTxt = btn.textContent;
         btn.textContent = 'در حال ثبت...';
         try {
-          await apiCall('admin_logAction', {
+          const paRes = await apiCall('admin_logAction', {
             ref_type: 'project',
             ref_id: paCurrentId,
             origin: $('paOrigin').value,
@@ -5009,6 +5031,9 @@
           });
           try { state.data.Projects = await apiCall('admin_listProjects'); renderAll(); } catch (e) {}
           window.__openProjectActions(paCurrentId);
+          if (paRes && paRes.letter_draft) {
+            window.__openReadyLetters('project', paCurrentId, { action_type: paSelectedType, external_agency: $('paAgency').value.trim(), summary: $('paSummary').value.trim() });
+          }
         } catch (err) { alert(err.message); }
         finally { btn.disabled = false; btn.textContent = origTxt; }
       });
@@ -5046,7 +5071,7 @@
         const origTxt = btn.textContent;
         btn.textContent = 'در حال ثبت...';
         try {
-          await apiCall('admin_logAction', {
+          const laRes = await apiCall('admin_logAction', {
             ref_type: 'legal',
             ref_id: laCurrentId,
             origin: $('laOrigin').value,
@@ -5068,6 +5093,9 @@
           state.data.Legal_Cases = lg || [];
           renderLegalTable(state.data.Legal_Cases);
           window.__openLegalActions(laCurrentId);
+          if (laRes && laRes.letter_draft) {
+            window.__openReadyLetters('legal', laCurrentId, { action_type: laSelectedType, external_agency: $('laAgency').value.trim(), summary: $('laSummary').value.trim() });
+          }
         } catch (err) { alert(err.message); }
         finally { btn.disabled = false; btn.textContent = origTxt; }
       });
@@ -5385,6 +5413,60 @@
           btn.disabled = false;
           btn.textContent = origTxt;
         }
+      });
+
+      let rlTemplates = [];
+      window.__openReadyLetters = async (refType, refId, extra = {}) => {
+        if (!state.live) return alert('برای دریافت متن‌های آماده مکاتبه، ابتدا به‌صورت آنلاین متصل شوید.');
+        $('rlRefId').textContent = refId;
+        $('rlTabs').innerHTML = '<span class="muted">در حال دریافت قالب‌ها...</span>';
+        $('rlTarget').textContent = '';
+        $('rlText').value = '';
+        $('readyLettersModal').classList.remove('hidden');
+        try {
+          const res = await apiCall('admin_getLetterTemplates', { ref_type: refType, ref_id: refId, ...extra });
+          rlTemplates = (res && res.templates) || [];
+          if (!rlTemplates.length) {
+            $('rlTabs').innerHTML = '<span class="muted">برای این مورد پیش‌نویس آماده مکاتبه بیرونی تعریف نشده است.</span>';
+            return;
+          }
+          const renderTab = (idx) => {
+            const t = rlTemplates[idx];
+            if (!t) return;
+            $('rlTarget').textContent = t.target_agency ? ('مخاطب پیشنهادی: ' + t.target_agency) : '';
+            $('rlText').value = t.letter_text || '';
+            $('rlTabs').querySelectorAll('button').forEach((b, i) => {
+              b.className = i === idx ? 'btn btn-primary' : 'btn btn-outline';
+            });
+          };
+          $('rlTabs').innerHTML = rlTemplates.map((t, idx) =>
+            `<button type="button" class="btn ${idx === 0 ? 'btn-primary' : 'btn-outline'}" style="padding:4px 10px; font-size:0.78rem;" data-rlidx="${idx}">${esc(t.label)}</button>`
+          ).join('');
+          $('rlTabs').querySelectorAll('button').forEach((b) => {
+            b.addEventListener('click', () => renderTab(Number(b.dataset.rlidx) || 0));
+          });
+          renderTab(0);
+        } catch (err) {
+          $('rlTabs').innerHTML = `<span style="color:var(--danger);">${esc(err.message)}</span>`;
+        }
+      };
+      $('btnCloseRl')?.addEventListener('click', () => $('readyLettersModal').classList.add('hidden'));
+      $('btnCopyRl')?.addEventListener('click', () => window.__copyLetter($('rlText').value || ''));
+      $('btnPaReadyLetter')?.addEventListener('click', () => {
+        if (!paCurrentId) return;
+        window.__openReadyLetters('project', paCurrentId, {
+          action_type: paSelectedType,
+          external_agency: $('paAgency').value.trim(),
+          summary: $('paSummary').value.trim(),
+        });
+      });
+      $('btnLaReadyLetter')?.addEventListener('click', () => {
+        if (!laCurrentId) return;
+        window.__openReadyLetters('legal', laCurrentId, {
+          action_type: laSelectedType,
+          external_agency: $('laAgency').value.trim(),
+          summary: $('laSummary').value.trim(),
+        });
       });
 
       let slpReqId = '';
@@ -6237,7 +6319,7 @@
                       <button type="button" onclick="window.__quickUpdate('${esc(i.refType)}','${esc(i.id)}','${esc(i.status)}')">✏️ به‌روزرسانی وضعیت</button>
                       <button type="button" onclick="window.__openReassign('${esc(i.refType)}','${esc(i.id)}')">↩️ ارجاع به همکار دیگر</button>
                       <button type="button" onclick="window.__openCaseMsgs('${esc(i.id)}','${esc(i.refType)}')">💬 پیام‌ها و سابقه</button>
-                      ${i.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(i.id)}')">📎 مدارک پیوست</button><button type="button" onclick="window.__openSendLetterPdf('${esc(i.id)}')">📨 ارسال PDF نامه (دفترخانه/استعلام)</button>` : ''}
+                      ${i.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(i.id)}')">📎 مدارک پیوست</button><button type="button" onclick="window.__openReadyLetters('request','${esc(i.id)}')">📄 متن آماده مکاتبات مرحله</button><button type="button" onclick="window.__openSendLetterPdf('${esc(i.id)}')">📨 ارسال PDF نامه (دفترخانه/استعلام)</button>` : (i.refType === 'project' ? `<button type="button" onclick="window.__openReadyLetters('project','${esc(i.id)}')">📄 متن آماده نامه</button>` : '')}
                       ${['request', 'project'].includes(i.refType) ? `<button type="button" onclick="window.__openFieldVisits('${esc(i.refType)}','${esc(i.id)}')">📍 بازدید و لوکیشن</button>` : ''}
                       <button type="button" onclick="window.__showCaseHistory('${esc(i.id)}')">📜 سابقه ارجاع‌ها</button>
                       <button type="button" onclick="window.__genCustomLetter('${esc(i.refType)}','${esc(i.id)}',${esc(JSON.stringify(i.title || ''))},${esc(JSON.stringify(i.status || ''))})">✨ نامه رسمی هوشمند (AI)</button>
