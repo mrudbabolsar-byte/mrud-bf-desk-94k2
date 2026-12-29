@@ -1836,12 +1836,17 @@
             <label for="mtgMinutes">دستورجلسه / یادداشت اولیه یا مصوبات</label>
             <textarea id="mtgMinutes" rows="2" placeholder="خلاصه دستورجلسه یا مصوبات..."></textarea>
           </div>
+          <div class="field" style="grid-column:1 / -1;">
+            <label for="mtgInvitationFile">📎 پیوست دعوت‌نامه جلسه برای ارسال به رئیس (PDF یا تصویر — اختیاری، حداکثر ۸ مگابایت)</label>
+            <input type="file" id="mtgInvitationFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*" />
+            <div class="muted" style="font-size:0.75rem; margin-top:3px;">در صورت انتخاب فایل، دعوت‌نامه در پوشه خصوصی بایگانی و همزمان به چت خصوصی بله رئیس اداره ارسال می‌شود.</div>
+          </div>
           <div class="field" style="grid-column:1 / -1; display:flex; flex-direction:row; gap:18px; flex-wrap:wrap; align-items:center;">
             <label style="display:flex; align-items:center; gap:6px; font-weight:500; cursor:pointer;">
               <input type="checkbox" id="mtgSyncCalendar" checked /> ثبت در تقویم رئیس و بررسی تداخل دفترخانه
             </label>
             <label style="display:flex; align-items:center; gap:6px; font-weight:500; cursor:pointer;">
-              <input type="checkbox" id="mtgNotifyBale" checked /> ارسال اعلان محرمانه در بله برای رئیس اداره
+              <input type="checkbox" id="mtgNotifyBale" checked /> ارسال اعلان و دعوت‌نامه در بله برای رئیس اداره
             </label>
           </div>
           <div style="grid-column:1 / -1; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -6334,8 +6339,11 @@
                   <div class="muted" style="font-size:0.78rem; margin-top:2px;">
                     نوع: ${esc(m.meeting_type)}${m.organizer_org ? ' | برگزارکننده: ' + esc(m.organizer_org) : ''}${m.attendees ? ' | حاضرین: ' + esc(m.attendees) : ''}${m.registered_by_name ? ' | ثبت: ' + esc(m.registered_by_name) : ''}
                   </div>
+                  ${m.invitation_sent_status ? `<div style="font-size:0.74rem; color:#0f766e; margin-top:3px;">📨 ${esc(m.invitation_sent_status)}${m.invitation_file_name ? ' — ' + esc(m.invitation_file_name) : ''}</div>` : (m.invitation_file_name ? `<div style="font-size:0.74rem; color:#475569; margin-top:3px;">📎 ${esc(m.invitation_file_name)}</div>` : '')}
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${m.invitation_file_id ? `<button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:0.78rem; color:#1d4ed8; border-color:#bfdbfe;" onclick="window.__viewMeetingInvitation('${esc(m.meeting_id)}')">📎 مشاهده دعوت‌نامه</button>` : ''}
+                  <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:0.78rem; color:#0f766e; border-color:#99f6e4;" onclick="window.__uploadSendMeetingInvitation('${esc(m.meeting_id)}', ${m.invitation_file_id ? 'true' : 'false'})">${m.invitation_file_id ? '📤 ارسال مجدد / جایگزینی' : '📤 آپلود و ارسال دعوت‌نامه'}</button>
                   <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="window.__editMeetingMinutes('${esc(m.meeting_id)}')">📝 مصوبات</button>
                   ${m.status === 'برنامه‌ریزی شده' ? `<button type="button" class="btn btn-primary" style="padding:4px 9px; font-size:0.78rem; background:#059669;" onclick="window.__setMeetingStatus('${esc(m.meeting_id)}','برگزار شده')">برگزار شد</button>` : ''}
                   ${m.status === 'برنامه‌ریزی شده' ? `<button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:0.78rem; color:#b91c1c; border-color:#fecaca;" onclick="window.__setMeetingStatus('${esc(m.meeting_id)}','لغو شده')">لغو</button>` : ''}
@@ -6367,14 +6375,68 @@
         } catch (err) { alert(err.message); }
       };
 
+      async function readFileAsPayload(fileInputEl) {
+        const f = fileInputEl && fileInputEl.files && fileInputEl.files[0];
+        if (!f) return null;
+        if (f.size > 8 * 1024 * 1024) throw new Error('حجم فایل دعوت‌نامه نباید بیش از ۸ مگابایت باشد.');
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve({ name: f.name, mimeType: f.type || 'application/pdf', base64: String(r.result || '') });
+          r.onerror = () => reject(new Error('خطا در خواندن فایل دعوت‌نامه.'));
+          r.readAsDataURL(f);
+        });
+      }
+
+      window.__viewMeetingInvitation = async (meetingId) => {
+        try {
+          const res = await apiCall('admin_getMeetingInvitationBase64', { meeting_id: meetingId });
+          const bin = atob(res.base64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], { type: res.mime_type || 'application/pdf' });
+          const blobUrl = URL.createObjectURL(blob);
+          const w = window.open(blobUrl, '_blank', 'noopener');
+          if (!w) {
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = res.name || (meetingId + '_invitation.pdf');
+            a.click();
+          }
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        } catch (err) { alert(err.message); }
+      };
+
+      window.__uploadSendMeetingInvitation = (meetingId, hasExisting) => {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*';
+        inp.onchange = async () => {
+          try {
+            const filePayload = await readFileAsPayload(inp);
+            if (!filePayload) return;
+            const res = await apiCall('admin_sendMeetingInvitation', { meeting_id: meetingId, invitation_file: filePayload });
+            alert(`✅ ${res.invitation_sent_status || 'دعوت‌نامه ذخیره شد.'}`);
+            loadMeetings();
+          } catch (err) { alert(err.message); }
+        };
+        if (hasExisting && !confirm('آیا می‌خواهید فایل دعوت‌نامه جدیدی جایگزین و به رئیس ارسال کنید؟ (انصراف = فقط ارسال مجدد فایل قبلی)')) {
+          apiCall('admin_sendMeetingInvitation', { meeting_id: meetingId })
+            .then((res) => { alert(`✅ ${res.invitation_sent_status || 'ارسال مجدد انجام شد.'}`); loadMeetings(); })
+            .catch((err) => alert(err.message));
+          return;
+        }
+        inp.click();
+      };
+
       $('secretariatMeetingForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.live) return alert('ابتدا به‌صورت آنلاین متصل شوید.');
         const btn = $('btnSubmitMeeting');
         const hint = $('mtgFormHint');
         btn.disabled = true;
-        hint.textContent = 'در حال ثبت جلسه...';
+        hint.textContent = 'در حال ثبت جلسه و بارگذاری دعوت‌نامه...';
         try {
+          const invitationFile = await readFileAsPayload($('mtgInvitationFile'));
           const res = await apiCall('admin_addMeeting', {
             title: $('mtgTitle').value.trim(),
             meeting_type: $('mtgType').value,
@@ -6388,10 +6450,12 @@
             minutes_summary: $('mtgMinutes').value.trim(),
             sync_calendar: $('mtgSyncCalendar').checked,
             notify_bale: $('mtgNotifyBale').checked,
+            invitation_file: invitationFile || undefined,
           });
           hint.textContent = `✅ جلسه ${res.meeting_id} ثبت شد` +
-            (res.calendar_synced ? ' و در تقویم رئیس همگام شد.' : '.') +
-            (res.conflicting_notary_count ? ` ⚠️ هشدار: تداخل با ${toFa(res.conflicting_notary_count)} وقت دفترخانه!` : '');
+            (res.calendar_synced ? ' و در تقویم رئیس همگام شد' : '') +
+            (res.invitation_sent_status ? ` | ${res.invitation_sent_status}` : '') +
+            (res.conflicting_notary_count ? ` | ⚠️ هشدار: تداخل با ${toFa(res.conflicting_notary_count)} وقت دفترخانه!` : '.');
           $('secretariatMeetingForm').reset();
           $('mtgStart').value = '09:00';
           $('mtgEnd').value = '10:30';
