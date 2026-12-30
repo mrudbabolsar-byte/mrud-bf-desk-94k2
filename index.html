@@ -5114,23 +5114,112 @@
       });
 
       // --- ضبط صوتی و تحلیل هوشمند گزارش برای پروژه و پرونده حقوقی ---
-      function startFieldVoiceCapture(btnId, inputId, parseFn) {
+      const __voiceSessions = {};
+      function formatAiReasonFa(reason) {
+        const r = String(reason || '').trim();
+        if (!r || r === 'SKIPPED') return 'درگاه هوش مصنوعی فعال نیست';
+        if (r === 'NO_KEY') return 'کلید GEMINI_API_KEY تنظیم نشده';
+        if (r === 'HTTP_403') return 'خطای دسترسی/تحریم کلید (HTTP 403)';
+        if (r === 'HTTP_404') return 'نام مدل هوش مصنوعی نامعتبر (HTTP 404)';
+        if (r === 'HTTP_429') return 'اتمام سهمیه لحظه‌ای هوش مصنوعی (HTTP 429)';
+        if (r === 'PARSE_ERROR') return 'خطا در خواندن پاسخ هوش مصنوعی';
+        if (r === 'EMPTY') return 'پاسخ خالی از هوش مصنوعی';
+        return r;
+      }
+
+      function stopFieldVoiceCapture(btnId, runParse) {
+        const sess = __voiceSessions[btnId];
+        if (!sess) return;
+        sess.userStopped = true;
+        try { sess.rec.stop(); } catch (e) {}
+        if (sess.btn) {
+          sess.btn.textContent = sess.origTxt || '🎙 ضبط صدا (فارسی)';
+          sess.btn.classList.remove('btn-danger');
+        }
+        delete __voiceSessions[btnId];
+        if (runParse && sess.parseFn) {
+          setTimeout(() => sess.parseFn(), 120);
+        }
+      }
+
+      function startFieldVoiceCapture(btnId, inputId, hintId, parseFn) {
         if (!SpeechRec) return alert('مرورگر فعلی از ضبط صوتی پشتیبانی نمی‌کند؛ لطفاً از Chrome/Edge یا میکروفون کیبورد گوشی استفاده کنید.');
+        // Toggle stop if already recording this field
+        if (__voiceSessions[btnId]) {
+          stopFieldVoiceCapture(btnId, true);
+          return;
+        }
+        // Stop any other active recording cleanly
+        Object.keys(__voiceSessions).forEach((k) => stopFieldVoiceCapture(k, false));
+
         const btn = $(btnId);
         const inp = $(inputId);
-        const rec = new SpeechRec();
-        rec.lang = 'fa-IR';
-        rec.interimResults = false;
-        const origTxt = btn ? btn.textContent : '';
-        if (btn) btn.textContent = '🔴 در حال گوش دادن...';
-        rec.onresult = (ev) => {
-          const txt = ev.results[0][0].transcript;
-          if (inp) inp.value = (inp.value ? (inp.value + ' ') : '') + txt;
-          parseFn();
-        };
-        rec.onerror = (ev) => alert('خطا در دریافت صدا: ' + ev.error);
-        rec.onend = () => { if (btn) btn.textContent = origTxt || '🎙 ضبط صدا (فارسی)'; };
-        rec.start();
+        const hint = hintId ? $(hintId) : null;
+        const origTxt = btn ? btn.textContent : '🎙 ضبط صدا (فارسی)';
+        const baseText = inp ? inp.value.trim() : '';
+        const sess = { btn, origTxt, parseFn, userStopped: false, finalText: '', rec: null, restarts: 0 };
+
+        function bootRecognizer() {
+          const rec = new SpeechRec();
+          rec.lang = 'fa-IR';
+          rec.continuous = true;
+          rec.interimResults = true;
+          sess.rec = rec;
+
+          rec.onresult = (ev) => {
+            let interim = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const t = ev.results[i][0] ? ev.results[i][0].transcript.trim() : '';
+              if (!t) continue;
+              if (ev.results[i].isFinal) {
+                sess.finalText = (sess.finalText ? (sess.finalText + ' ') : '') + t;
+              } else {
+                interim = (interim ? (interim + ' ') : '') + t;
+              }
+            }
+            const combined = [baseText, sess.finalText].filter(Boolean).join(' ');
+            if (inp) inp.value = combined;
+            if (hint) {
+              hint.textContent = '🔴 در حال شنیدن' + (interim ? (': «' + interim + '»') : '...') + ' — با مکث قطع نمی‌شود؛ برای پایان و تحلیل روی «⏹ توقف و تحلیل» بزنید.';
+            }
+          };
+
+          rec.onerror = (ev) => {
+            if (ev.error === 'no-speech' || ev.error === 'aborted') return;
+            sess.userStopped = true;
+            if (hint) hint.textContent = '⚠️ خطا در دریافت صدا: ' + ev.error;
+            stopFieldVoiceCapture(btnId, false);
+          };
+
+          rec.onend = () => {
+            // Auto-continue on brief browser silence timeouts until user explicitly clicks Stop!
+            if (!sess.userStopped && __voiceSessions[btnId] === sess && sess.restarts < 12) {
+              sess.restarts++;
+              setTimeout(() => {
+                if (!sess.userStopped && __voiceSessions[btnId] === sess) {
+                  try { bootRecognizer(); } catch (e) { stopFieldVoiceCapture(btnId, true); }
+                }
+              }, 160);
+              return;
+            }
+            if (__voiceSessions[btnId] === sess) {
+              const hasTxt = Boolean(inp && inp.value.trim());
+              stopFieldVoiceCapture(btnId, hasTxt);
+            }
+          };
+
+          rec.start();
+        }
+
+        __voiceSessions[btnId] = sess;
+        if (btn) btn.textContent = '⏹ توقف و تحلیل';
+        if (hint) hint.textContent = '🔴 در حال گوش دادن پیوسته... آزادانه صحبت کنید؛ برای پایان و تحلیل روی «⏹ توقف و تحلیل» بزنید.';
+        try {
+          bootRecognizer();
+        } catch (e) {
+          stopFieldVoiceCapture(btnId, false);
+          alert('خطا در شروع ضبط صوتی: ' + e.message);
+        }
       }
 
       async function parseProjectVoiceReport() {
@@ -5167,7 +5256,7 @@
             if (p.contact_person) parts.push('مخاطب: ' + p.contact_person);
             const modeLabel = res && res.ai_used
               ? '✅ تحلیل هوشمند کامل انجام شد'
-              : '✅ تحلیل محلی انجام شد (AI در دسترس نبود)';
+              : '✅ تحلیل رسمی محلی انجام شد (علت نبود AI: ' + formatAiReasonFa(res && res.ai_reason) + ')';
             const missingNote = (!p.external_agency || !p.contact_person)
               ? ' | در صورت نیاز نهاد/مخاطب را دستی تکمیل کنید.'
               : '';
@@ -5234,7 +5323,7 @@
             if (p.stage) parts.push('مرحله: ' + p.stage);
             const modeLabel = res && res.ai_used
               ? '✅ همه فیلدهای پرونده با تحلیل هوشمند پر شد'
-              : '✅ فیلدهای پرونده با تحلیل محلی پر شد (AI در دسترس نبود)';
+              : '✅ فیلدهای پرونده با تحلیل رسمی محلی پر شد (علت نبود AI: ' + formatAiReasonFa(res && res.ai_reason) + ')';
             hint.textContent = modeLabel + (parts.length ? ' — ' + parts.join(' | ') : '') + ' | لطفاً بررسی و ذخیره کنید.';
           }
           if (nextBox) {
@@ -5278,7 +5367,7 @@
             if (p.next_deadline_jalali) parts.push('موعد: ' + toFa(p.next_deadline_jalali));
             const modeLabel = res && res.ai_used
               ? '✅ تحلیل هوشمند حقوقی انجام شد'
-              : '✅ تحلیل محلی حقوقی انجام شد (AI در دسترس نبود)';
+              : '✅ تحلیل رسمی محلی حقوقی انجام شد (علت نبود AI: ' + formatAiReasonFa(res && res.ai_reason) + ')';
             hint.textContent = modeLabel + (parts.length ? ' — ' + parts.join(' | ') : '') + ' | لطفاً بررسی و ثبت کنید.';
           }
           if (nextBox) {
@@ -5293,11 +5382,11 @@
         }
       }
 
-      $('btnPaVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnPaVoiceRec', 'paVoiceText', parseProjectVoiceReport));
+      $('btnPaVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnPaVoiceRec', 'paVoiceText', 'paVoiceHint', parseProjectVoiceReport));
       $('btnPaVoiceParse')?.addEventListener('click', parseProjectVoiceReport);
-      $('btnLeVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnLeVoiceRec', 'leVoiceText', parseLegalVoiceReport));
+      $('btnLeVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnLeVoiceRec', 'leVoiceText', 'leVoiceHint', parseLegalVoiceReport));
       $('btnLeVoiceParse')?.addEventListener('click', parseLegalVoiceReport);
-      $('btnLgVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnLgVoiceRec', 'lgVoiceText', parseLegalCaseVoiceReport));
+      $('btnLgVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnLgVoiceRec', 'lgVoiceText', 'lgVoiceHint', parseLegalCaseVoiceReport));
       $('btnLgVoiceParse')?.addEventListener('click', parseLegalCaseVoiceReport);
 
       $('legalEventForm')?.addEventListener('submit', async (e) => {
@@ -8106,7 +8195,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v130</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v131</span>
   </footer>
 </body>
 </html>
