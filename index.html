@@ -7923,6 +7923,19 @@
               const tsClass = ts.code === 'overdue' ? 'pill-danger' : ts.code === 'urgent_today' || ts.code === 'due_soon' ? 'pill-warn' : 'pill-ok';
               return `
               <div style="border:1px solid var(--line); border-right:4px solid ${ts.code === 'overdue' ? 'var(--danger)' : ts.code === 'urgent_today' ? 'var(--director)' : '#0f766e'}; border-radius:12px; padding:14px; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                  <strong>${esc(i.title)} <span dir="ltr" class="muted">(${esc(i.id)})</span></strong>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <span class="pill ${tsClass}">${esc(ts.label)}</span>
+                    <span class="pill ${i.track === 'امورات متقاضی محور' ? 'pill-proj' : i.track === 'پاسخگویی' ? 'pill-resp' : 'pill-info'}">${esc(i.track)} | ${esc(i.status)}</span>
+                  </div>
+                </div>
+                <div class="muted" style="margin-top:4px;">مسئول: ${esc(i.staff)} | موعد: ${toFa(esc(i.due || '—'))} | تخمین زمان: ${toFa(ts.est || 45)} دقیقه${planned ? ` | <strong>زمان‌بندی: ${toFa(esc(planned.planned_window))}</strong>` : ''}${planned && planned.rebalanced ? ` <span class="pill pill-warn">پیشنهاد انتقال به جانشین: ${esc(planned.assigned_staff_name)}</span>` : ''}</div>
+                ${i.letter && !/موضوع:\s*(ابلاغ\s*\/\s*پیگیری\s*دستورکار|گزارش\s*ارجاع\s*تأخیر)/.test(i.letter) ? `<div class="letter-box"><div style="font-size:0.75rem; font-weight:700; color:var(--brand); margin-bottom:4px;">📄 پیش‌نویس آماده نامه به دستگاه / اداره کل</div>${esc(i.letter)}</div>` : ''}
+                <div style="display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap;">
+                  ${i.refType === 'project'
+                    ? (i.progressPct >= 100
+                      ? `<button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.8rem; background:#15803d;" onclick="window.__quickDone('project','${esc(i.id)}')">✅ تایید اتمام پروژه</button>`
                       : `<button type="button" class="btn btn-outline" style="padding:6px 12px;font-size:0.8rem;" onclick="window.__openProjectActions('${esc(i.id)}')">+ ثبت اقدام (${toFa(i.progressPct)}٪)</button>`)
                     : `<button type="button" class="btn btn-primary" style="padding:6px 14px;font-size:0.8rem;" onclick="window.__quickDone('${esc(i.refType)}','${esc(i.id)}')">انجام شد</button>`}
                   <details class="more-menu">
@@ -7977,7 +7990,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v124</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v125</span>
   </footer>
 </body>
 </html>
