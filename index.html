@@ -5020,6 +5020,9 @@
         $('leFormHint').textContent = '';
         $('legalEventForm')?.reset();
         $('leAgency').value = c ? (c.court_branch || '') : '';
+        if ($('leVoiceText')) $('leVoiceText').value = '';
+        if ($('leVoiceHint')) $('leVoiceHint').textContent = '🔒 اطلاعات هویتی، کلاسه و نام طرف دعوا پیش از تحلیل هوشمند پالایش می‌شود و بدون تایید شما ذخیره نمی‌گردد.';
+        if ($('leNextStepsBox')) { $('leNextStepsBox').classList.add('hidden'); $('leNextStepsBox').innerHTML = ''; }
         setLeTab('hearing');
         $('legalEventModal')?.classList.remove('hidden');
         await loadLeTimeline(caseId);
@@ -5181,12 +5184,25 @@
             const hasOpt = Array.from($('leSubType').options).some((o) => o.value === p.sub_type);
             if (hasOpt) $('leSubType').value = p.sub_type;
           }
+          if (p.event_date_jalali && $('leDate')) $('leDate').value = p.event_date_jalali;
+          if (p.ref_no && $('leRefNo')) $('leRefNo').value = p.ref_no;
+          if (p.court_or_agency && $('leAgency')) $('leAgency').value = p.court_or_agency;
           if (p.ruling_outcome && $('leRulingOutcome')) $('leRulingOutcome').value = p.ruling_outcome;
           if (p.enforcement_status && $('leEnforcementStatus')) $('leEnforcementStatus').value = p.enforcement_status;
+          if (typeof p.auto_appeal_20d === 'boolean' && $('leAppeal20')) $('leAppeal20').checked = p.auto_appeal_20d;
           if (p.summary && $('leSummary')) $('leSummary').value = p.summary;
           if (p.outcome && $('leOutcome')) $('leOutcome').value = p.outcome;
           if (p.next_deadline_jalali && $('leNextDeadline')) $('leNextDeadline').value = p.next_deadline_jalali;
-          if (hint) hint.textContent = '✅ فرم حقوقی بر اساس گزارش صوتی پر شد — لطفاً بررسی و روی «ثبت رویداد» بزنید.';
+          if (hint) {
+            const parts = [];
+            if (p.court_or_agency) parts.push('مرجع: ' + p.court_or_agency);
+            if (p.sub_type) parts.push('نوع: ' + p.sub_type);
+            if (p.next_deadline_jalali) parts.push('موعد: ' + toFa(p.next_deadline_jalali));
+            const modeLabel = res && res.ai_used
+              ? '✅ تحلیل هوشمند حقوقی انجام شد'
+              : '✅ تحلیل محلی حقوقی انجام شد (AI در دسترس نبود)';
+            hint.textContent = modeLabel + (parts.length ? ' — ' + parts.join(' | ') : '') + ' | لطفاً بررسی و ثبت کنید.';
+          }
           if (nextBox) {
             const steps = Array.isArray(p.next_steps) ? p.next_steps : [];
             if (steps.length) {
@@ -6505,7 +6521,7 @@
         finally { btn.disabled = false; btn.textContent = origTxt; }
       });
 
-      window.__openLegalActions = async (cid) => {
+      window.__openLegalActionsLegacy = async (cid) => {
         if (!state.live) return alert('برای ثبت اقدام، ابتدا به‌صورت آنلاین متصل شوید.');
         laCurrentId = cid;
         $('laRefId').textContent = cid;
@@ -6559,7 +6575,7 @@
           const lg = await apiCall('admin_listLegalCases', { include_closed: true });
           state.data.Legal_Cases = lg || [];
           renderLegalTable(state.data.Legal_Cases);
-          window.__openLegalActions(laCurrentId);
+          window.__openLegalActionsLegacy(laCurrentId);
           if (laRes && laRes.letter_draft) {
             window.__openReadyLetters('legal', laCurrentId, { action_type: laSelectedType, external_agency: $('laAgency').value.trim(), summary: $('laSummary').value.trim() });
           }
@@ -8009,7 +8025,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v127</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v128</span>
   </footer>
 </body>
 </html>
