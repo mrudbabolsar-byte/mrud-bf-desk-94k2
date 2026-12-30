@@ -5370,7 +5370,19 @@
         try {
           const res = await apiCall('admin_parseVoiceReport', { ref_type: 'legal', ref_id: refId, text: txt });
           const p = (res && res.parsed) || {};
-          if (p.event_kind) setLeTab(p.event_kind);
+          const kindMap = { hearing: 'جلسه دادرسی', brief: 'لایحه / دفاعیه', ruling: 'رای / قرار', enforcement: 'اجرای حکم', notice: 'ابلاغیه / اخطاریه', followup: 'پیگیری / مراجعه' };
+          const normKind = (() => {
+            const s = String(p.event_kind || '').trim().toLowerCase();
+            if (kindMap[s]) return s;
+            if (/اجرا|اجرائیه|خلع/.test(s)) return 'enforcement';
+            if (/رای|رأی|قرار|دادنامه|حکم/.test(s)) return 'ruling';
+            if (/ابلاغ|اخطار/.test(s)) return 'notice';
+            if (/لایحه|دفاعیه|دادخواست|شکواییه/.test(s)) return 'brief';
+            if (/جلسه|دادرسی|معاینه|کارشناسی|سازش/.test(s)) return 'hearing';
+            if (/پیگیری|مراجعه|استعلام|تلفن|مکاتبه/.test(s)) return 'followup';
+            return '';
+          })();
+          if (normKind) setLeTab(normKind);
           if (p.sub_type) selectBestOption($('leSubType'), p.sub_type);
           if (p.event_date_jalali && $('leDate')) $('leDate').value = p.event_date_jalali;
           if (p.ref_no && $('leRefNo')) $('leRefNo').value = p.ref_no;
@@ -5383,6 +5395,8 @@
           if (p.next_deadline_jalali && $('leNextDeadline')) $('leNextDeadline').value = p.next_deadline_jalali;
           if (hint) {
             const parts = [];
+            const activeKind = kindMap[__leKind] || '';
+            if (activeKind) parts.push('تب: ' + activeKind);
             if (p.court_or_agency) parts.push('مرجع: ' + p.court_or_agency);
             const activeSub = $('leSubType')?.value || p.sub_type || '';
             if (activeSub) parts.push('نوع / مرتبه: ' + activeSub);
@@ -8217,7 +8231,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v134</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v135</span>
   </footer>
 </body>
 </html>
