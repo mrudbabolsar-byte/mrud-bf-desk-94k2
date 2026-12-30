@@ -5129,14 +5129,19 @@
             const chip = Array.from(document.querySelectorAll('.pa-chip')).find((b) => b.dataset.pa === p.action_type);
             if (chip) chip.click();
           }
+          if (p.origin && $('paOrigin')) $('paOrigin').value = p.origin;
+          if (p.external_agency && $('paAgency')) $('paAgency').value = p.external_agency;
+          if (p.contact_person && $('paContact')) $('paContact').value = p.contact_person;
           if (p.summary && $('paSummary')) $('paSummary').value = p.summary;
           if (p.outcome && $('paOutcome')) $('paOutcome').value = p.outcome;
           if (p.outcome_status && $('paOutcomeStatus')) $('paOutcomeStatus').value = p.outcome_status;
           if (p.new_status && $('paStatus')) $('paStatus').value = p.new_status;
           if (p.progress_pct !== null && p.progress_pct !== undefined && $('paPct')) $('paPct').value = String(p.progress_pct);
-          if (p.external_agency && $('paAgency')) $('paAgency').value = p.external_agency;
           if (p.next_followup_jalali && $('paNextDate')) $('paNextDate').value = p.next_followup_jalali;
-          if (hint) hint.textContent = '✅ فرم بر اساس گزارش صوتی پر شد — لطفاً بررسی و روی «ثبت اقدام پروژه» بزنید.';
+          if (p.letter_no && $('paLetterNo')) $('paLetterNo').value = p.letter_no;
+          if (p.directive_id && $('paDirId')) $('paDirId').value = p.directive_id;
+          if (typeof p.close_directive === 'boolean' && $('paCloseDir')) $('paCloseDir').checked = p.close_directive;
+          if (hint) hint.textContent = '✅ کل فیلدهای پروژه بر اساس گزارش پر شد — لطفاً بررسی و روی «ثبت اقدام پروژه» بزنید.';
           if (nextBox) {
             const steps = Array.isArray(p.next_steps) ? p.next_steps : [];
             if (steps.length) {
@@ -7990,7 +7995,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v125</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v126</span>
   </footer>
 </body>
 </html>
