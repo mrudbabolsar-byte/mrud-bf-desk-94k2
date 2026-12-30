@@ -5234,16 +5234,20 @@
           const res = await apiCall('admin_parseVoiceReport', { ref_type: 'project', ref_id: refId, text: txt });
           const p = (res && res.parsed) || {};
           if (p.action_type) {
-            const chip = Array.from(document.querySelectorAll('.pa-chip')).find((b) => b.dataset.pa === p.action_type);
+            const cNorm = (s) => String(s || '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\s\/\-–—]/g, '');
+            const targetC = cNorm(p.action_type);
+            const chips = Array.from(document.querySelectorAll('.pa-chip'));
+            const chip = chips.find((b) => b.dataset.pa === p.action_type || cNorm(b.dataset.pa) === targetC)
+              || chips.find((b) => { const bc = cNorm(b.dataset.pa); return bc && targetC && (bc.includes(targetC) || targetC.includes(bc)); });
             if (chip) chip.click();
           }
-          if (p.origin && $('paOrigin')) $('paOrigin').value = p.origin;
+          if (p.origin) selectBestOption($('paOrigin'), p.origin);
           if (p.external_agency && $('paAgency')) $('paAgency').value = p.external_agency;
           if (p.contact_person && $('paContact')) $('paContact').value = p.contact_person;
           if (p.summary && $('paSummary')) $('paSummary').value = p.summary;
           if (p.outcome && $('paOutcome')) $('paOutcome').value = p.outcome;
-          if (p.outcome_status && $('paOutcomeStatus')) $('paOutcomeStatus').value = p.outcome_status;
-          if (p.new_status && $('paStatus')) $('paStatus').value = p.new_status;
+          if (p.outcome_status) selectBestOption($('paOutcomeStatus'), p.outcome_status);
+          if (p.new_status) selectBestOption($('paStatus'), p.new_status);
           if (p.progress_pct !== null && p.progress_pct !== undefined && $('paPct')) $('paPct').value = String(p.progress_pct);
           if (p.next_followup_jalali && $('paNextDate')) $('paNextDate').value = p.next_followup_jalali;
           if (p.letter_no && $('paLetterNo')) $('paLetterNo').value = p.letter_no;
@@ -5251,9 +5255,11 @@
           if (typeof p.close_directive === 'boolean' && $('paCloseDir')) $('paCloseDir').checked = p.close_directive;
           if (hint) {
             const parts = [];
+            if (p.action_type) parts.push('نوع: ' + p.action_type);
             if (p.origin) parts.push('منشأ: ' + p.origin);
             if (p.external_agency) parts.push('نهاد: ' + p.external_agency);
             if (p.contact_person) parts.push('مخاطب: ' + p.contact_person);
+            if (p.progress_pct !== null && p.progress_pct !== undefined) parts.push('پیشرفت: ' + toFa(p.progress_pct) + '٪');
             const modeLabel = res && res.ai_used
               ? '✅ تحلیل هوشمند کامل انجام شد'
               : '✅ تحلیل رسمی محلی انجام شد (علت نبود AI: ' + formatAiReasonFa(res && res.ai_reason) + ')';
@@ -8210,7 +8216,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v132</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v133</span>
   </footer>
 </body>
 </html>
