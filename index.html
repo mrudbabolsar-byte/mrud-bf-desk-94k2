@@ -910,6 +910,16 @@
             <strong id="lgFormHeading" style="font-size:0.92rem; color:#0f172a;">ثبت پرونده حقوقی جدید</strong>
             <button type="button" class="btn btn-outline" id="btnCloseLegalForm" style="padding:3px 9px; font-size:0.76rem;">بستن فرم</button>
           </div>
+          <div class="field full" style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:10px; margin-bottom:4px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:0.82rem; color:#3730a3;">🎙 ثبت هوشمند پرونده با صدا / متن (پرکردن خودکار همه فیلدها)</strong>
+              <button type="button" class="btn btn-director" id="btnLgVoiceRec" style="padding:4px 10px; font-size:0.78rem;">🎙 ضبط صدا (فارسی)</button>
+              <button type="button" class="btn btn-primary" id="btnLgVoiceParse" style="padding:4px 10px; font-size:0.78rem;">✨ تحلیل و پرکردن فرم</button>
+            </div>
+            <textarea id="lgVoiceText" rows="2" placeholder="مثلاً: پرونده خلع ید اراضی دولتی در بابلسر، شعبه ۲ حقوقی، کلاسه 140500009911، خوانده اداره، طرف دعوی آقای ...، جلسه رسیدگی ۱۵ روز دیگه، فوری..." style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:7px 9px; font-size:0.82rem; font-family:inherit;"></textarea>
+            <div id="lgVoiceHint" class="muted" style="font-size:0.74rem; margin-top:4px;">🔒 شماره کلاسه و نام طرف دعوا به‌صورت محلی استخراج و پیش از تحلیل هوش مصنوعی پالایش می‌شود.</div>
+            <div id="lgNextStepsBox" class="hidden" style="margin-top:6px; background:#fff; border:1px dashed #818cf8; border-radius:8px; padding:7px 9px; font-size:0.78rem;"></div>
+          </div>
           <div class="field">
             <label for="lgCaseNo">شماره کلاسه پرونده</label>
             <input id="lgCaseNo" dir="ltr" placeholder="مثال: 140500001234" />
@@ -4934,10 +4944,16 @@
         $('lgSubject').focus();
       };
 
+      function resetLgVoiceBox() {
+        if ($('lgVoiceText')) $('lgVoiceText').value = '';
+        if ($('lgVoiceHint')) $('lgVoiceHint').textContent = '🔒 شماره کلاسه و نام طرف دعوا به‌صورت محلی استخراج و پیش از تحلیل هوش مصنوعی پالایش می‌شود.';
+        if ($('lgNextStepsBox')) { $('lgNextStepsBox').classList.add('hidden'); $('lgNextStepsBox').innerHTML = ''; }
+      }
       $('btnResetLegal')?.addEventListener('click', () => {
         $('lgCaseId').value = '';
         $('lgFormHeading').textContent = 'ثبت پرونده حقوقی جدید';
         $('legalCaseForm')?.reset();
+        resetLgVoiceBox();
       });
       $('btnRefreshLegal')?.addEventListener('click', loadLegalCases);
       $('legalCaseForm')?.addEventListener('submit', async (e) => {
@@ -5169,6 +5185,70 @@
         }
       }
 
+      function selectBestOption(sel, rawVal) {
+        if (!sel || !rawVal) return false;
+        const v = String(rawVal).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
+        const opts = Array.from(sel.options);
+        const exact = opts.find((o) => o.value === rawVal || o.value.replace(/\u200c/g, ' ') === v);
+        if (exact) { sel.value = exact.value; return true; }
+        const partial = opts.find((o) => {
+          const ov = o.value.replace(/\u200c/g, ' ');
+          return ov.includes(v) || v.includes(ov);
+        });
+        if (partial) { sel.value = partial.value; return true; }
+        return false;
+      }
+
+      async function parseLegalCaseVoiceReport() {
+        const refId = $('lgCaseId')?.value?.trim() || 'NEW';
+        const txt = $('lgVoiceText')?.value?.trim();
+        const hint = $('lgVoiceHint');
+        const nextBox = $('lgNextStepsBox');
+        if (!txt) { if (hint) hint.textContent = '⚠️ ابتدا مشخصات پرونده را ضبط یا تایپ کنید.'; return; }
+        if (!state.live) { if (hint) hint.textContent = '⚠️ برای تحلیل هوشمند سرور ابتدا به‌صورت آنلاین وارد شوید.'; return; }
+        if (hint) hint.textContent = 'در حال تحلیل هوشمند پرونده حقوقی (با پالایش محرمانگی)...';
+        try {
+          const res = await apiCall('admin_parseVoiceReport', { ref_type: 'legal_case', ref_id: refId, text: txt });
+          const p = (res && res.parsed) || {};
+          if (p.case_no && $('lgCaseNo')) $('lgCaseNo').value = p.case_no;
+          if (p.party_role) selectBestOption($('lgPartyRole'), p.party_role);
+          if (p.claim_type) selectBestOption($('lgClaimType'), p.claim_type);
+          if (p.city) selectBestOption($('lgCity'), p.city);
+          if (p.subject && $('lgSubject')) $('lgSubject').value = p.subject;
+          if (p.counterparty && $('lgCounterparty')) $('lgCounterparty').value = p.counterparty;
+          if (p.court_branch && $('lgCourt')) $('lgCourt').value = p.court_branch;
+          if (p.stage) selectBestOption($('lgStage'), p.stage);
+          if (p.priority) selectBestOption($('lgPriority'), p.priority);
+          if (p.next_deadline_jalali && $('lgDeadline')) $('lgDeadline').value = p.next_deadline_jalali;
+          if (p.deadline_type) selectBestOption($('lgDeadlineType'), p.deadline_type);
+          if (p.status) selectBestOption($('lgStatus'), p.status);
+          if (p.ruling_outcome) selectBestOption($('lgRulingOutcome'), p.ruling_outcome);
+          if (p.enforcement_status) selectBestOption($('lgEnforcementStatus'), p.enforcement_status);
+          if (p.ruling_summary && $('lgRuling')) $('lgRuling').value = p.ruling_summary;
+          if (hint) {
+            const parts = [];
+            if (p.claim_type) parts.push('نوع: ' + p.claim_type);
+            if (p.court_branch) parts.push('شعبه: ' + p.court_branch);
+            if (p.case_no) parts.push('کلاسه: ' + p.case_no);
+            if (p.counterparty) parts.push('طرف: ' + p.counterparty);
+            if (p.stage) parts.push('مرحله: ' + p.stage);
+            const modeLabel = res && res.ai_used
+              ? '✅ همه فیلدهای پرونده با تحلیل هوشمند پر شد'
+              : '✅ فیلدهای پرونده با تحلیل محلی پر شد (AI در دسترس نبود)';
+            hint.textContent = modeLabel + (parts.length ? ' — ' + parts.join(' | ') : '') + ' | لطفاً بررسی و ذخیره کنید.';
+          }
+          if (nextBox) {
+            const steps = Array.isArray(p.next_steps) ? p.next_steps : [];
+            if (steps.length) {
+              nextBox.classList.remove('hidden');
+              nextBox.innerHTML = '<strong>⚖️ اقدامات پیشنهادی پرونده:</strong><ul style="margin:4px 0 0; padding-right:18px;">' + steps.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>';
+            } else nextBox.classList.add('hidden');
+          }
+        } catch (err) {
+          if (hint) hint.textContent = '⚠️ ' + err.message;
+        }
+      }
+
       async function parseLegalVoiceReport() {
         const refId = __leCaseId;
         const txt = $('leVoiceText')?.value?.trim();
@@ -5181,15 +5261,12 @@
           const res = await apiCall('admin_parseVoiceReport', { ref_type: 'legal', ref_id: refId, text: txt });
           const p = (res && res.parsed) || {};
           if (p.event_kind) setLeTab(p.event_kind);
-          if (p.sub_type && $('leSubType')) {
-            const hasOpt = Array.from($('leSubType').options).some((o) => o.value === p.sub_type);
-            if (hasOpt) $('leSubType').value = p.sub_type;
-          }
+          if (p.sub_type) selectBestOption($('leSubType'), p.sub_type);
           if (p.event_date_jalali && $('leDate')) $('leDate').value = p.event_date_jalali;
           if (p.ref_no && $('leRefNo')) $('leRefNo').value = p.ref_no;
           if (p.court_or_agency && $('leAgency')) $('leAgency').value = p.court_or_agency;
-          if (p.ruling_outcome && $('leRulingOutcome')) $('leRulingOutcome').value = p.ruling_outcome;
-          if (p.enforcement_status && $('leEnforcementStatus')) $('leEnforcementStatus').value = p.enforcement_status;
+          if (p.ruling_outcome) selectBestOption($('leRulingOutcome'), p.ruling_outcome);
+          if (p.enforcement_status) selectBestOption($('leEnforcementStatus'), p.enforcement_status);
           if (typeof p.auto_appeal_20d === 'boolean' && $('leAppeal20')) $('leAppeal20').checked = p.auto_appeal_20d;
           if (p.summary && $('leSummary')) $('leSummary').value = p.summary;
           if (p.outcome && $('leOutcome')) $('leOutcome').value = p.outcome;
@@ -5220,6 +5297,8 @@
       $('btnPaVoiceParse')?.addEventListener('click', parseProjectVoiceReport);
       $('btnLeVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnLeVoiceRec', 'leVoiceText', parseLegalVoiceReport));
       $('btnLeVoiceParse')?.addEventListener('click', parseLegalVoiceReport);
+      $('btnLgVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnLgVoiceRec', 'lgVoiceText', parseLegalCaseVoiceReport));
+      $('btnLgVoiceParse')?.addEventListener('click', parseLegalCaseVoiceReport);
 
       $('legalEventForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -8027,7 +8106,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v129</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v130</span>
   </footer>
 </body>
 </html>
