@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+  <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
@@ -1194,7 +1195,7 @@
               <li>امور مالی (اسناد هزینه‌کرد، تنخواه)</li>
               <li>دریافت اسناد در جریان وصول</li>
             </ul>
-            <div style="margin-top:6px; font-size:0.74rem; color:#831843;">مسئول: خانم سمانه قربانی</div>
+            <div style="margin-top:6px; font-size:0.74rem; color:#831843;">مسئول: کارشناس امور اداری - مالی (STF-05)</div>
           </div>
         </div>
       </div>
@@ -1230,7 +1231,7 @@
           <div class="form-grid" style="margin-bottom:12px;">
             <div class="field">
               <label for="seFullName">نام و نام خانوادگی *</label>
-              <input id="seFullName" placeholder="مثال: خانم سمانه بختیاری" />
+              <input id="seFullName" placeholder="مثال: نام و نام خانوادگی همکار" />
             </div>
             <div class="field">
               <label for="seMobile">شماره موبایل</label>
@@ -2046,13 +2047,13 @@
               <div class="field">
                 <label for="coStaffId">تقویم کارشناس مسئول</label>
                 <select id="coStaffId">
-                  <option value="STF-07">آقای پورموسوی (مسکن/جوانی جمعیت)</option>
-                  <option value="STF-04">آقای قربان‌پور (املاک/عرصه)</option>
-                  <option value="STF-10">آقای لطفی (سند/نقشه)</option>
-                  <option value="STF-02">آقای موسوی (نظارت مسکن)</option>
-                  <option value="STF-01">خانم فاطره حسینی (حقوقی)</option>
-                  <option value="STF-06">آقای خیری (جانشین/شهرسازی)</option>
-                  <option value="STF-09">آقای کمیلی‌تبار (راه)</option>
+                  <option value="STF-07">کارشناس مسکن و جوانی جمعیت (STF-07)</option>
+                  <option value="STF-04">کارشناس املاک و عرصه (STF-04)</option>
+                  <option value="STF-10">کارشناس نقشه‌برداری و اخذ سند (STF-10)</option>
+                  <option value="STF-02">کارشناس نظارت مسکن و پروژه‌ها (STF-02)</option>
+                  <option value="STF-01">کارشناس حقوقی (STF-01)</option>
+                  <option value="STF-06">جانشین رئیس و شهرسازی (STF-06)</option>
+                  <option value="STF-09">کارشناس پروژه‌های راه (STF-09)</option>
                   <option value="STF-00">رئیس اداره</option>
                 </select>
               </div>
@@ -2971,18 +2972,18 @@
 
       // پیش‌نمایش آزمایشی پنل همکاران (مطابق ۱:۱ با ماتریس getStaffAllowedTabs_ در Code.gs — بدون نیاز به رمز و بدون لمس امنیت سرور زنده)
       const PREVIEW_ROLES = {
-        'STF-01': { name: 'خانم فاطره حسینی', role: 'کارشناس حقوقی', tabs: ['followup', 'legal'] },
-        'STF-02': { name: 'آقای حسام موسوی', role: 'کارشناس نظارت مسکن و پروژه‌ها', tabs: ['followup', 'visit', 'civic', 'projects'] },
-        'STF-03': { name: 'خانم عباسی', role: 'کارشناس دبیرخانه', tabs: ['letters', 'meetings', 'followup'] },
-        'STF-04': { name: 'آقای قربان‌پور', role: 'کارشناس املاک و اراضی', tabs: ['followup', 'civic'] },
-        'STF-05': { name: 'خانم سمانه قربانی', role: 'کارشناس امور اداری - مالی و کمیته برنامه‌ریزی', tabs: ['followup'] },
-        'STF-06': { name: 'آقای شمس خیری', role: 'جانشین رئیس و کارشناس شهرسازی', tabs: ['followup', 'legal', 'letters', 'meetings', 'civic', 'visit', 'bale', 'callout', 'notary'] },
-        'STF-07': { name: 'آقای فرهاد پورموسوی', role: 'کارشناس ساماندهی متقاضیان مسکن', tabs: ['followup', 'callout'] },
-        'STF-08': { name: 'خانم مریم حسینی', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'letters', 'meetings', 'bale'] },
-        'STF-09': { name: 'آقای علی کمیلی‌تبار', role: 'کارشناس پروژه‌های راه', tabs: ['followup', 'visit', 'projects'] },
-        'STF-10': { name: 'آقای حسام لطفی', role: 'کارشناس نقشه‌برداری، اخذ سند و بازدید املاک', tabs: ['followup', 'visit', 'civic'] },
-        'STF-11': { name: 'خانم سمانه بختیاری', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup'] },
-        'STF-12': { name: 'خانم زهره امدادی', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup'] },
+        'STF-01': { name: 'کارشناس حقوقی', role: 'کارشناس حقوقی', tabs: ['followup', 'legal'] },
+        'STF-02': { name: 'کارشناس نظارت مسکن', role: 'کارشناس نظارت مسکن و پروژه‌ها', tabs: ['followup', 'visit', 'civic', 'projects'] },
+        'STF-03': { name: 'کارشناس دبیرخانه', role: 'کارشناس دبیرخانه', tabs: ['letters', 'meetings', 'followup'] },
+        'STF-04': { name: 'کارشناس املاک و اراضی', role: 'کارشناس املاک و اراضی', tabs: ['followup', 'civic'] },
+        'STF-05': { name: 'کارشناس امور اداری - مالی', role: 'کارشناس امور اداری - مالی و کمیته برنامه‌ریزی', tabs: ['followup'] },
+        'STF-06': { name: 'جانشین رئیس و شهرسازی', role: 'جانشین رئیس و کارشناس شهرسازی', tabs: ['followup', 'legal', 'letters', 'meetings', 'civic', 'visit', 'bale', 'callout', 'notary'] },
+        'STF-07': { name: 'کارشناس ساماندهی متقاضیان مسکن', role: 'کارشناس ساماندهی متقاضیان مسکن', tabs: ['followup', 'callout'] },
+        'STF-08': { name: 'منشی دفتر و دبیرخانه', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'letters', 'meetings', 'bale'] },
+        'STF-09': { name: 'کارشناس پروژه‌های راه', role: 'کارشناس پروژه‌های راه', tabs: ['followup', 'visit', 'projects'] },
+        'STF-10': { name: 'کارشناس نقشه‌برداری و بازدید املاک', role: 'کارشناس نقشه‌برداری، اخذ سند و بازدید املاک', tabs: ['followup', 'visit', 'civic'] },
+        'STF-11': { name: 'کارشناس مسکن (معاملات ثانویه ۱)', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup'] },
+        'STF-12': { name: 'کارشناس مسکن (معاملات ثانویه ۲)', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup'] },
       };
 
       $('btnEnterStaffPreview')?.addEventListener('click', () => {
@@ -4049,18 +4050,26 @@
         else if (/عادی|معمولی/.test(norm)) priority = 'عادی';
 
         const rules = [
-          { sid: 'STF-07', nameRe: /پور\s*موسوی|پورموسوی|فرهاد/, kw: /نهضت ملی|جوانی جمعیت|معاملات ثانویه|قرارداد.*واگذاری|متقاضیان مسکن/, track: 'امورات متقاضی محور' },
-          { sid: 'STF-01', nameRe: /فاطره|حقوقی/, kw: /حقوقی|دعوا|دادگاه|دادگستری|اخطاریه|لایحه|وکیل/, track: 'امورات جاری' },
-          { sid: 'STF-02', nameRe: /حسام\s*موسوی|آقای\s*موسوی|(?:^|\s)موسوی(?:\s|$)/, kw: /نظارت مسکن|پروژه اجرایی|عمرانی|نظام مهندسی|ساختمان|ناظر/, track: 'امورات جاری' },
-          { sid: 'STF-03', nameRe: /عباسی/, kw: /بایگانی|اندیکاتور|اتوماسیون|دبیرخانه/, track: 'امورات جاری' },
-          { sid: 'STF-04', nameRe: /قربان\s*پور|قربان‌پور/, kw: /تصرفی|خرید عرصه|واگذاری زمین|رفع تصرف|عرصه/, track: 'امورات متقاضی محور' },
-          { sid: 'STF-05', nameRe: /قربانی|سمانه/, kw: /مالی|بودجه|صورت\s*وضعیت|فاکتور|پرداخت|مناقصه|کمیته\s*برنامه|امور\s*اداری|بیمه\s*کارکنان|امور\s*رفاهی|رفاهی|هزینه[‌ ]?کرد|تن[‌ ]?خواه|جریان\s*وصول|اسناد\s*وصول/, track: 'امورات جاری' },
-          { sid: 'STF-06', nameRe: /خیری|شمس|جانشین/, kw: /شهرسازی|طرح جامع|طرح تفصیلی|طرح هادی|کاربری|ماده/, track: 'امورات جاری' },
-          { sid: 'STF-08', nameRe: /مریم\s*حسینی|منشی/, kw: /منشی|وقت ملاقات|جلسه|هماهنگی دفتر|پاسخگویی/, track: 'پاسخگویی' },
-          { sid: 'STF-09', nameRe: /کمیلی/, kw: /پروژه.*راه|تعریض|آسفالت|روکش|محور|جاده|پل|راهسازی/, track: 'امورات جاری' },
-          { sid: 'STF-10', nameRe: /لطفی/, kw: /نقشه|utm|اخذ سند|سند مالکیت|ثبت اسناد|حدود اربعه|اراضی/i, track: 'امورات متقاضی محور' },
+          { sid: 'STF-07', kw: /نهضت ملی|جوانی جمعیت|معاملات ثانویه|قرارداد.*واگذاری|متقاضیان مسکن/, track: 'امورات متقاضی محور' },
+          { sid: 'STF-01', kw: /حقوقی|دعوا|دادگاه|دادگستری|اخطاریه|لایحه|وکیل/, track: 'امورات جاری' },
+          { sid: 'STF-02', kw: /نظارت مسکن|پروژه اجرایی|عمرانی|نظام مهندسی|ساختمان|ناظر/, track: 'امورات جاری' },
+          { sid: 'STF-03', kw: /بایگانی|اندیکاتور|اتوماسیون|دبیرخانه/, track: 'امورات جاری' },
+          { sid: 'STF-04', kw: /تصرفی|خرید عرصه|واگذاری زمین|رفع تصرف|عرصه/, track: 'امورات متقاضی محور' },
+          { sid: 'STF-05', kw: /مالی|بودجه|صورت\s*وضعیت|فاکتور|پرداخت|مناقصه|کمیته\s*برنامه|امور\s*اداری|بیمه\s*کارکنان|امور\s*رفاهی|تن\s*خواه|تنخواه|هزینه\s*کرد|جریان\s*وصول|اسناد\s*وصول/, track: 'امورات جاری' },
+          { sid: 'STF-06', kw: /شهرسازی|طرح جامع|طرح تفصیلی|طرح هادی|کاربری|ماده/, track: 'امورات جاری' },
+          { sid: 'STF-08', kw: /منشی|وقت ملاقات|جلسه|هماهنگی دفتر|پاسخگویی/, track: 'پاسخگویی' },
+          { sid: 'STF-09', kw: /پروژه.*راه|تعریض|آسفالت|روکش|محور|جاده|پل|راهسازی/, track: 'امورات جاری' },
+          { sid: 'STF-10', kw: /نقشه|utm|اخذ سند|سند مالکیت|ثبت اسناد|حدود اربعه|اراضی/i, track: 'امورات متقاضی محور' },
         ];
-        let m = rules.find((r) => r.nameRe.test(norm)) || rules.find((r) => r.kw.test(norm)) || rules[5];
+        // تطبیق هوشمند نام همکار فقط پس از ورود آنلاین از فهرست زنده Staff_KPI (بدون ذخیره اسامی در HTML عمومی)
+        const liveMatchedStaff = (state.data.Staff_KPI || []).find((st) => {
+          const fn = String(st.full_name || '').replace(/^(?:آقای|خانم|مهندس|دکتر|جناب|سرکار)\s+/g, '').trim();
+          const lastWord = fn.split(/\s+/).pop() || '';
+          return (fn.length >= 4 && norm.includes(fn)) || (lastWord.length >= 4 && norm.includes(lastWord));
+        });
+        let m = (liveMatchedStaff && rules.find((r) => r.sid === String(liveMatchedStaff.staff_id || '').toUpperCase()))
+          || rules.find((r) => r.kw.test(norm))
+          || rules[5];
         let sid = m.sid;
         let note = '';
         const staffRow = (state.data.Staff_KPI || []).find((s) => s.staff_id === sid);
@@ -7097,8 +7106,8 @@
         const subjCheck = String(itemObj?.service_name || '') + ' ' + String(itemObj?.title || '') + ' ' + String(itemObj?.category || '');
         const srvCode = String(itemObj?.service_id || '').toUpperCase();
         const inspLabel = ['SRV-04', 'SRV-05', 'SRV-13', 'SRV-14', 'SRV-15'].includes(srvCode) || /املاک|تصرف|سند|واگذاری|عرصه|الحاق/.test(subjCheck)
-          ? ' | مسئول بازدید: آقای حسام لطفی (STF-10)'
-          : (/راه|محور|جاده|آسفالت/.test(subjCheck) ? ' | مسئول بازدید: آقای علی کمیلی‌تبار (STF-09)' : (refType === 'project' ? ' | مسئول بازدید: آقای حسام موسوی (STF-02)' : ''));
+          ? ' | مسئول بازدید: کارشناس بازدید املاک (STF-10)'
+          : (/راه|محور|جاده|آسفالت/.test(subjCheck) ? ' | مسئول بازدید: کارشناس پروژه‌های راه (STF-09)' : (refType === 'project' ? ' | مسئول بازدید: کارشناس نظارت مسکن (STF-02)' : ''));
         $('fvRefSubtitle').textContent = (refType === 'project'
           ? ('پروژه: ' + (itemObj?.title || refId))
           : ('درخواست/پرونده: ' + (itemObj?.service_name || refId) + (itemObj?.full_name ? ' — ' + itemObj.full_name : ''))) + inspLabel;
@@ -7639,17 +7648,20 @@
             listBox.innerHTML = '<p class="muted">نامه بازی با این فیلتر یافت نشد (پاسخ‌داده‌شده‌ها و بایگانی‌شده‌ها در تب «بایگانی و مختومه‌ها» هستند).</p>';
             return;
           }
-          const staffOpts = [
-            ['STF-01', 'خانم فاطره حسینی (حقوقی)'],
-            ['STF-02', 'آقای موسوی (نظارت مسکن)'],
-            ['STF-03', 'خانم عباسی (دبیرخانه)'],
-            ['STF-04', 'آقای قربان‌پور (املاک)'],
-            ['STF-05', 'خانم قربانی (امور اداری - مالی)'],
-            ['STF-07', 'آقای پورموسوی (مسکن)'],
-            ['STF-08', 'خانم مریم حسینی (منشی)'],
-            ['STF-09', 'آقای کمیلی‌تبار (راه)'],
-            ['STF-10', 'آقای لطفی (سند/نقشه)'],
+          const staffOptsFallback = [
+            ['STF-01', 'کارشناس حقوقی (STF-01)'],
+            ['STF-02', 'کارشناس نظارت مسکن (STF-02)'],
+            ['STF-03', 'کارشناس دبیرخانه (STF-03)'],
+            ['STF-04', 'کارشناس املاک و عرصه (STF-04)'],
+            ['STF-05', 'کارشناس امور اداری - مالی (STF-05)'],
+            ['STF-07', 'کارشناس مسکن (STF-07)'],
+            ['STF-08', 'منشی دفتر (STF-08)'],
+            ['STF-09', 'کارشناس پروژه‌های راه (STF-09)'],
+            ['STF-10', 'کارشناس سند/نقشه و بازدید (STF-10)'],
           ];
+          const staffOpts = (state.data.Staff_KPI && state.data.Staff_KPI.length)
+            ? state.data.Staff_KPI.filter((s) => s.staff_id && s.staff_id !== 'STF-00' && s.staff_id !== 'STF-06').map((s) => [s.staff_id, s.full_name + (s.role_title ? ' (' + s.role_title + ')' : '')])
+            : staffOptsFallback;
           listBox.innerHTML = visibleRows.map((l) => `
             <div style="border:1px solid var(--line); border-right:4px solid ${l.is_overdue ? 'var(--danger)' : l.priority === 'آنی' || l.priority === 'فوری' ? 'var(--director)' : 'var(--brand)'}; border-radius:12px; padding:12px; margin-bottom:10px;">
               <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
@@ -8275,7 +8287,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v136</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v137</span>
   </footer>
 </body>
 </html>
