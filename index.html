@@ -914,7 +914,7 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
               <strong style="font-size:0.82rem; color:#3730a3;">🎙 ثبت هوشمند پرونده با صدا / متن (پرکردن خودکار همه فیلدها)</strong>
               <button type="button" class="btn btn-director" id="btnLgVoiceRec" style="padding:4px 10px; font-size:0.78rem;">🎙 ضبط صدا (فارسی)</button>
-              <button type="button" class="btn btn-primary" id="btnLgVoiceParse" style="padding:4px 10px; font-size:0.78rem;">✨ تحلیل و پرکردن فرم</button>
+              <button type="button" class="btn btn-outline" id="btnLgVoiceClear" style="padding:4px 10px; font-size:0.78rem;">🧹 پاک‌سازی فرم</button>
             </div>
             <textarea id="lgVoiceText" rows="2" placeholder="مثلاً: پرونده خلع ید اراضی دولتی در بابلسر، شعبه ۲ حقوقی، کلاسه 140500009911، خوانده اداره، طرف دعوی آقای ...، جلسه رسیدگی ۱۵ روز دیگه، فوری..." style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:7px 9px; font-size:0.82rem; font-family:inherit;"></textarea>
             <div id="lgVoiceHint" class="muted" style="font-size:0.74rem; margin-top:4px;">🔒 شماره کلاسه و نام طرف دعوا به‌صورت محلی استخراج و پیش از تحلیل هوش مصنوعی پالایش می‌شود.</div>
@@ -2217,7 +2217,7 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
           <strong style="font-size:0.82rem; color:#0c4a6e;">🎙 گزارش صوتی / متنی هوشمند</strong>
           <button type="button" class="btn btn-director" id="btnPaVoiceRec" style="padding:4px 10px; font-size:0.78rem;">🎙 ضبط صدا (فارسی)</button>
-          <button type="button" class="btn btn-primary" id="btnPaVoiceParse" style="padding:4px 10px; font-size:0.78rem;">✨ تحلیل و پرکردن فرم</button>
+          <button type="button" class="btn btn-outline" id="btnPaVoiceClear" style="padding:4px 10px; font-size:0.78rem;">🧹 پاک‌سازی فرم</button>
         </div>
         <textarea id="paVoiceText" rows="2" placeholder="مثلاً: امروز از پروژه بازدید کردیم پیشرفت رسید به ۴۵ درصد، پیمانکار معطل تخصیص اعتبار هست، هفته بعد پیگیری می‌کنم..." style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:7px 9px; font-size:0.82rem; font-family:inherit;"></textarea>
         <div id="paVoiceHint" class="muted" style="font-size:0.74rem; margin-top:4px;">🔒 پیش از تحلیل هوشمند، اطلاعات شخصی و محرمانه پالایش می‌شود و بدون تایید شما چیزی ذخیره نمی‌گردد.</div>
@@ -2461,7 +2461,7 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
           <strong style="font-size:0.82rem; color:#3730a3;">🎙 گزارش صوتی / متنی هوشمند (پرونده حقوقی)</strong>
           <button type="button" class="btn btn-director" id="btnLeVoiceRec" style="padding:4px 10px; font-size:0.78rem;">🎙 ضبط صدا (فارسی)</button>
-          <button type="button" class="btn btn-primary" id="btnLeVoiceParse" style="padding:4px 10px; font-size:0.78rem;">✨ تحلیل و پرکردن فرم</button>
+          <button type="button" class="btn btn-outline" id="btnLeVoiceClear" style="padding:4px 10px; font-size:0.78rem;">🧹 پاک‌سازی فرم</button>
         </div>
         <textarea id="leVoiceText" rows="2" placeholder="مثلاً: امروز جلسه رسیدگی بدوی برگزار شد، وقت تجدید شد به ۲۰ روز دیگه..." style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:7px 9px; font-size:0.82rem; font-family:inherit;"></textarea>
         <div id="leVoiceHint" class="muted" style="font-size:0.74rem; margin-top:4px;">🔒 اطلاعات هویتی، کلاسه و نام طرف دعوا پیش از تحلیل هوشمند پالایش می‌شود و بدون تایید شما ذخیره نمی‌گردد.</div>
@@ -5419,11 +5419,55 @@
       }
 
       $('btnPaVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnPaVoiceRec', 'paVoiceText', 'paVoiceHint', parseProjectVoiceReport));
-      $('btnPaVoiceParse')?.addEventListener('click', parseProjectVoiceReport);
+      function clearProjectActionForm() {
+        stopFieldVoiceCapture('btnPaVoiceRec', false);
+        if ($('paVoiceText')) $('paVoiceText').value = '';
+        if ($('paVoiceHint')) $('paVoiceHint').textContent = '🔒 پیش از تحلیل هوشمند، اطلاعات شخصی و محرمانه پالایش می‌شود و بدون تایید شما چیزی ذخیره نمی‌گردد.';
+        if ($('paNextStepsBox')) { $('paNextStepsBox').classList.add('hidden'); $('paNextStepsBox').innerHTML = ''; }
+        if ($('paOrigin')) $('paOrigin').value = 'اقدام کارشناس';
+        if ($('paAgency')) $('paAgency').value = '';
+        if ($('paContact')) $('paContact').value = '';
+        if ($('paOutcomeStatus')) $('paOutcomeStatus').value = 'انجام شد';
+        if ($('paSummary')) $('paSummary').value = '';
+        if ($('paOutcome')) $('paOutcome').value = '';
+        if ($('paStatus')) $('paStatus').value = '';
+        if ($('paPct')) $('paPct').value = '';
+        if ($('paNextDate')) $('paNextDate').value = '';
+        if ($('paLetterNo')) $('paLetterNo').value = '';
+        if ($('paDirId')) $('paDirId').value = '';
+        if ($('paCloseDir')) $('paCloseDir').checked = false;
+        const firstChip = document.querySelector('.pa-chip');
+        if (firstChip) firstChip.click();
+      }
+      function clearLegalEventForm() {
+        stopFieldVoiceCapture('btnLeVoiceRec', false);
+        const c = (state.data.Legal_Cases || []).find((x) => x.case_id === __leCaseId);
+        $('legalEventForm')?.reset();
+        if ($('leAgency')) $('leAgency').value = c ? (c.court_branch || '') : '';
+        if ($('leFormHint')) $('leFormHint').textContent = '';
+        if ($('leVoiceText')) $('leVoiceText').value = '';
+        if ($('leVoiceHint')) $('leVoiceHint').textContent = '🔒 اطلاعات هویتی، کلاسه و نام طرف دعوا پیش از تحلیل هوشمند پالایش می‌شود و بدون تایید شما ذخیره نمی‌گردد.';
+        if ($('leNextStepsBox')) { $('leNextStepsBox').classList.add('hidden'); $('leNextStepsBox').innerHTML = ''; }
+        setLeTab('hearing');
+      }
+      function clearLegalCaseForm() {
+        stopFieldVoiceCapture('btnLgVoiceRec', false);
+        if ($('lgCaseId')) $('lgCaseId').value = '';
+        if ($('lgFormHeading')) $('lgFormHeading').textContent = 'ثبت پرونده حقوقی جدید';
+        $('legalCaseForm')?.reset();
+        resetLgVoiceBox();
+      }
+
+      $('btnPaVoiceClear')?.addEventListener('click', clearProjectActionForm);
       $('btnLeVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnLeVoiceRec', 'leVoiceText', 'leVoiceHint', parseLegalVoiceReport));
-      $('btnLeVoiceParse')?.addEventListener('click', parseLegalVoiceReport);
+      $('btnLeVoiceClear')?.addEventListener('click', clearLegalEventForm);
       $('btnLgVoiceRec')?.addEventListener('click', () => startFieldVoiceCapture('btnLgVoiceRec', 'lgVoiceText', 'lgVoiceHint', parseLegalCaseVoiceReport));
-      $('btnLgVoiceParse')?.addEventListener('click', parseLegalCaseVoiceReport);
+      $('btnLgVoiceClear')?.addEventListener('click', clearLegalCaseForm);
+
+      // اجرای تحلیل با Ctrl+Enter در صورت تایپ دستی متن
+      $('paVoiceText')?.addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); parseProjectVoiceReport(); } });
+      $('leVoiceText')?.addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); parseLegalVoiceReport(); } });
+      $('lgVoiceText')?.addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); parseLegalCaseVoiceReport(); } });
 
       $('legalEventForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -8231,7 +8275,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v135</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v136</span>
   </footer>
 </body>
 </html>
