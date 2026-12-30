@@ -5384,7 +5384,8 @@
           if (hint) {
             const parts = [];
             if (p.court_or_agency) parts.push('مرجع: ' + p.court_or_agency);
-            if (p.sub_type) parts.push('نوع: ' + p.sub_type);
+            const activeSub = $('leSubType')?.value || p.sub_type || '';
+            if (activeSub) parts.push('نوع / مرتبه: ' + activeSub);
             if (p.next_deadline_jalali) parts.push('موعد: ' + toFa(p.next_deadline_jalali));
             const modeLabel = res && res.ai_used
               ? '✅ تحلیل هوشمند حقوقی انجام شد'
@@ -8216,7 +8217,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v133</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v134</span>
   </footer>
 </body>
 </html>
