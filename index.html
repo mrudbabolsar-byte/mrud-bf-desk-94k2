@@ -5276,15 +5276,30 @@
 
       function selectBestOption(sel, rawVal) {
         if (!sel || !rawVal) return false;
-        const v = String(rawVal).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
+        const normOpt = (x) => String(x || '')
+          .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ر[ئئی]یس/g, 'رئیس')
+          .replace(/ر[أآا]ی(?=\s|$)/g, 'رای')
+          .replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
+        const compact = (x) => normOpt(x).replace(/[\s\/\-–—]/g, '');
+        const v = normOpt(rawVal);
+        const vc = compact(rawVal);
         const opts = Array.from(sel.options);
-        const exact = opts.find((o) => o.value === rawVal || o.value.replace(/\u200c/g, ' ') === v);
+        const exact = opts.find((o) => o.value === rawVal || normOpt(o.value) === v || compact(o.value) === vc);
         if (exact) { sel.value = exact.value; return true; }
         const partial = opts.find((o) => {
-          const ov = o.value.replace(/\u200c/g, ' ');
-          return ov.includes(v) || v.includes(ov);
+          const oc = compact(o.value);
+          return oc && vc && (oc.includes(vc) || vc.includes(oc));
         });
         if (partial) { sel.value = partial.value; return true; }
+        // Token-overlap fallback
+        const vTokens = v.split(/[\s\/\-]+/).filter((t) => t.length >= 2);
+        let best = null, bestScore = 0;
+        for (const o of opts) {
+          const oTokens = normOpt(o.value).split(/[\s\/\-]+/).filter((t) => t.length >= 2);
+          const score = vTokens.filter((t) => oTokens.some((ot) => ot.includes(t) || t.includes(ot))).length;
+          if (score > bestScore) { bestScore = score; best = o; }
+        }
+        if (best && bestScore > 0) { sel.value = best.value; return true; }
         return false;
       }
 
@@ -8195,7 +8210,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v131</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v132</span>
   </footer>
 </body>
 </html>
