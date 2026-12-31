@@ -1370,6 +1370,7 @@
               <option value="مرخصی">مرخصی روزانه (مشمول سقف ۱/۲)</option>
               <option value="مأموریت">مأموریت اداری (فقط تذکر سقف به رئیس)</option>
               <option value="مرخصی ساعتی">مرخصی ساعتی (خارج از سقف روزانه)</option>
+              <option value="پاس ساعتی" id="lvTypePassOpt" class="hidden">🎟 پاس ساعتی (اول / آخر وقت — ویژه رئیس)</option>
             </select>
           </div>
           <div class="field">
@@ -1387,6 +1388,13 @@
           <div class="field">
             <label for="lvReason">علت / محل مأموریت</label>
             <input id="lvReason" placeholder="مثال: مأموریت اداری ساری / مرخصی استحقاقی" />
+          </div>
+          <div class="field hidden" id="lvPassSlotWrap">
+            <label for="lvPassSlot">بازه پاس ساعتی</label>
+            <select id="lvPassSlot">
+              <option value="اول وقت">اول وقت (۰۸:۰۰ تا ۰۹:۰۰)</option>
+              <option value="آخر وقت">آخر وقت (۱۳:۰۰ تا ۱۴:۰۰)</option>
+            </select>
           </div>
           <div class="field hidden" id="lvStartTimeWrap">
             <label for="lvStartTime">ساعت شروع</label>
@@ -5889,10 +5897,24 @@
       $('mtgCity')?.addEventListener('change', () => {
         if ($('mtgMissionDuration') && $('mtgCity').value === 'ساری / استان') $('mtgMissionDuration').value = 'روزانه';
       });
+      function syncLvPassSlotTimes() {
+        if ($('lvType')?.value !== 'پاس ساعتی') return;
+        const slot = $('lvPassSlot')?.value || 'اول وقت';
+        if ($('lvStartTime')) $('lvStartTime').value = slot === 'اول وقت' ? '08:00' : '13:00';
+        if ($('lvEndTime')) $('lvEndTime').value = slot === 'اول وقت' ? '09:00' : '14:00';
+      }
+      $('lvPassSlot')?.addEventListener('change', syncLvPassSlotTimes);
       $('lvType')?.addEventListener('change', () => {
-        const isH = $('lvType').value === 'مرخصی ساعتی';
+        const v = $('lvType').value;
+        const isH = v === 'مرخصی ساعتی' || v === 'پاس ساعتی';
+        const isP = v === 'پاس ساعتی';
         $('lvStartTimeWrap')?.classList.toggle('hidden', !isH);
         $('lvEndTimeWrap')?.classList.toggle('hidden', !isH);
+        $('lvPassSlotWrap')?.classList.toggle('hidden', !isP);
+        if ($('lvBackup1')) $('lvBackup1').closest('.field')?.classList.toggle('hidden', isP);
+        if ($('lvSpecialCase')) $('lvSpecialCase').closest('.field')?.classList.toggle('hidden', isP);
+        if ($('btnSubmitLeave')) $('btnSubmitLeave').textContent = isP ? '🎟 ثبت پاس ساعتی و اطلاع به کارشناس' : (isCurrentDirector() ? '✅ ثبت و تایید مستقیم مرخصی/مأموریت' : '📤 ثبت درخواست و ارسال برای تایید جانشین');
+        if (isP) syncLvPassSlotTimes();
       });
       $('lvSpecialCase')?.addEventListener('change', () => {
         $('lvBackup2Wrap')?.classList.toggle('hidden', !$('lvSpecialCase').checked);
@@ -5965,19 +5987,21 @@
         e.preventDefault();
         const isDir = isCurrentDirector();
         const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const isPass = $('lvType').value === 'پاس ساعتی';
         const payload = {
           staff_id: (!isDir && mySid !== 'STF-06') ? mySid : $('lvStaff').value,
           type: $('lvType').value,
-          backup_staff_id: $('lvBackup1').value,
-          backup2_staff_id: $('lvSpecialCase')?.checked ? $('lvBackup2').value : '',
-          is_special_case: Boolean($('lvSpecialCase')?.checked),
+          pass_slot: isPass ? ($('lvPassSlot')?.value || 'اول وقت') : '',
+          backup_staff_id: isPass ? '' : $('lvBackup1').value,
+          backup2_staff_id: (!isPass && $('lvSpecialCase')?.checked) ? $('lvBackup2').value : '',
+          is_special_case: Boolean(!isPass && $('lvSpecialCase')?.checked),
           start_time: ($('lvStartTime')?.value || '').trim(),
           end_time: ($('lvEndTime')?.value || '').trim(),
           reason: $('lvReason').value.trim(),
           start_jalali: $('lvStart').value.trim(),
           end_jalali: $('lvEnd').value.trim(),
         };
-        if (!payload.staff_id || !payload.start_jalali || !payload.end_jalali || !payload.backup_staff_id) return alert('فیلدهای ستاره‌دار (از جمله جانشین اول) الزامی است.');
+        if (!payload.staff_id || !payload.start_jalali || !payload.end_jalali || (!isPass && !payload.backup_staff_id)) return alert('فیلدهای ستاره‌دار (از جمله جانشین اول) الزامی است.');
         if (state.live) {
           try {
             const res = await apiCall('admin_setStaffAbsence', payload);
@@ -5992,6 +6016,9 @@
         }
         $('leaveForm').reset();
         $('lvBackup2Wrap')?.classList.add('hidden');
+        $('lvPassSlotWrap')?.classList.add('hidden');
+        if ($('lvBackup1')) $('lvBackup1').closest('.field')?.classList.remove('hidden');
+        if ($('lvSpecialCase')) $('lvSpecialCase').closest('.field')?.classList.remove('hidden');
         renderAll();
       });
 
@@ -7324,7 +7351,10 @@
         if ($('lvBackup1')) $('lvBackup1').innerHTML = '<option value="">— انتخاب جانشین —</option>' + staffOpts;
         if ($('lvBackup2')) $('lvBackup2').innerHTML = '<option value="">— انتخاب جانشین دوم —</option>' + staffOpts;
         $('btnExportLeaveCsv')?.classList.toggle('hidden', !(isLvBoss || myLvSid === 'STF-05'));
-        if ($('btnSubmitLeave')) $('btnSubmitLeave').textContent = isCurrentDirector() ? '✅ ثبت و تایید مستقیم مرخصی/مأموریت' : '📤 ثبت درخواست و ارسال برای تایید جانشین';
+        const passOpt = $('lvTypePassOpt');
+        if (passOpt) { passOpt.classList.toggle('hidden', !isCurrentDirector()); passOpt.disabled = !isCurrentDirector(); }
+        if (!isCurrentDirector() && $('lvType')?.value === 'پاس ساعتی') $('lvType').value = 'مرخصی';
+        if ($('btnSubmitLeave') && $('lvType')?.value !== 'پاس ساعتی') $('btnSubmitLeave').textContent = isCurrentDirector() ? '✅ ثبت و تایید مستقیم مرخصی/مأموریت' : '📤 ثبت درخواست و ارسال برای تایید جانشین';
         if (typeof renderDirCollabCheckboxes === 'function') renderDirCollabCheckboxes();
         if (typeof renderSpecialHolidays === 'function') renderSpecialHolidays();
         const mBox = $('mtgMissionStaffBox');
@@ -7361,7 +7391,7 @@
               <tr>
                 <td dir="ltr">${esc(l.record_id)}</td>
                 <td>${esc(l.staff_name)}${l.is_special_case ? ' <span class="pill pill-danger" style="font-size:.64rem;">خاص</span>' : ''}</td>
-                <td>${esc(l.type)} ${l.duration_mode ? '<span class="muted" style="font-size:.7rem;">(' + esc(l.duration_mode) + ')</span>' : ''}${l.source_type && l.source_type !== 'manual' ? '<div style="font-size:.67rem;color:#0369a1;">خودکار: ' + esc({ meeting: 'جلسه', visit: 'بازدید', followup: 'پیگیری حضوری' }[l.source_type] || l.source_type) + (l.source_ref_id ? ' (' + esc(l.source_ref_id) + ')' : '') + '</div>' : ''}</td>
+                <td>${esc(l.type)} ${l.type === 'پاس ساعتی' && (l.start_time || l.end_time) ? '<span class="pill pill-info" style="font-size:.67rem;">' + esc(l.decision_note || 'پاس') + ' ' + toFa(esc(l.start_time || '')) + '-' + toFa(esc(l.end_time || '')) + '</span>' : (l.duration_mode ? '<span class="muted" style="font-size:.7rem;">(' + esc(l.duration_mode) + ')</span>' : '')}${l.source_type && l.source_type !== 'manual' ? '<div style="font-size:.67rem;color:#0369a1;">خودکار: ' + esc({ meeting: 'جلسه', visit: 'بازدید', followup: 'پیگیری حضوری' }[l.source_type] || l.source_type) + (l.source_ref_id ? ' (' + esc(l.source_ref_id) + ')' : '') + '</div>' : ''}</td>
                 <td>${toFa(esc(l.start_jalali))}</td>
                 <td>${toFa(esc(l.end_jalali))}</td>
                 <td>${esc(bkTxt)}</td>
@@ -10897,7 +10927,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v152</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v153</span>
   </footer>
 </body>
 </html>
