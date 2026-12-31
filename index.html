@@ -1356,7 +1356,8 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <h2 style="margin:0;">🗓 درخواست مرخصی و مأموریت (تایید دومرحله‌ای + کنترل سقف ۱/۲ پرسنل)</h2>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-primary hidden" id="btnOpenHourlyPassModal" style="padding:6px 13px; font-size:0.82rem; background:#4338ca; border-color:#4338ca;">🎟 ثبت پاس ساعتی دوره‌ای (ویژه رئیس)</button>
             <button type="button" class="btn btn-outline" id="btnRefreshLeave" style="padding:5px 11px; font-size:0.8rem;">🔄 تازه‌سازی</button>
             <button type="button" class="btn btn-outline hidden" id="btnExportLeaveCsv" style="padding:5px 11px; font-size:0.8rem;">📥 خروجی CSV ماهانه</button>
           </div>
@@ -1370,6 +1371,7 @@
           </ul>
         </div>
         <div id="lvCapacityBar" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.83rem;"></div>
+        <div id="activeHourlyPassesBox" class="hidden" style="background:#eef2ff; border:1px solid #c7d2fe; border-right:4px solid #4338ca; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
         <div id="lvApprovalQueue" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-right:4px solid #d97706; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
         <form id="leaveForm" class="form-grid">
           <div class="field">
@@ -1382,7 +1384,6 @@
               <option value="مرخصی">مرخصی روزانه (مشمول سقف ۱/۲)</option>
               <option value="مأموریت">مأموریت اداری (فقط تذکر سقف به رئیس)</option>
               <option value="مرخصی ساعتی">مرخصی ساعتی (خارج از سقف روزانه)</option>
-              <option value="پاس ساعتی" id="lvTypePassOpt" class="hidden">🎟 پاس ساعتی (اول / آخر وقت — ویژه رئیس)</option>
             </select>
           </div>
           <div class="field">
@@ -1400,13 +1401,6 @@
           <div class="field">
             <label for="lvReason">علت / محل مأموریت</label>
             <input id="lvReason" placeholder="مثال: مأموریت اداری ساری / مرخصی استحقاقی" />
-          </div>
-          <div class="field hidden" id="lvPassSlotWrap">
-            <label for="lvPassSlot">بازه پاس ساعتی</label>
-            <select id="lvPassSlot">
-              <option value="اول وقت">اول وقت (۰۸:۰۰ تا ۰۹:۰۰)</option>
-              <option value="آخر وقت">آخر وقت (۱۳:۰۰ تا ۱۴:۰۰)</option>
-            </select>
           </div>
           <div class="field hidden" id="lvStartTimeWrap">
             <label for="lvStartTime">ساعت شروع</label>
@@ -1442,6 +1436,89 @@
         </div>
       </div>
     </section>
+
+    <!-- Modal ثبت پاس ساعتی دوره‌ای / شرایط خاص (ویژه رئیس اداره) -->
+    <div id="hourlyPassModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:117; overflow-y:auto;">
+      <div class="card" style="max-width:640px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; border-bottom:1px solid var(--line); padding-bottom:10px;">
+          <div>
+            <h2 style="margin:0; font-size:1.05rem; color:#312e81;">🎟 ثبت پاس ساعتی دوره‌ای (ویژه رئیس اداره)</h2>
+            <div class="muted" style="font-size:0.78rem; margin-top:3px;">مجوز روزانه ۰.۵ تا ۲ ساعت (اول یا آخر وقت) برای همکاران دارای شرایط خاص — خارج از سقف ۱/۲ و بدون نیاز به جانشین</div>
+          </div>
+          <button type="button" class="btn btn-outline" id="btnCloseHourlyPassModal" style="padding:5px 11px; font-size:0.8rem;">بستن</button>
+        </div>
+
+        <div style="background:#eef2ff; border:1px solid #c7d2fe; border-right:4px solid #4338ca; border-radius:9px; padding:8px 11px; font-size:0.78rem; color:#312e81; margin-bottom:12px; line-height:1.65;">
+          🔒 <strong>محرمانگی شرایط خاص:</strong> علت ثبت‌شده در این فرم فقط برای <strong>رئیس اداره</strong> و <strong>خود همکار</strong> نمایش داده می‌شود و برای سایر همکاران پنهان است.
+        </div>
+
+        <form id="hourlyPassForm" class="form-grid">
+          <div class="field full">
+            <label for="hpStaff">همکار دریافت‌کننده پاس *</label>
+            <select id="hpStaff" required></select>
+          </div>
+          <div class="field">
+            <label for="hpSlot">نوبت روزانه *</label>
+            <select id="hpSlot">
+              <option value="اول وقت">اول وقت (شروع از ۰۸:۰۰)</option>
+              <option value="آخر وقت">آخر وقت (پایان در ۱۴:۰۰)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hpMinutes">مقدار پاس در هر روز *</label>
+            <select id="hpMinutes">
+              <option value="30">نیم ساعت (۳۰ دقیقه)</option>
+              <option value="45">۴۵ دقیقه (۰.۷۵ ساعت)</option>
+              <option value="60" selected>۱ ساعت (۶۰ دقیقه)</option>
+              <option value="90">۱.۵ ساعت (۹۰ دقیقه)</option>
+              <option value="120">۲ ساعت (۱۲۰ دقیقه)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hpStartTime">ساعت شروع (قابل ویرایش)</label>
+            <input id="hpStartTime" dir="ltr" value="08:00" placeholder="08:00" />
+          </div>
+          <div class="field">
+            <label for="hpEndTime">ساعت پایان (قابل ویرایش)</label>
+            <input id="hpEndTime" dir="ltr" value="09:00" placeholder="09:00" />
+          </div>
+
+          <div class="field full" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:9px 11px;">
+            <div style="font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:6px;">انتخاب سریع مدت اعتبار (از تاریخ شروع):</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" data-hp-months="1" style="padding:4px 10px; font-size:0.78rem;">۱ ماهه</button>
+              <button type="button" class="btn btn-outline" data-hp-months="3" style="padding:4px 10px; font-size:0.78rem;">۳ ماهه</button>
+              <button type="button" class="btn btn-primary" data-hp-months="6" style="padding:4px 10px; font-size:0.78rem; background:#4338ca; border-color:#4338ca;">۶ ماهه</button>
+              <button type="button" class="btn btn-outline" data-hp-months="12" style="padding:4px 10px; font-size:0.78rem;">۱ ساله</button>
+              <button type="button" class="btn btn-outline" data-hp-months="0" style="padding:4px 10px; font-size:0.78rem;">تک‌روزه</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="hpStart">از تاریخ (شمسی) *</label>
+            <input id="hpStart" dir="ltr" placeholder="1405/10/10" required />
+          </div>
+          <div class="field">
+            <label for="hpEnd">تا تاریخ (شمسی) *</label>
+            <input id="hpEnd" dir="ltr" placeholder="1406/04/10" required />
+          </div>
+          <div class="field full">
+            <label for="hpPattern">الگوی استفاده</label>
+            <select id="hpPattern">
+              <option value="هر روز کاری">هر روز کاری در طول مدت اعتبار</option>
+              <option value="روزهای خاص (ذکر در علت)">روزهای خاص (ذکر در توضیح)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="hpReason">علت / شرایط خاص (محرمانه نزد رئیس و خود همکار)</label>
+            <input id="hpReason" placeholder="مثال: شرایط خاص مراقبتی / درمانی / خانوادگی — اختیاری" />
+          </div>
+          <div class="field full" style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+            <button type="submit" class="btn btn-primary" id="btnSubmitHourlyPass" style="background:#4338ca; border-color:#4338ca;">🎟 ثبت پاس ساعتی و اطلاع در بله</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- ۳. کارکنان و BSC -->
     <section class="panel" id="panel-staff">
@@ -5992,24 +6069,92 @@
       $('mtgCity')?.addEventListener('change', () => {
         if ($('mtgMissionDuration') && $('mtgCity').value === 'ساری / استان') $('mtgMissionDuration').value = 'روزانه';
       });
-      function syncLvPassSlotTimes() {
-        if ($('lvType')?.value !== 'پاس ساعتی') return;
-        const slot = $('lvPassSlot')?.value || 'اول وقت';
-        if ($('lvStartTime')) $('lvStartTime').value = slot === 'اول وقت' ? '08:00' : '13:00';
-        if ($('lvEndTime')) $('lvEndTime').value = slot === 'اول وقت' ? '09:00' : '14:00';
-      }
-      $('lvPassSlot')?.addEventListener('change', syncLvPassSlotTimes);
       $('lvType')?.addEventListener('change', () => {
-        const v = $('lvType').value;
-        const isH = v === 'مرخصی ساعتی' || v === 'پاس ساعتی';
-        const isP = v === 'پاس ساعتی';
+        const isH = $('lvType').value === 'مرخصی ساعتی';
         $('lvStartTimeWrap')?.classList.toggle('hidden', !isH);
         $('lvEndTimeWrap')?.classList.toggle('hidden', !isH);
-        $('lvPassSlotWrap')?.classList.toggle('hidden', !isP);
-        if ($('lvBackup1')) $('lvBackup1').closest('.field')?.classList.toggle('hidden', isP);
-        if ($('lvSpecialCase')) $('lvSpecialCase').closest('.field')?.classList.toggle('hidden', isP);
-        if ($('btnSubmitLeave')) $('btnSubmitLeave').textContent = isP ? '🎟 ثبت پاس ساعتی و اطلاع به کارشناس' : (isCurrentDirector() ? '✅ ثبت و تایید مستقیم مرخصی/مأموریت' : '📤 ثبت درخواست و ارسال برای تایید جانشین');
-        if (isP) syncLvPassSlotTimes();
+      });
+
+      function addMonthsJalaliUi(jStr, months) {
+        const m = String(jStr || '').trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+        if (!m) return jStr || '';
+        let y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        if (months <= 0) return y + '/' + String(mo).padStart(2, '0') + '/' + String(d).padStart(2, '0');
+        const tot = (y * 12 + (mo - 1)) + Number(months);
+        const ny = Math.floor(tot / 12);
+        const nm = (tot % 12) + 1;
+        const maxD = nm <= 6 ? 31 : (nm <= 11 ? 30 : 29);
+        const nd = Math.min(d, maxD);
+        return ny + '/' + String(nm).padStart(2, '0') + '/' + String(nd).padStart(2, '0');
+      }
+      function addMinHHMMUi(hhmm, delta) {
+        const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return '';
+        const tot = Math.max(0, Math.min(1439, Number(m[1]) * 60 + Number(m[2]) + Number(delta)));
+        return String(Math.floor(tot / 60)).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0');
+      }
+      function syncHpTimes() {
+        const slot = $('hpSlot')?.value || 'اول وقت';
+        const mins = Number($('hpMinutes')?.value) || 60;
+        if (slot === 'اول وقت') {
+          if ($('hpStartTime')) $('hpStartTime').value = '08:00';
+          if ($('hpEndTime')) $('hpEndTime').value = addMinHHMMUi('08:00', mins);
+        } else {
+          if ($('hpStartTime')) $('hpStartTime').value = addMinHHMMUi('14:00', -mins);
+          if ($('hpEndTime')) $('hpEndTime').value = '14:00';
+        }
+      }
+      $('hpSlot')?.addEventListener('change', syncHpTimes);
+      $('hpMinutes')?.addEventListener('change', syncHpTimes);
+      $('hourlyPassModal')?.querySelectorAll('[data-hp-months]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const months = Number(btn.dataset.hpMonths);
+          const st = ($('hpStart')?.value || '').trim() || (typeof todayJalaliStr === 'function' ? todayJalaliStr() : '1405/10/10');
+          if ($('hpStart')) $('hpStart').value = st;
+          if ($('hpEnd')) $('hpEnd').value = addMonthsJalaliUi(st, months);
+        });
+      });
+      $('btnOpenHourlyPassModal')?.addEventListener('click', () => {
+        const st = typeof todayJalaliStr === 'function' ? todayJalaliStr() : '';
+        if ($('hpStart') && !$('hpStart').value) $('hpStart').value = st;
+        if ($('hpEnd') && !$('hpEnd').value && st) $('hpEnd').value = addMonthsJalaliUi(st, 6);
+        syncHpTimes();
+        $('hourlyPassModal')?.classList.remove('hidden');
+      });
+      $('btnCloseHourlyPassModal')?.addEventListener('click', () => $('hourlyPassModal')?.classList.add('hidden'));
+      $('hourlyPassModal')?.addEventListener('click', (e) => { if (e.target === $('hourlyPassModal')) $('hourlyPassModal').classList.add('hidden'); });
+      $('hourlyPassForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isCurrentDirector()) return alert('ثبت پاس ساعتی فقط توسط رئیس اداره مجاز است.');
+        const payload = {
+          staff_id: $('hpStaff').value,
+          type: 'پاس ساعتی',
+          pass_slot: $('hpSlot').value,
+          pass_minutes: Number($('hpMinutes').value) || 60,
+          pass_pattern: $('hpPattern').value,
+          start_time: ($('hpStartTime').value || '').trim(),
+          end_time: ($('hpEndTime').value || '').trim(),
+          start_jalali: ($('hpStart').value || '').trim(),
+          end_jalali: ($('hpEnd').value || '').trim(),
+          reason: ($('hpReason').value || '').trim(),
+        };
+        if (!payload.staff_id || !payload.start_jalali || !payload.end_jalali) return alert('انتخاب همکار و بازه تاریخ الزامی است.');
+        const btn = $('btnSubmitHourlyPass');
+        if (btn) btn.disabled = true;
+        try {
+          if (!state.live) return alert('⚠️ ثبت پاس ساعتی نیاز به اتصال آنلاین دارد.');
+          await apiCall('admin_setStaffAbsence', payload);
+          state.data.Leave_Mission = (await apiCall('admin_listStaffAbsences')) || [];
+          $('hourlyPassForm').reset();
+          $('hourlyPassModal')?.classList.add('hidden');
+          renderAll();
+          await refreshLeaveCapacity();
+          alert('✅ پاس ساعتی (' + (payload.pass_slot || '') + ' — ' + payload.pass_minutes + ' دقیقه روزانه، از ' + payload.start_jalali + ' تا ' + payload.end_jalali + ') ثبت و به همکار در بله اطلاع داده شد.');
+        } catch (err) {
+          alert('خطا در ثبت پاس ساعتی: ' + err.message);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       });
       $('lvSpecialCase')?.addEventListener('change', () => {
         $('lvBackup2Wrap')?.classList.toggle('hidden', !$('lvSpecialCase').checked);
@@ -6111,9 +6256,7 @@
         }
         $('leaveForm').reset();
         $('lvBackup2Wrap')?.classList.add('hidden');
-        $('lvPassSlotWrap')?.classList.add('hidden');
-        if ($('lvBackup1')) $('lvBackup1').closest('.field')?.classList.remove('hidden');
-        if ($('lvSpecialCase')) $('lvSpecialCase').closest('.field')?.classList.remove('hidden');
+
         renderAll();
       });
 
@@ -7446,10 +7589,33 @@
         if ($('lvBackup1')) $('lvBackup1').innerHTML = '<option value="">— انتخاب جانشین —</option>' + staffOpts;
         if ($('lvBackup2')) $('lvBackup2').innerHTML = '<option value="">— انتخاب جانشین دوم —</option>' + staffOpts;
         $('btnExportLeaveCsv')?.classList.toggle('hidden', !(isLvBoss || myLvSid === 'STF-05'));
-        const passOpt = $('lvTypePassOpt');
-        if (passOpt) { passOpt.classList.toggle('hidden', !isCurrentDirector()); passOpt.disabled = !isCurrentDirector(); }
-        if (!isCurrentDirector() && $('lvType')?.value === 'پاس ساعتی') $('lvType').value = 'مرخصی';
-        if ($('btnSubmitLeave') && $('lvType')?.value !== 'پاس ساعتی') $('btnSubmitLeave').textContent = isCurrentDirector() ? '✅ ثبت و تایید مستقیم مرخصی/مأموریت' : '📤 ثبت درخواست و ارسال برای تایید جانشین';
+        if ($('btnOpenHourlyPassModal')) $('btnOpenHourlyPassModal').classList.toggle('hidden', !isCurrentDirector());
+        if ($('hpStaff')) $('hpStaff').innerHTML = staffOpts || '';
+        if ($('btnSubmitLeave')) $('btnSubmitLeave').textContent = isCurrentDirector() ? '✅ ثبت و تایید مستقیم مرخصی/مأموریت' : '📤 ثبت درخواست و ارسال برای تایید جانشین';
+        const hpBox = $('activeHourlyPassesBox');
+        if (hpBox) {
+          const activePasses = (state.data.Leave_Mission || []).filter((l) => l.type === 'پاس ساعتی' && !isClosedStatus('leave', l.status));
+          hpBox.classList.toggle('hidden', !activePasses.length);
+          if (activePasses.length) {
+            hpBox.innerHTML = '<div style="font-weight:800; color:#312e81; margin-bottom:6px;">🎟 پاس‌های ساعتی فعال همکاران (' + toFa(activePasses.length) + ')</div>' +
+              '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:8px;">' +
+              activePasses.map((l) => {
+                const durLbl = l.pass_duration_label || (l.duration_mode ? toFa(l.duration_mode) : '۱ ساعت');
+                const rem = l.pass_days_remaining;
+                const remBadge = (rem !== null && rem !== undefined)
+                  ? (rem < 0 ? '<span class="pill pill-danger" style="font-size:.66rem;">منقضی</span>' : (rem <= 14 ? '<span class="pill pill-warn" style="font-size:.66rem;">' + toFa(rem) + ' روز مانده</span>' : '<span class="pill pill-ok" style="font-size:.66rem;">' + toFa(rem) + ' روز مانده</span>'))
+                  : '';
+                return '<div style="background:#fff; border:1px solid #c7d2fe; border-radius:9px; padding:8px 10px; font-size:.79rem; display:flex; flex-direction:column; gap:3px;">' +
+                  '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><strong>' + esc(l.staff_name) + '</strong>' + remBadge + '</div>' +
+                  '<div style="color:#4338ca; font-weight:700;">' + esc(l.decision_note || 'پاس ساعتی') + ' • ' + toFa(esc(l.start_time || '')) + ' تا ' + toFa(esc(l.end_time || '')) + '</div>' +
+                  '<div class="muted" style="font-size:.73rem;">' + esc(durLbl) + ' | از ' + toFa(esc(l.start_jalali)) + ' تا ' + toFa(esc(l.end_jalali)) + '</div>' +
+                  '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:2px;">' +
+                    '<span class="muted" style="font-size:.7rem;">' + esc(l.reason || '') + '</span>' +
+                    (isCurrentDirector() ? '<button type="button" class="btn btn-outline" style="padding:2px 7px; font-size:.7rem;" onclick="window.__endLeave(\'' + esc(l.record_id) + '\')">پایان</button>' : '') +
+                  '</div></div>';
+              }).join('') + '</div>';
+          }
+        }
         if (typeof renderDirCollabCheckboxes === 'function') renderDirCollabCheckboxes();
         if (typeof renderSpecialHolidays === 'function') renderSpecialHolidays();
         const mBox = $('mtgMissionStaffBox');
@@ -7486,7 +7652,7 @@
               <tr>
                 <td dir="ltr">${esc(l.record_id)}</td>
                 <td>${esc(l.staff_name)}${l.is_special_case ? ' <span class="pill pill-danger" style="font-size:.64rem;">خاص</span>' : ''}</td>
-                <td>${esc(l.type)} ${l.type === 'پاس ساعتی' && (l.start_time || l.end_time) ? '<span class="pill pill-info" style="font-size:.67rem;">' + esc(l.decision_note || 'پاس') + ' ' + toFa(esc(l.start_time || '')) + '-' + toFa(esc(l.end_time || '')) + '</span>' : (l.duration_mode ? '<span class="muted" style="font-size:.7rem;">(' + esc(l.duration_mode) + ')</span>' : '')}${l.source_type && l.source_type !== 'manual' ? '<div style="font-size:.67rem;color:#0369a1;">خودکار: ' + esc({ meeting: 'جلسه', visit: 'بازدید', followup: 'پیگیری حضوری' }[l.source_type] || l.source_type) + (l.source_ref_id ? ' (' + esc(l.source_ref_id) + ')' : '') + '</div>' : ''}</td>
+                <td>${esc(l.type)} ${l.type === 'پاس ساعتی' && (l.start_time || l.end_time) ? '<div style="margin-top:2px;"><span class="pill pill-info" style="font-size:.67rem;">' + esc(l.pass_duration_label || l.duration_mode || 'ساعتی') + ' • ' + toFa(esc(l.start_time || '')) + '-' + toFa(esc(l.end_time || '')) + '</span></div>' : (l.duration_mode ? '<span class="muted" style="font-size:.7rem;">(' + esc(l.duration_mode) + ')</span>' : '')}${l.source_type && l.source_type !== 'manual' ? '<div style="font-size:.67rem;color:#0369a1;">خودکار: ' + esc({ meeting: 'جلسه', visit: 'بازدید', followup: 'پیگیری حضوری' }[l.source_type] || l.source_type) + (l.source_ref_id ? ' (' + esc(l.source_ref_id) + ')' : '') + '</div>' : ''}</td>
                 <td>${toFa(esc(l.start_jalali))}</td>
                 <td>${toFa(esc(l.end_jalali))}</td>
                 <td>${esc(bkTxt)}</td>
@@ -11158,7 +11324,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v154</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v155</span>
   </footer>
 </body>
 </html>
