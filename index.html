@@ -1339,45 +1339,76 @@
       </div>
     </section>
 
-    <!-- ۲.۵ مرخصی و مأموریت -->
+    <!-- ۲.۵ مرخصی و مأموریت (درخواست پرسنل ← تایید جانشین ← تایید نهایی رئیس/جانشین + سقف ۱/۲ پرسنل) -->
     <section class="panel" id="panel-leave">
       <div class="card">
-        <h2>ثبت مرخصی یا مأموریت همکاران (ارجاع خودکار به جانشین + اطلاع در بله)</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 style="margin:0;">🗓 درخواست مرخصی و مأموریت (تایید دومرحله‌ای + کنترل سقف ۱/۲ پرسنل)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="btnRefreshLeave" style="padding:5px 11px; font-size:0.8rem;">🔄 تازه‌سازی</button>
+            <button type="button" class="btn btn-outline hidden" id="btnExportLeaveCsv" style="padding:5px 11px; font-size:0.8rem;">📥 خروجی CSV ماهانه</button>
+          </div>
+        </div>
+        <div id="lvCapacityBar" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.83rem;"></div>
+        <div id="lvApprovalQueue" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-right:4px solid #d97706; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
         <form id="leaveForm" class="form-grid">
           <div class="field">
-            <label for="lvStaff">همکار *</label>
+            <label for="lvStaff">پرسنل *</label>
             <select id="lvStaff"></select>
           </div>
           <div class="field">
             <label for="lvType">نوع</label>
             <select id="lvType">
-              <option value="مرخصی">مرخصی</option>
-              <option value="مأموریت">مأموریت</option>
-              <option value="مرخصی ساعتی">مرخصی ساعتی</option>
+              <option value="مرخصی">مرخصی روزانه (مشمول سقف ۱/۲)</option>
+              <option value="مأموریت">مأموریت اداری (فقط تذکر سقف به رئیس)</option>
+              <option value="مرخصی ساعتی">مرخصی ساعتی (خارج از سقف روزانه)</option>
             </select>
           </div>
           <div class="field">
-            <label for="lvReason">توضیح / محل مأموریت</label>
-            <input id="lvReason" placeholder="مثال: مأموریت اداری ساری" />
+            <label for="lvBackup1">جانشین اول *</label>
+            <select id="lvBackup1"></select>
           </div>
           <div class="field">
             <label for="lvStart">از تاریخ (شمسی) *</label>
-            <input id="lvStart" placeholder="1405/10/05" dir="ltr" required />
+            <input id="lvStart" placeholder="1405/10/12" dir="ltr" required />
           </div>
           <div class="field">
             <label for="lvEnd">تا تاریخ (شمسی) *</label>
-            <input id="lvEnd" placeholder="1405/10/07" dir="ltr" required />
+            <input id="lvEnd" placeholder="1405/10/14" dir="ltr" required />
           </div>
-          <div class="field" style="justify-content:flex-end;">
-            <button type="submit" class="btn btn-primary">ثبت و فعال‌سازی جانشین</button>
+          <div class="field">
+            <label for="lvReason">علت / محل مأموریت</label>
+            <input id="lvReason" placeholder="مثال: مأموریت اداری ساری / مرخصی استحقاقی" />
+          </div>
+          <div class="field hidden" id="lvStartTimeWrap">
+            <label for="lvStartTime">ساعت شروع</label>
+            <input id="lvStartTime" dir="ltr" placeholder="09:00" />
+          </div>
+          <div class="field hidden" id="lvEndTimeWrap">
+            <label for="lvEndTime">ساعت پایان</label>
+            <input id="lvEndTime" dir="ltr" placeholder="11:00" />
+          </div>
+          <div class="field full" style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:9px 11px;">
+            <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-size:0.82rem; font-weight:700; color:#92400e;">
+              <input type="checkbox" id="lvSpecialCase" style="width:auto;" />
+              ⚠️ شرایط خاص / هم‌زمانی با جانشین اول یا استثنای اضطراری سقف ۱/۲ (نیازمند جانشین دوم و تایید انحصاری رئیس اداره)
+            </label>
+            <div id="lvBackup2Wrap" class="hidden" style="margin-top:8px; max-width:340px;">
+              <label for="lvBackup2" style="font-size:0.78rem;">جانشین دوم (الزامی در هم‌زمانی با جانشین اول)</label>
+              <select id="lvBackup2"></select>
+            </div>
+          </div>
+          <div class="field full" style="display:flex; flex-direction:row; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="btnSubmitLeave">📤 ثبت درخواست و ارسال برای تایید جانشین</button>
+            <span class="muted" style="font-size:0.78rem;">اعلان‌ها به‌صورت خودکار در بله برای جانشین، رئیس/جانشین رئیس و پس از تایید نهایی برای هر دو ارسال می‌شود.</span>
           </div>
         </form>
       </div>
       <div class="card">
-        <h2>فهرست مرخصی و مأموریت‌ها</h2>
+        <h2>فهرست درخواست‌ها و سوابق مرخصی و مأموریت</h2>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>کد</th><th>همکار</th><th>نوع</th><th>از</th><th>تا</th><th>جانشین</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+            <thead><tr><th>کد</th><th>همکار</th><th>نوع</th><th>از</th><th>تا</th><th>جانشین (اول / دوم)</th><th>وضعیت</th><th>عملیات</th></tr></thead>
             <tbody id="leaveBody"><tr><td colspan="8" class="muted">موردی ثبت نشده است.</td></tr></tbody>
           </table>
         </div>
@@ -2482,6 +2513,50 @@
 
     <!-- ۴.۱۱ب ثبت و مدیریت جلسات دبیرخانه -->
     <section class="panel" id="panel-meetings">
+      <!-- تعطیلی‌های اعلامی دولت (پیشنهاد دبیرخانه ← تایید رئیس یا جانشین) -->
+      <div class="card" id="specialHolidaysCard" style="border-right:4px solid #b91c1c; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h2 style="margin:0; color:#991b1b;">🏖 تعطیلی‌های اعلامی دولت / استانی (غیر از تعطیلات رسمی)</h2>
+          <span class="pill" style="background:#fef2f2; color:#991b1b; font-size:0.72rem;">دبیرخانه با تایید رئیس یا جانشین</span>
+        </div>
+        <p class="muted" style="margin:0 0 10px; font-size:0.8rem;">با تایید تعطیلی تمام‌روز، نوبت‌دهی جدید بسته، شمارنده SLA متوقف و وقت‌های دفترخانه به‌طور خودکار جابه‌جا می‌شوند.</p>
+        <form id="specialHolidayForm" class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="shDate">تاریخ شمسی *</label>
+            <input id="shDate" required dir="ltr" placeholder="1405/10/18" />
+          </div>
+          <div class="field">
+            <label for="shTitle">علت / عنوان مصوبه *</label>
+            <input id="shTitle" required placeholder="مثال: برودت هوا / مدیریت مصرف انرژی" />
+          </div>
+          <div class="field">
+            <label for="shKind">نوع تعطیلی</label>
+            <select id="shKind">
+              <option value="تمام‌روز">تمام‌روز</option>
+              <option value="نیمه‌وقت / تغییر ساعت کاری">نیمه‌وقت / تغییر ساعت کاری</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="shScope">محدوده</label>
+            <select id="shScope">
+              <option value="هر دو شهرستان">هر دو شهرستان (بابلسر و فریدونکنار)</option>
+              <option value="بابلسر">فقط بابلسر</option>
+              <option value="فریدونکنار">فقط فریدونکنار</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary" id="btnAddSpecialHoliday" style="background:#b91c1c;">ثبت / ارسال برای تایید</button>
+          </div>
+        </form>
+        <div id="shNoticeDraftBox" class="hidden" style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:0.8rem; white-space:pre-line;"></div>
+        <div style="overflow-x:auto;">
+          <table style="font-size:0.82rem;">
+            <thead><tr><th>کد</th><th>تاریخ</th><th>عنوان</th><th>نوع / محدوده</th><th>وضعیت</th><th>ثبت‌کننده</th><th>عملیات</th></tr></thead>
+            <tbody id="specialHolidaysBody"><tr><td colspan="7" class="muted">تعطیلی اعلامی ثبت نشده است.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card" style="border-right:4px solid #4338ca;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <h2 style="margin:0;">📅 ثبت جلسه جدید (دبیرخانه / دفتر)</h2>
@@ -3592,18 +3667,18 @@
 
       // پیش‌نمایش آزمایشی پنل همکاران (مطابق ۱:۱ با ماتریس getStaffAllowedTabs_ در Code.gs — بدون نیاز به رمز و بدون لمس امنیت سرور زنده)
       const PREVIEW_ROLES = {
-        'STF-01': { name: 'کارشناس حقوقی', role: 'کارشناس حقوقی', tabs: ['followup', 'legal'] },
-        'STF-02': { name: 'کارشناس نظارت مسکن', role: 'کارشناس نظارت مسکن و پروژه‌ها', tabs: ['followup', 'visit', 'civic', 'projects'] },
-        'STF-03': { name: 'کارشناس دبیرخانه', role: 'کارشناس دبیرخانه', tabs: ['letters', 'meetings', 'followup'] },
-        'STF-04': { name: 'کارشناس املاک و اراضی', role: 'کارشناس املاک و اراضی', tabs: ['followup', 'civic'] },
-        'STF-05': { name: 'کارشناس امور اداری - مالی', role: 'کارشناس امور اداری - مالی و کمیته برنامه‌ریزی', tabs: ['followup', 'projects', 'archive'] },
-        'STF-06': { name: 'جانشین رئیس و شهرسازی', role: 'جانشین رئیس و کارشناس شهرسازی', tabs: ['followup', 'legal', 'letters', 'meetings', 'civic', 'visit', 'bale', 'callout', 'notary'] },
-        'STF-07': { name: 'کارشناس ساماندهی متقاضیان مسکن', role: 'کارشناس ساماندهی متقاضیان مسکن', tabs: ['followup', 'callout'] },
-        'STF-08': { name: 'منشی دفتر و دبیرخانه', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'letters', 'meetings', 'bale'] },
-        'STF-09': { name: 'کارشناس پروژه‌های راه', role: 'کارشناس پروژه‌های راه', tabs: ['followup', 'visit', 'projects'] },
-        'STF-10': { name: 'کارشناس نقشه‌برداری و بازدید املاک', role: 'کارشناس نقشه‌برداری، اخذ سند و بازدید املاک', tabs: ['followup', 'visit', 'civic'] },
-        'STF-11': { name: 'کارشناس مسکن (معاملات ثانویه ۱)', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup'] },
-        'STF-12': { name: 'کارشناس مسکن (معاملات ثانویه ۲)', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup'] },
+        'STF-01': { name: 'کارشناس حقوقی', role: 'کارشناس حقوقی', tabs: ['followup', 'legal', 'leave'] },
+        'STF-02': { name: 'کارشناس نظارت مسکن', role: 'کارشناس نظارت مسکن و پروژه‌ها', tabs: ['followup', 'leave', 'visit', 'civic', 'projects'] },
+        'STF-03': { name: 'کارشناس دبیرخانه', role: 'کارشناس دبیرخانه', tabs: ['letters', 'meetings', 'followup', 'leave'] },
+        'STF-04': { name: 'کارشناس املاک و اراضی', role: 'کارشناس املاک و اراضی', tabs: ['followup', 'leave', 'civic'] },
+        'STF-05': { name: 'کارشناس امور اداری - مالی', role: 'کارشناس امور اداری - مالی و کمیته برنامه‌ریزی', tabs: ['followup', 'projects', 'leave', 'archive'] },
+        'STF-06': { name: 'جانشین رئیس و شهرسازی', role: 'جانشین رئیس و کارشناس شهرسازی', tabs: ['followup', 'legal', 'letters', 'meetings', 'civic', 'visit', 'bale', 'callout', 'notary', 'leave'] },
+        'STF-07': { name: 'کارشناس ساماندهی متقاضیان مسکن', role: 'کارشناس ساماندهی متقاضیان مسکن', tabs: ['followup', 'leave', 'callout'] },
+        'STF-08': { name: 'منشی دفتر و دبیرخانه', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'leave', 'letters', 'meetings', 'bale'] },
+        'STF-09': { name: 'کارشناس پروژه‌های راه', role: 'کارشناس پروژه‌های راه', tabs: ['followup', 'leave', 'visit', 'projects'] },
+        'STF-10': { name: 'کارشناس نقشه‌برداری و بازدید املاک', role: 'کارشناس نقشه‌برداری، اخذ سند و بازدید املاک', tabs: ['followup', 'leave', 'visit', 'civic'] },
+        'STF-11': { name: 'کارشناس مسکن (معاملات ثانویه ۱)', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup', 'leave'] },
+        'STF-12': { name: 'کارشناس مسکن (معاملات ثانویه ۲)', role: 'کارشناس مسکن، معاملات ثانویه و فرم ج', tabs: ['followup', 'leave'] },
       };
 
       $('btnEnterStaffPreview')?.addEventListener('click', () => {
@@ -4078,13 +4153,19 @@
                 ? apiCall('admin_listLegalCases', { include_closed: true })
                 : Promise.resolve([]),
               apiCall('admin_listDirectives'),
+              apiCall('admin_listStaffAbsences'),
+              apiCall('admin_listSpecialHolidays'),
             ]);
             const q = settledStaff[0].status === 'fulfilled' ? settledStaff[0].value : null;
             const projList = settledStaff[1].status === 'fulfilled' && Array.isArray(settledStaff[1].value) ? settledStaff[1].value : null;
             const legalList = settledStaff[2].status === 'fulfilled' && Array.isArray(settledStaff[2].value) ? settledStaff[2].value : null;
             const dirListStaff = settledStaff[3].status === 'fulfilled' && Array.isArray(settledStaff[3].value) ? settledStaff[3].value : null;
+            const lvListStaff = settledStaff[4].status === 'fulfilled' && Array.isArray(settledStaff[4].value) ? settledStaff[4].value : null;
+            const shListStaff = settledStaff[5].status === 'fulfilled' && Array.isArray(settledStaff[5].value) ? settledStaff[5].value : null;
             if (legalList) state.data.Legal_Cases = legalList;
             if (dirListStaff) state.data.Directives = dirListStaff;
+            if (lvListStaff) state.data.Leave_Mission = lvListStaff;
+            if (shListStaff) state.data.Special_Holidays = shListStaff;
             if (q && Array.isArray(q.items)) {
               state.data.Requests = q.items
                 .filter((x) => x.ref_type === 'request')
@@ -5748,29 +5829,179 @@
         } catch (err) { alert(err.message); }
       });
 
+      $('lvType')?.addEventListener('change', () => {
+        const isH = $('lvType').value === 'مرخصی ساعتی';
+        $('lvStartTimeWrap')?.classList.toggle('hidden', !isH);
+        $('lvEndTimeWrap')?.classList.toggle('hidden', !isH);
+      });
+      $('lvSpecialCase')?.addEventListener('change', () => {
+        $('lvBackup2Wrap')?.classList.toggle('hidden', !$('lvSpecialCase').checked);
+      });
+
+      async function refreshLeaveCapacity() {
+        const bar = $('lvCapacityBar');
+        if (!bar) return;
+        if (!state.live) {
+          bar.innerHTML = '🟢 ظرفیت پرسنل: حالت پیش‌نمایش آفلاین (سقف ۱/۲ هنگام اتصال آنلاین به‌صورت زنده محاسبه می‌شود).';
+          return;
+        }
+        try {
+          const cap = await apiCall('admin_getLeaveCapacity', {
+            start_jalali: ($('lvStart')?.value || '').trim(),
+            end_jalali: ($('lvEnd')?.value || '').trim(),
+          });
+          const pct = Math.round(((cap.absent_count || 0) / Math.max(1, cap.total_active || 1)) * 100);
+          const col = cap.is_full ? '#b91c1c' : (pct >= 35 ? '#d97706' : '#15803d');
+          const lbl = cap.is_full ? '🔴 سقف ۱/۲ تکمیل — ثبت مرخصی روزانه عادی بسته است' : (pct >= 35 ? '🟡 نزدیک به سقف ۱/۲ پرسنل' : '🟢 ظرفیت آزاد');
+          bar.innerHTML =
+            '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:5px;">' +
+              '<strong style="color:' + col + ';">' + lbl + '</strong>' +
+              '<span>غایب/در صف: <strong>' + toFa(cap.absent_count || 0) + '</strong> از <strong>' + toFa(cap.total_active || 0) + '</strong> نفر (سقف مجاز: ' + toFa(cap.cap_50 || 1) + ' نفر) | تاریخ: ' + toFa(esc(cap.start_jalali || '')) + '</span>' +
+            '</div>' +
+            '<div style="height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden;"><div style="height:100%; width:' + Math.min(100, pct) + '%; background:' + col + ';"></div></div>';
+        } catch (e) {}
+      }
+      $('lvStart')?.addEventListener('change', refreshLeaveCapacity);
+      $('lvEnd')?.addEventListener('change', refreshLeaveCapacity);
+      $('btnRefreshLeave')?.addEventListener('click', async () => {
+        if (!state.live) return;
+        try {
+          state.data.Leave_Mission = (await apiCall('admin_listStaffAbsences')) || [];
+          renderAll();
+          await refreshLeaveCapacity();
+        } catch (e) { alert(e.message); }
+      });
+
+      $('btnExportLeaveCsv')?.addEventListener('click', () => {
+        const rows = state.data.Leave_Mission || [];
+        const hdr = ['کد','پرسنل','نوع','از','تا','جانشین اول','جانشین دوم','شرایط خاص','وضعیت','علت'];
+        const csv = '\uFEFF' + [hdr.join(',')].concat(rows.map((l) => [l.record_id, l.staff_name, l.type, l.start_jalali, l.end_jalali, l.backup_staff_name, l.backup2_staff_name, l.is_special_case ? 'بله' : 'خیر', l.status, l.reason].map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(','))).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'leave_mission_report.csv';
+        a.click();
+      });
+
+      window.__decideLeave = async (recId, stage, decision) => {
+        const isApprove = decision === 'approve';
+        let note = '';
+        if (!isApprove) {
+          const inp = prompt('دلیل رد درخواست (' + recId + ') — اختیاری:', '');
+          if (inp === null) return;
+          note = String(inp || '').trim();
+        }
+        if (!state.live) return alert('تایید/رد مرخصی نیاز به اتصال آنلاین دارد.');
+        try {
+          const res = await apiCall('admin_decideStaffAbsence', { record_id: recId, stage, decision, note });
+          state.data.Leave_Mission = (await apiCall('admin_listStaffAbsences')) || [];
+          renderAll();
+          await refreshLeaveCapacity();
+          alert('✅ وضعیت جدید (' + recId + '): ' + res.status);
+        } catch (err) { alert(err.message); }
+      };
+
       $('leaveForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const isDir = isCurrentDirector();
+        const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
         const payload = {
-          staff_id: $('lvStaff').value,
+          staff_id: (!isDir && mySid !== 'STF-06') ? mySid : $('lvStaff').value,
           type: $('lvType').value,
+          backup_staff_id: $('lvBackup1').value,
+          backup2_staff_id: $('lvSpecialCase')?.checked ? $('lvBackup2').value : '',
+          is_special_case: Boolean($('lvSpecialCase')?.checked),
+          start_time: ($('lvStartTime')?.value || '').trim(),
+          end_time: ($('lvEndTime')?.value || '').trim(),
           reason: $('lvReason').value.trim(),
           start_jalali: $('lvStart').value.trim(),
           end_jalali: $('lvEnd').value.trim(),
         };
-        if (!payload.staff_id || !payload.start_jalali || !payload.end_jalali) return alert('فیلدهای ستاره‌دار الزامی است.');
+        if (!payload.staff_id || !payload.start_jalali || !payload.end_jalali || !payload.backup_staff_id) return alert('فیلدهای ستاره‌دار (از جمله جانشین اول) الزامی است.');
         if (state.live) {
           try {
             const res = await apiCall('admin_setStaffAbsence', payload);
-            alert('ثبت شد: ' + res.record_id + ' (جانشین: ' + (res.backup_staff_id || '—') + ')');
-            state.data.Leave_Mission = await apiCall('admin_listStaffAbsences');
-            state.data.Staff_KPI = (await apiCall('admin_getKpiReport')).staff || [];
+            alert('✅ ثبت شد: ' + res.record_id + ' | وضعیت: ' + res.status + (res.cap_warning_sent ? '\n⚠️ تذکر ظرفیت ۱/۲ به رئیس اداره ارسال شد.' : ''));
+            state.data.Leave_Mission = (await apiCall('admin_listStaffAbsences')) || [];
+            if (isDir) state.data.Staff_KPI = (await apiCall('admin_getKpiReport')).staff || state.data.Staff_KPI || [];
+            await refreshLeaveCapacity();
           } catch (err) { return alert(err.message); }
         } else {
-          state.data.Leave_Mission.unshift({ record_id: 'LV-LOCAL', ...payload, staff_name: payload.staff_id, status: 'ثبت شده (محلی)' });
+          state.data.Leave_Mission.unshift({ record_id: 'LV-LOCAL', ...payload, staff_name: payload.staff_id, status: 'در انتظار تایید جانشین' });
           alert('در حالت آفلاین ثبت شد.');
         }
         $('leaveForm').reset();
+        $('lvBackup2Wrap')?.classList.add('hidden');
         renderAll();
+      });
+
+      // ================= تعطیلی‌های اعلامی دولت (Special Holidays) =================
+      async function loadSpecialHolidays() {
+        if (!state.live) return;
+        try {
+          state.data.Special_Holidays = (await apiCall('admin_listSpecialHolidays')) || [];
+          renderSpecialHolidays();
+        } catch (e) {}
+      }
+      function renderSpecialHolidays() {
+        const tb = $('specialHolidaysBody');
+        if (!tb) return;
+        const rows = state.data.Special_Holidays || [];
+        const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const isBoss = isCurrentDirector() || mySid === 'STF-06';
+        tb.innerHTML = rows.length
+          ? rows.map((h) => {
+              const stCls = h.status === 'تایید شده' ? 'pill-ok' : (h.status === 'رد شده' ? 'pill-danger' : 'pill-warn');
+              return '<tr>' +
+                '<td dir="ltr"><strong>' + esc(h.holiday_id) + '</strong></td>' +
+                '<td>' + toFa(esc(h.date_jalali)) + '</td>' +
+                '<td>' + esc(h.title) + '</td>' +
+                '<td>' + esc(h.holiday_kind) + ' — ' + esc(h.city_scope) + '</td>' +
+                '<td><span class="pill ' + stCls + '">' + esc(h.status) + '</span></td>' +
+                '<td>' + esc(h.created_by_name || '—') + '</td>' +
+                '<td style="white-space:nowrap;">' +
+                  (isBoss && h.status === 'در انتظار تایید'
+                    ? '<button type="button" class="btn btn-primary" style="padding:3px 8px;font-size:0.74rem;background:#15803d;" onclick="window.__decideHoliday(\'' + esc(h.holiday_id) + '\',\'approve\')">✅ تایید</button> <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.74rem;color:#b91c1c;" onclick="window.__decideHoliday(\'' + esc(h.holiday_id) + '\',\'reject\')">❌ رد</button>'
+                    : '') +
+                  (isBoss ? ' <button type="button" class="btn btn-outline" style="padding:3px 7px;font-size:0.72rem;color:#b91c1c;" onclick="window.__deleteHoliday(\'' + esc(h.holiday_id) + '\')">🗑</button>' : '') +
+                '</td></tr>';
+            }).join('')
+          : '<tr><td colspan="7" class="muted">تعطیلی اعلامی ثبت نشده است.</td></tr>';
+      }
+      window.__decideHoliday = async (hid, decision) => {
+        if (!state.live) return;
+        try {
+          const r = await apiCall('admin_decideSpecialHoliday', { holiday_id: hid, decision });
+          await loadSpecialHolidays();
+          alert((decision === 'approve' ? '✅ تعطیلی تایید و در سامانه اعمال شد.' : '❌ رد شد.') + (r.affected ? ('\nنوبت‌های متأثر: ' + toFa(r.affected.requests_count) + ' درخواست | ' + toFa(r.affected.notary_count) + ' وقت دفترخانه') : ''));
+        } catch (err) { alert(err.message); }
+      };
+      window.__deleteHoliday = async (hid) => {
+        if (!confirm('آیا این تعطیلی اعلامی حذف شود؟')) return;
+        if (!state.live) return;
+        try {
+          await apiCall('admin_deleteSpecialHoliday', { holiday_id: hid });
+          await loadSpecialHolidays();
+        } catch (err) { alert(err.message); }
+      };
+      $('specialHolidayForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.live) return alert('ثبت تعطیلی اعلامی نیاز به اتصال آنلاین دارد.');
+        try {
+          const r = await apiCall('admin_addSpecialHoliday', {
+            date_jalali: $('shDate').value.trim(),
+            title: $('shTitle').value.trim(),
+            holiday_kind: $('shKind').value,
+            city_scope: $('shScope').value,
+          });
+          $('specialHolidayForm').reset();
+          await loadSpecialHolidays();
+          const nb = $('shNoticeDraftBox');
+          if (nb && r.channel_notice_draft) {
+            nb.classList.remove('hidden');
+            nb.innerHTML = '<strong>📢 پیش‌نویس آماده اطلاعیه کانال (@mrud_babolsar):</strong><div style="margin:6px 0;">' + esc(r.channel_notice_draft) + '</div><div class="muted">نوبت‌های متأثر: ' + toFa((r.affected && r.affected.requests_count) || 0) + ' درخواست | ' + toFa((r.affected && r.affected.notary_count) || 0) + ' وقت دفترخانه</div>';
+          }
+          alert(r.status === 'تایید شده' ? '✅ تعطیلی اعلامی تایید و در سامانه اعمال شد.' : '⏳ پیشنهاد تعطیلی ثبت و برای تایید به رئیس و جانشین ارسال شد.');
+        } catch (err) { alert(err.message); }
       });
 
       window.__endLeave = async (recId) => {
@@ -7023,22 +7254,55 @@
           .map((s) => `<option value="${esc(s.staff_id)}">${esc(s.full_name)} (${esc(s.staff_id)})</option>`)
           .join('');
         $('dirStaff').innerHTML = staffOpts || '<option value="">— ابتدا پشتیبان را بارگذاری کنید —</option>';
-        $('lvStaff').innerHTML = staffOpts || '<option value="">— ابتدا پشتیبان را بارگذاری کنید —</option>';
+        const myLvSid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const isLvBoss = isCurrentDirector() || myLvSid === 'STF-06';
+        $('lvStaff').innerHTML = staffOpts || (`<option value="${esc(myLvSid)}">${esc((state.actor && state.actor.full_name) || myLvSid)}</option>`);
+        if (!isLvBoss && myLvSid) { $('lvStaff').value = myLvSid; $('lvStaff').disabled = true; } else { $('lvStaff').disabled = false; }
+        if ($('lvBackup1')) $('lvBackup1').innerHTML = '<option value="">— انتخاب جانشین —</option>' + staffOpts;
+        if ($('lvBackup2')) $('lvBackup2').innerHTML = '<option value="">— انتخاب جانشین دوم —</option>' + staffOpts;
+        $('btnExportLeaveCsv')?.classList.toggle('hidden', !(isLvBoss || myLvSid === 'STF-05'));
+        if ($('btnSubmitLeave')) $('btnSubmitLeave').textContent = isCurrentDirector() ? '✅ ثبت و تایید مستقیم مرخصی/مأموریت' : '📤 ثبت درخواست و ارسال برای تایید جانشین';
         if (typeof renderDirCollabCheckboxes === 'function') renderDirCollabCheckboxes();
+        if (typeof renderSpecialHolidays === 'function') renderSpecialHolidays();
 
-        $('leaveBody').innerHTML = openLeaves.length
-          ? openLeaves.map((l) => `
+        const lvQueueItems = (state.data.Leave_Mission || []).filter((l) => l.can_backup_decide || l.can_manager_decide);
+        const lvQBox = $('lvApprovalQueue');
+        if (lvQBox) {
+          lvQBox.classList.toggle('hidden', !lvQueueItems.length);
+          if (lvQueueItems.length) {
+            lvQBox.innerHTML = '<div style="font-weight:800; color:#92400e; margin-bottom:6px;">⏳ درخواست‌های مرخصی/مأموریت منتظر تایید شما (' + toFa(lvQueueItems.length) + ')</div>' +
+              lvQueueItems.map((l) => {
+                const stg = l.can_backup_decide ? 'backup' : 'manager';
+                return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; border:1px solid #fde68a; border-radius:8px; padding:7px 10px; margin-bottom:5px;">' +
+                  '<div><strong>' + esc(l.staff_name) + '</strong> — ' + esc(l.type) + ' (' + toFa(esc(l.start_jalali)) + ' تا ' + toFa(esc(l.end_jalali)) + ')' + (l.is_special_case ? ' <span class="pill pill-danger" style="font-size:.66rem;">شرایط خاص</span>' : '') + '</div>' +
+                  '<div style="display:flex; gap:6px;"><button type="button" class="btn btn-primary" style="padding:3px 10px;font-size:0.76rem;background:#15803d;" onclick="window.__decideLeave(\'' + esc(l.record_id) + '\',\'' + stg + '\',\'approve\')">✅ ' + (stg === 'backup' ? 'تایید جانشینی' : 'تایید نهایی') + '</button><button type="button" class="btn btn-outline" style="padding:3px 9px;font-size:0.76rem;color:#b91c1c;" onclick="window.__decideLeave(\'' + esc(l.record_id) + '\',\'' + stg + '\',\'reject\')">❌ رد</button></div>' +
+                '</div>';
+              }).join('');
+          }
+        }
+
+        const allLeaves = (state.data.Leave_Mission || []).filter((l) => !isClosedStatus('leave', l.status));
+        $('leaveBody').innerHTML = allLeaves.length
+          ? allLeaves.map((l) => {
+              const stCls = l.status === 'فعال' || l.status === 'تایید شده' ? 'pill-ok' : (/رد شده/.test(l.status) ? 'pill-danger' : 'pill-warn');
+              const bkTxt = (l.backup_staff_name || l.backup_staff_id || '—') + (l.backup2_staff_name ? (' / ' + l.backup2_staff_name) : '');
+              return `
               <tr>
                 <td dir="ltr">${esc(l.record_id)}</td>
-                <td>${esc(l.staff_name)}</td>
+                <td>${esc(l.staff_name)}${l.is_special_case ? ' <span class="pill pill-danger" style="font-size:.64rem;">خاص</span>' : ''}</td>
                 <td>${esc(l.type)}</td>
                 <td>${toFa(esc(l.start_jalali))}</td>
                 <td>${toFa(esc(l.end_jalali))}</td>
-                <td>${esc(l.backup_staff_name || l.backup_staff_id || '—')}</td>
-                <td><span class="pill ${l.status === 'فعال' ? 'pill-warn' : 'pill-info'}">${esc(l.status)}</span></td>
-                <td>${l.status === 'فعال' || l.status === 'ثبت شده' ? `<button type="button" class="btn btn-outline" style="padding:3px 9px;font-size:0.78rem;" onclick="window.__endLeave('${esc(l.record_id)}')">پایان</button>` : '—'}</td>
-              </tr>`).join('')
-          : '<tr><td colspan="8" class="muted">مرخصی یا مأموریت فعالی ثبت نشده است.</td></tr>';
+                <td>${esc(bkTxt)}</td>
+                <td><span class="pill ${stCls}">${esc(l.status)}</span></td>
+                <td style="white-space:nowrap;">
+                  ${l.can_backup_decide ? `<button type="button" class="btn btn-primary" style="padding:2px 7px;font-size:0.72rem;background:#15803d;" onclick="window.__decideLeave('${esc(l.record_id)}','backup','approve')">✅ جانشینی</button>` : ''}
+                  ${l.can_manager_decide ? `<button type="button" class="btn btn-primary" style="padding:2px 7px;font-size:0.72rem;background:#15803d;" onclick="window.__decideLeave('${esc(l.record_id)}','manager','approve')">✅ نهایی</button>` : ''}
+                  ${isLvBoss && (l.status === 'فعال' || l.status === 'تایید شده' || l.status === 'ثبت شده') ? `<button type="button" class="btn btn-outline" style="padding:2px 7px;font-size:0.72rem;" onclick="window.__endLeave('${esc(l.record_id)}')">پایان</button>` : ''}
+                </td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="8" class="muted">درخواست مرخصی یا مأموریت فعالی ثبت نشده است.</td></tr>';
 
         // Directives table (تفکیک نوع دستورکار: ویژه و مشترک / پروژه / حقوقی / مداخله استثنایی خدمات)
         const dirTypeMeta = {
@@ -9609,7 +9873,8 @@
         if (typeof window.__openFullTab === 'function') window.__openFullTab('meetings');
         else document.querySelector('.tab-btn[data-tab="meetings"]')?.click();
       });
-      document.querySelector('.tab-btn[data-tab="meetings"]')?.addEventListener('click', loadMeetings);
+      document.querySelector('.tab-btn[data-tab="meetings"]')?.addEventListener('click', () => { loadMeetings(); loadSpecialHolidays(); });
+      document.querySelector('.tab-btn[data-tab="leave"]')?.addEventListener('click', refreshLeaveCapacity);
       $('btnLoadMeetings')?.addEventListener('click', loadMeetings);
       $('mtgFilterStatus')?.addEventListener('change', loadMeetings);
       $('mtgFilterCity')?.addEventListener('change', loadMeetings);
@@ -10554,7 +10819,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v149</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v150</span>
   </footer>
 </body>
 </html>
