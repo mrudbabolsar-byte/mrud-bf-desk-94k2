@@ -3751,10 +3751,24 @@
           return alert('✅ ' + refId + ' در پیش‌نمایش انجام و به «بایگانی و مختومه‌ها» منتقل شد.');
         }
         try {
-          await apiCall('admin_updateMatter', {
+          const payload = {
             ref_type: refType, ref_id: refId, request_id: refId, project_id: refId, directive_id: refId,
             status: doneSt, staff_note: 'تکمیل از نمای ساده روزانه', progress_note: 'تکمیل از نمای ساده روزانه',
-          });
+          };
+          try {
+            await apiCall('admin_updateMatter', payload);
+          } catch (innerErr) {
+            const em = String((innerErr && innerErr.message) || '');
+            if (refType === 'directive' && em.indexOf('OPEN_SUBTASKS:') === 0) {
+              const parts = em.split(':');
+              const cnt = parts[1] || '';
+              if (!confirm('هنوز ' + toFa(cnt) + ' ریز-اقدام همکار مشارک در این دستورکار باز است.\nآیا با جمع‌بندی نهایی، دستورکار بسته شود؟')) return;
+              payload.force_close = true;
+              await apiCall('admin_updateMatter', payload);
+            } else {
+              throw innerErr;
+            }
+          }
           alert('✅ ' + refId + ' تکمیل و به بایگانی منتقل شد.');
           await refreshLiveData();
         } catch (err) { alert(err.message); }
@@ -4507,7 +4521,7 @@
         if ($('dirSpawnType')) $('dirSpawnType').value = '';
         syncDirSpawnUi();
         if ($('dirStaff') && ownerSid) $('dirStaff').value = ownerSid;
-        if ($('dirTitle')) $('dirTitle').value = (kind === 'legal' ? 'پیگیری پرونده حقوقی: ' : 'اقدام پروژه: ') + refTitle;
+        if ($('dirTitle')) $('dirTitle').value = (kind === 'legal' ? 'پیگیری پرونده حقوقی: ' : (kind === 'service_exception' ? 'مداخله استثنایی خدمت: ' : 'اقدام پروژه: ')) + refTitle;
         $('directiveForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         $('dirTitle')?.focus();
       };
@@ -5180,10 +5194,30 @@
             if (s.assigned_staff_id && $('dirStaff').querySelector(`option[value="${s.assigned_staff_id}"]`)) {
               $('dirStaff').value = s.assigned_staff_id;
             }
+            if (s.directive_type && $('dirType')) {
+              $('dirType').value = s.directive_type;
+              if (typeof syncDirTypeUi === 'function') syncDirTypeUi();
+            }
+            if (s.domain_tag && $('dirDomainTag')) $('dirDomainTag').value = s.domain_tag;
+            if (s.linked_ref_id && $('dirLinkedRef')) $('dirLinkedRef').value = s.linked_ref_id;
+            if (typeof renderDirCollabCheckboxes === 'function') renderDirCollabCheckboxes();
+            const cbs = Array.isArray(s.collaborators) ? s.collaborators : [];
+            if (cbs.length && s.directive_type === 'special') {
+              cbs.forEach((cb) => {
+                const el = document.querySelector('#dirCollabBox input[data-collab-cb="' + cb.staff_id + '"]');
+                if (el) {
+                  el.checked = true;
+                  const tInp = document.querySelector('#dirCollabBox input[data-collab-task="' + cb.staff_id + '"]');
+                  if (tInp) { tInp.classList.remove('hidden'); tInp.value = cb.task_title || ''; }
+                }
+              });
+            }
+            const typeLblMap = { special: 'ویژه و مشترک', project: 'پروژه', legal: 'حقوقی', service_exception: 'مداخله استثنایی خدمت' };
+            const collabHint = cbs.length ? (' | همکاران مشارک: ' + cbs.map((x) => x.staff_name || x.staff_id).join('، ')) : '';
             const extra = (Array.isArray(s.tasks) && s.tasks.length > 1)
               ? ` | تفکیک‌شده به ${toFa(s.tasks.length)} وظیفه (برای ثبت یکجای همه از ربات بله استفاده کنید)`
               : '';
-            $('smartDirHint').textContent = `✅ ${s.ai_used ? 'تحلیل AI' : 'پیشنهاد هوشمند'}: ${s.assigned_staff_name} | ${s.work_track} | ${s.priority} | مهلت ${toFa(s.deadline_jalali || '—')}${s.redirected_from ? ' (جانشین به‌جای ' + s.redirected_from + ')' : ''}${extra}`;
+            $('smartDirHint').textContent = `✅ ${s.ai_used ? 'تحلیل هوشمند' : 'پیشنهاد هوشمند'}: [${typeLblMap[s.directive_type] || 'ویژه و مشترک'}] ${s.assigned_staff_name}${s.linked_ref_id ? ' (' + s.linked_ref_id + ')' : ''} | ${s.priority} | مهلت ${toFa(s.deadline_jalali || '—')}${s.redirected_from ? ' (جانشین به‌جای ' + s.redirected_from + ')' : ''}${collabHint}${extra}`;
             return;
           } catch (err) {
             $('smartDirHint').textContent = 'تحلیل آنلاین در دسترس نبود؛ از پیشنهاد محلی استفاده شد.';
@@ -6373,7 +6407,19 @@
           if (p.progress_pct !== null && p.progress_pct !== undefined && $('paPct')) $('paPct').value = String(p.progress_pct);
           if (p.next_followup_jalali && $('paNextDate')) $('paNextDate').value = p.next_followup_jalali;
           if (p.letter_no && $('paLetterNo')) $('paLetterNo').value = p.letter_no;
-          if (p.directive_id && $('paDirId')) $('paDirId').value = p.directive_id;
+          if (p.directive_id && $('paDirId')) {
+            $('paDirId').value = p.directive_id;
+            const paSel = $('paDirSelect');
+            if (paSel) {
+              if (!Array.from(paSel.options).some((o) => o.value === p.directive_id)) {
+                const opt = document.createElement('option');
+                opt.value = p.directive_id;
+                opt.textContent = p.directive_id + ' (تشخیص‌داده‌شده با صوت)';
+                paSel.appendChild(opt);
+              }
+              paSel.value = p.directive_id;
+            }
+          }
           if (typeof p.close_directive === 'boolean' && $('paCloseDir')) $('paCloseDir').checked = p.close_directive;
           if (hint) {
             const parts = [];
@@ -10365,7 +10411,7 @@
                       <button type="button" onclick="window.__quickUpdate('${esc(i.refType)}','${esc(i.id)}','${esc(i.status)}')">✏️ به‌روزرسانی وضعیت</button>
                       <button type="button" onclick="window.__openReassign('${esc(i.refType)}','${esc(i.id)}')">↩️ ارجاع به همکار دیگر</button>
                       <button type="button" onclick="window.__openCaseMsgs('${esc(i.id)}','${esc(i.refType)}')">💬 پیام‌ها و سابقه</button>
-                      ${i.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(i.id)}')">📎 مدارک پیوست</button><button type="button" onclick="window.__openReadyLetters('request','${esc(i.id)}')">📄 متن آماده مکاتبات مرحله</button><button type="button" onclick="window.__openSendLetterPdf('${esc(i.id)}')">📨 ارسال PDF نامه (دفترخانه/استعلام)</button>` : (i.refType === 'project' ? `<button type="button" onclick="window.__openReadyLetters('project','${esc(i.id)}')">📄 متن آماده نامه</button>` : '')}
+                      ${i.refType === 'request' ? `<button type="button" onclick="window.__openReqDocs('${esc(i.id)}')">📎 مدارک پیوست</button><button type="button" onclick="window.__openReadyLetters('request','${esc(i.id)}')">📄 متن آماده مکاتبات مرحله</button><button type="button" onclick="window.__openSendLetterPdf('${esc(i.id)}')">📨 ارسال PDF نامه (دفترخانه/استعلام)</button>${isCurrentDirector() ? `<button type="button" onclick="window.__issueLinkedDirective('service_exception','${esc(i.id)}',${esc(JSON.stringify(i.title || ''))},${esc(JSON.stringify(((state.data.Requests || []).find((rr) => rr.request_id === i.id) || {}).assigned_staff_id || ''))})">⚠️ مداخله استثنایی رئیس</button>` : ''}` : (i.refType === 'project' ? `<button type="button" onclick="window.__openReadyLetters('project','${esc(i.id)}')">📄 متن آماده نامه</button>` : '')}
                       ${['request', 'project'].includes(i.refType) ? `<button type="button" onclick="window.__openFieldVisits('${esc(i.refType)}','${esc(i.id)}')">📍 بازدید و لوکیشن</button>` : ''}
                       <button type="button" onclick="window.__showCaseHistory('${esc(i.id)}')">📜 سابقه ارجاع‌ها</button>
                       <button type="button" onclick="window.__genCustomLetter('${esc(i.refType)}','${esc(i.id)}',${esc(JSON.stringify(i.title || ''))},${esc(JSON.stringify(i.status || ''))})">✨ نامه رسمی هوشمند (AI)</button>
@@ -10508,7 +10554,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v148</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v149</span>
   </footer>
 </body>
 </html>
