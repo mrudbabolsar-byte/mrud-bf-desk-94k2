@@ -2632,6 +2632,22 @@
             </label>
           </div>
           <div style="grid-column:1 / -1; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="field full" style="width:100%; background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:9px 11px; margin-bottom:6px;">
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.82rem; font-weight:700; color:#0c4a6e;">
+                  <input type="checkbox" id="mtgAutoMission" style="width:auto;" />
+                  🚗 ثبت خودکار مأموریت برای همکاران حاضر (مستقیم به تایید رئیس/جانشین)
+                </label>
+                <select id="mtgMissionDuration" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                  <option value="ساعتی">ساعتی</option>
+                  <option value="روزانه">روزانه</option>
+                </select>
+              </div>
+              <div id="mtgMissionStaffWrap" class="hidden" style="margin-top:8px;">
+                <div class="muted" style="font-size:0.74rem; margin-bottom:4px;">همکاران اعزامی به این جلسه را انتخاب کنید (در صورت تکراری بودن در همان روز، با مأموریت همان روز ادغام می‌شود):</div>
+                <div id="mtgMissionStaffBox" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+              </div>
+            </div>
             <button type="submit" class="btn btn-primary" id="btnSubmitMeeting">+ ثبت جلسه</button>
             <span id="mtgFormHint" class="muted" style="font-size:0.84rem;"></span>
           </div>
@@ -2960,6 +2976,16 @@
           </label>
         </div>
       </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:#f0f9ff; border:1px solid #bae6fd; border-radius:9px; padding:7px 10px; margin-bottom:10px;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.79rem; font-weight:700; color:#0c4a6e;">
+          <input type="checkbox" id="paAutoMission" checked style="width:auto;" />
+          🚗 ثبت خودکار مأموریت در پیگیری حضوری/بازدید/جلسه
+        </label>
+        <select id="paMissionDuration" style="width:auto; padding:3px 8px; font-size:0.78rem;">
+          <option value="ساعتی">ساعتی</option>
+          <option value="روزانه">روزانه</option>
+        </select>
+      </div>
       <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" id="btnSavePa" style="flex:1; min-width:160px;">ثبت اقدام پروژه</button>
         <button type="button" class="btn btn-outline" id="btnPaReadyLetter" style="white-space:nowrap;">📄 متن آماده نامه</button>
@@ -3198,6 +3224,16 @@
           <label for="leFile">📎 پیوست محرمانه (PDF لایحه/رای/صورتجلسه یا تصویر — اختیاری، تا ۸ مگابایت)</label>
           <input type="file" id="leFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*" />
         </div>
+        <div class="field full" style="display:flex; flex-direction:row; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:#f0f9ff; border:1px solid #bae6fd; border-radius:9px; padding:7px 10px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.79rem; font-weight:700; color:#0c4a6e;">
+            <input type="checkbox" id="leAutoMission" checked style="width:auto;" />
+            🚗 ثبت خودکار مأموریت در مراجعه حضوری / جلسه دادگاه (بدون افشای کلاسه و طرف دعوا)
+          </label>
+          <select id="leMissionDuration" style="width:auto; padding:3px 8px; font-size:0.78rem;">
+            <option value="ساعتی">ساعتی</option>
+            <option value="روزانه">روزانه</option>
+          </select>
+        </div>
         <div class="field full" style="display:flex; flex-direction:row; gap:8px; flex-wrap:wrap; align-items:center;">
           <button type="submit" class="btn btn-primary" id="btnSaveLe">ثبت رویداد و بروزرسانی پرونده</button>
           <button type="button" class="btn btn-outline" id="btnLeReadyLetter">📄 متن آماده لایحه / نامه</button>
@@ -3349,6 +3385,16 @@
           <label for="fvPhotos">تصاویر بازدید (تا ۵ تصویر، فشرده‌سازی خودکار)</label>
           <input id="fvPhotos" type="file" accept="image/*" multiple />
           <div id="fvPhotoThumbs" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
+        </div>
+        <div class="field full" style="display:flex; flex-direction:row; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:#f0f9ff; border:1px solid #bae6fd; border-radius:9px; padding:8px 10px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.8rem; font-weight:700; color:#0c4a6e;">
+            <input type="checkbox" id="fvAutoMission" checked style="width:auto;" />
+            🚗 ثبت خودکار مأموریت (مستقیم به تایید رئیس/جانشین)
+          </label>
+          <select id="fvMissionDuration" style="width:auto; padding:4px 8px; font-size:0.79rem;">
+            <option value="ساعتی">ساعتی</option>
+            <option value="روزانه">روزانه</option>
+          </select>
         </div>
         <div class="field full">
           <button type="submit" class="btn btn-primary" id="btnSaveFv" style="width:100%;">💾 ثبت بازدید، تصاویر و موقعیت مکانی</button>
@@ -5829,6 +5875,12 @@
         } catch (err) { alert(err.message); }
       });
 
+      $('mtgAutoMission')?.addEventListener('change', () => {
+        $('mtgMissionStaffWrap')?.classList.toggle('hidden', !$('mtgAutoMission').checked);
+      });
+      $('mtgCity')?.addEventListener('change', () => {
+        if ($('mtgMissionDuration') && $('mtgCity').value === 'ساری / استان') $('mtgMissionDuration').value = 'روزانه';
+      });
       $('lvType')?.addEventListener('change', () => {
         const isH = $('lvType').value === 'مرخصی ساعتی';
         $('lvStartTimeWrap')?.classList.toggle('hidden', !isH);
@@ -5874,8 +5926,9 @@
 
       $('btnExportLeaveCsv')?.addEventListener('click', () => {
         const rows = state.data.Leave_Mission || [];
-        const hdr = ['کد','پرسنل','نوع','از','تا','جانشین اول','جانشین دوم','شرایط خاص','وضعیت','علت'];
-        const csv = '\uFEFF' + [hdr.join(',')].concat(rows.map((l) => [l.record_id, l.staff_name, l.type, l.start_jalali, l.end_jalali, l.backup_staff_name, l.backup2_staff_name, l.is_special_case ? 'بله' : 'خیر', l.status, l.reason].map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(','))).join('\n');
+        const srcMapCsv = { manual: 'دستی', meeting: 'جلسه', visit: 'بازدید', followup: 'پیگیری حضوری' };
+        const hdr = ['کد','پرسنل','نوع','مدت','منشأ','کد مرجع','از','تا','جانشین اول','جانشین دوم','شرایط خاص','وضعیت','علت'];
+        const csv = '\uFEFF' + [hdr.join(',')].concat(rows.map((l) => [l.record_id, l.staff_name, l.type, l.duration_mode || 'روزانه', srcMapCsv[l.source_type] || 'دستی', l.source_ref_id || '', l.start_jalali, l.end_jalali, l.backup_staff_name, l.backup2_staff_name, l.is_special_case ? 'بله' : 'خیر', l.status, l.reason].map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(','))).join('\n');
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
         a.download = 'leave_mission_report.csv';
@@ -6898,6 +6951,8 @@
             outcome: $('leOutcome').value.trim(),
             directive_id: ($('leDirSelect')?.value || '').trim(),
             close_directive: Boolean($('leCloseDir')?.checked && $('leDirSelect')?.value),
+            auto_mission: Boolean($('leAutoMission')?.checked),
+            mission_duration: $('leMissionDuration')?.value || 'ساعتی',
             attachment: att || undefined,
             ai_measure: consumeAiMeasure('legal_event'),
           });
@@ -7264,6 +7319,14 @@
         if ($('btnSubmitLeave')) $('btnSubmitLeave').textContent = isCurrentDirector() ? '✅ ثبت و تایید مستقیم مرخصی/مأموریت' : '📤 ثبت درخواست و ارسال برای تایید جانشین';
         if (typeof renderDirCollabCheckboxes === 'function') renderDirCollabCheckboxes();
         if (typeof renderSpecialHolidays === 'function') renderSpecialHolidays();
+        const mBox = $('mtgMissionStaffBox');
+        if (mBox) {
+          const prevM = new Set(Array.from(mBox.querySelectorAll('input[data-mtg-ms]:checked')).map((x) => x.dataset.mtgMs));
+          mBox.innerHTML = (state.data.Staff_KPI || [])
+            .filter((s) => s.staff_id && s.staff_id !== 'STF-00')
+            .map((s) => '<label style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:3px 8px;font-size:0.76rem;cursor:pointer;"><input type="checkbox" data-mtg-ms="' + esc(s.staff_id) + '" style="width:auto;" ' + (prevM.has(s.staff_id) ? 'checked' : '') + ' /> ' + esc(s.full_name) + '</label>')
+            .join('');
+        }
 
         const lvQueueItems = (state.data.Leave_Mission || []).filter((l) => l.can_backup_decide || l.can_manager_decide);
         const lvQBox = $('lvApprovalQueue');
@@ -7290,7 +7353,7 @@
               <tr>
                 <td dir="ltr">${esc(l.record_id)}</td>
                 <td>${esc(l.staff_name)}${l.is_special_case ? ' <span class="pill pill-danger" style="font-size:.64rem;">خاص</span>' : ''}</td>
-                <td>${esc(l.type)}</td>
+                <td>${esc(l.type)} ${l.duration_mode ? '<span class="muted" style="font-size:.7rem;">(' + esc(l.duration_mode) + ')</span>' : ''}${l.source_type && l.source_type !== 'manual' ? '<div style="font-size:.67rem;color:#0369a1;">خودکار: ' + esc({ meeting: 'جلسه', visit: 'بازدید', followup: 'پیگیری حضوری' }[l.source_type] || l.source_type) + (l.source_ref_id ? ' (' + esc(l.source_ref_id) + ')' : '') + '</div>' : ''}</td>
                 <td>${toFa(esc(l.start_jalali))}</td>
                 <td>${toFa(esc(l.end_jalali))}</td>
                 <td>${esc(bkTxt)}</td>
@@ -9202,6 +9265,8 @@
             next_followup_jalali: $('paNextDate').value.trim(),
             letter_no: $('paLetterNo').value.trim(),
             directive_id: $('paDirId').value.trim(),
+            auto_mission: Boolean($('paAutoMission')?.checked),
+            mission_duration: $('paMissionDuration')?.value || 'ساعتی',
             close_directive: $('paCloseDir').checked,
             ai_measure: consumeAiMeasure('project'),
           });
@@ -9576,6 +9641,8 @@
             longitude: (parsedLoc && parsedLoc.lng) || '',
             google_maps_url: (parsedLoc && parsedLoc.url) || $('fvMapsInput').value.trim(),
             photos: fvState.photos,
+            auto_mission: Boolean($('fvAutoMission')?.checked),
+            mission_duration: $('fvMissionDuration')?.value || 'ساعتی',
           });
           fvState.photos = [];
           $('fvNotes').value = '';
@@ -10028,6 +10095,9 @@
             sync_calendar: $('mtgSyncCalendar').checked,
             notify_bale: $('mtgNotifyBale').checked,
             invitation_file: invitationFile || undefined,
+            auto_mission: Boolean($('mtgAutoMission')?.checked),
+            mission_duration: $('mtgMissionDuration')?.value || 'ساعتی',
+            mission_staff_ids: Array.from(document.querySelectorAll('#mtgMissionStaffBox input[data-mtg-ms]:checked')).map((el) => el.dataset.mtgMs),
           });
           hint.textContent = `✅ جلسه ${res.meeting_id} ثبت شد` +
             (res.calendar_synced ? ' و در تقویم رئیس همگام شد' : '') +
@@ -10819,7 +10889,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v150</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v151</span>
   </footer>
 </body>
 </html>
