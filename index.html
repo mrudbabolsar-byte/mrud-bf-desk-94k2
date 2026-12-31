@@ -1673,8 +1673,10 @@
         <!-- نما ۳: تنظیمات محرمانه لوکیشن و انتشار در کانال بله -->
         <div id="ghSettingsView" class="hidden">
           <form id="ghSettingsForm" class="card" style="margin:0; background:#f8fafc; border:1px solid #cbd5e1; padding:16px;">
-            <strong style="display:block; margin-bottom:10px; color:#0f2f4f;">🔒 تنظیمات محرمانه لوکیشن، تاییدکننده استانی و نرخ‌ها</strong>
+            <strong style="display:block; margin-bottom:8px; color:#0f2f4f;">🔒 تنظیمات محرمانه لوکیشن، ربات اختصاصی (@Guesthouse_bot) و تاییدکننده استانی</strong>
+            <div id="ghBotStatusBanner" style="background:#fffbeb; border:1px solid #fcd34d; border-radius:9px; padding:8px 11px; font-size:0.79rem; color:#92400e; margin-bottom:10px;">🤖 ربات اختصاصی مهمانسرا: <strong dir="ltr">@Guesthouse_bot</strong></div>
             <div class="pf-grid-2">
+              <div class="pf-field"><label for="ghSetBotUser">نام کاربری ربات اختصاصی مهمانسرا</label><input id="ghSetBotUser" dir="ltr" placeholder="Guesthouse_bot" /></div>
               <div class="pf-field"><label for="ghSetHrChat">چت‌آیدی بله مدیر توسعه منابع استان</label><input id="ghSetHrChat" dir="ltr" placeholder="مثال: 123456789" /></div>
               <div class="pf-field"><label for="ghSetChannel">کانال بله جهت انتشار دکمه رزرو (اختیاری)</label><input id="ghSetChannel" dir="ltr" placeholder="@mrud_babolsar یا کانال مهمانسرا" /></div>
               <div class="pf-field"><label for="ghSetRate2">نرخ شبانه پیش‌فرض واحد ۲ (تومان)</label><input id="ghSetRate2" type="number" min="0" dir="ltr" placeholder="0" /></div>
@@ -1687,7 +1689,7 @@
             <div class="pf-field" style="margin-top:8px;"><label for="ghSetNote" style="min-height:auto;">نکات تحویل کلید / ساعت ورود و خروج</label><input id="ghSetNote" placeholder="ساعت تحویل ۱۴:۰۰ — خروج ۱۲:۰۰" /></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
               <button type="submit" class="btn btn-primary" style="background:#0f2f4f;">💾 ذخیره تنظیمات</button>
-              <button type="button" class="btn btn-primary" id="btnGhPublishChannel" style="background:#0f766e; border-color:#0f766e;">📢 انتشار دکمه تقویم/رزرو بدون نام در کانال بله</button>
+              <button type="button" class="btn btn-primary" id="btnGhPublishChannel" style="background:#0f766e; border-color:#0f766e;">📢 انتشار دکمه رزرو (@Guesthouse_bot) در کانال بله</button>
             </div>
           </form>
         </div>
@@ -8265,6 +8267,17 @@
           ).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;">هزینه‌ای ثبت نشده است.</td></tr>';
         }
         const st = ghCache.settings || {};
+        if ($('ghSetBotUser')) $('ghSetBotUser').value = st.bot_username || 'Guesthouse_bot';
+        const bBan = $('ghBotStatusBanner');
+        if (bBan) {
+          const okTok = Boolean(st.bot_token_configured);
+          bBan.style.background = okTok ? '#f0fdf4' : '#fffbeb';
+          bBan.style.borderColor = okTok ? '#86efac' : '#fcd34d';
+          bBan.style.color = okTok ? '#166534' : '#92400e';
+          bBan.innerHTML = okTok
+            ? ('✅ ربات اختصاصی <strong dir="ltr">@' + esc(st.bot_username || 'Guesthouse_bot') + '</strong> متصل و کاملاً مجزا از ربات مراجعین است.')
+            : ('⚠️ ربات اختصاصی <strong dir="ltr">@' + esc(st.bot_username || 'Guesthouse_bot') + '</strong> تنظیم شده؛ برای فعال‌سازی کامل، کلید <code>GH_BOT_TOKEN</code> را در Script Properties ثبت و <code>installGuesthouseBotPollingTrigger</code> را یک‌بار اجرا کنید.');
+        }
         if ($('ghSetHrChat')) $('ghSetHrChat').value = st.hr_director_chat_id || '';
         if ($('ghSetChannel')) $('ghSetChannel').value = st.channel_id || '';
         if ($('ghSetRate2')) $('ghSetRate2').value = st.default_rate_2 || 0;
@@ -8344,6 +8357,7 @@
         e.preventDefault();
         try {
           await apiCall('admin_saveGuesthouseSettings', {
+            bot_username: ($('ghSetBotUser')?.value || 'Guesthouse_bot').trim(),
             hr_director_chat_id: $('ghSetHrChat').value.trim(),
             channel_id: $('ghSetChannel').value.trim(),
             default_rate_2: Number($('ghSetRate2').value) || 0,
@@ -12287,7 +12301,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v158</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v159</span>
   </footer>
 </body>
 </html>
