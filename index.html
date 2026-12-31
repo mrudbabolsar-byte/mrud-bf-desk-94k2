@@ -854,6 +854,7 @@
         <button type="button" class="tab-btn" data-ws="admin" data-tab="leave">مرخصی</button>
         <button type="button" class="tab-btn" data-ws="admin" data-tab="okr">اهداف (OKR)</button>
         <button type="button" class="tab-btn" data-ws="admin" data-tab="audit">🔒 گزارش امنیتی</button>
+        <button type="button" class="tab-btn hidden" data-ws="admin" data-tab="guesthouse" id="tabBtnGuesthouse">🏠 مهمانسرا</button>
 
         <button type="button" class="tab-btn" data-ws="archive" data-tab="archive">بایگانی</button>
       </div>
@@ -1595,6 +1596,134 @@
         <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
           <button type="button" class="btn btn-primary" id="btnRunArcImport" style="background:#0f2f4f;">📥 ثبت گروهی در بایگانی</button>
         </div>
+      </div>
+    </div>
+
+    <!-- مهمانسرا — انحصاراً کارتابل رئیس اداره (واحد ۲ و ۵) -->
+    <section class="panel" id="panel-guesthouse">
+      <div class="card" style="border-right:4px solid #0f766e;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0; color:#0f2f4f;">🏠 مدیریت مهمانسرا (واحد ۲ و واحد ۵ — انحصاراً کارتابل رئیس)</h2>
+            <p class="muted" style="margin:3px 0 0; font-size:0.8rem;">تایید دومرحله‌ای (مدیر توسعه منابع استان ← رئیس اداره)، ارسال خودکار لوکیشن فقط پس از تایید نهایی، مهمان مدیرکل رایگان و مدیریت کامل هزینه‌ها.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnGhNewBooking" style="background:#0f766e; border-color:#0f766e; padding:6px 12px; font-size:0.81rem;">+ ثبت رزرو جدید</button>
+            <button type="button" class="btn btn-outline" id="btnGhRefresh" style="padding:6px 10px; font-size:0.81rem;">🔄</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;" id="ghSubTabs">
+          <button type="button" class="btn btn-primary" data-gh-tab="bookings" style="padding:5px 11px; font-size:0.8rem;">📅 تقویم و رزروها</button>
+          <button type="button" class="btn btn-outline" data-gh-tab="expenses" style="padding:5px 11px; font-size:0.8rem;">💰 هزینه‌ها و تراز مالی</button>
+          <button type="button" class="btn btn-outline" data-gh-tab="settings" style="padding:5px 11px; font-size:0.8rem;">⚙️ لوکیشن و کانال بله</button>
+        </div>
+
+        <div id="ghKpiStrip" class="prj-kpi-grid"></div>
+
+        <!-- نما ۱: تقویم ۱۴ روزه + جدول رزروها -->
+        <div id="ghBookingsView">
+          <div style="overflow-x:auto; margin-bottom:14px; border:1px solid #e2e8f0; border-radius:10px; padding:10px; background:#f8fafc;">
+            <div style="font-size:0.82rem; font-weight:800; color:#0f2f4f; margin-bottom:6px;">تقویم ۱۴ روز آینده (واحد ۲ و واحد ۵):</div>
+            <div id="ghCalendarGrid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:6px;"></div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>کد / واحد</th>
+                  <th>مهمان / دستگاه</th>
+                  <th>ورود تا خروج</th>
+                  <th>هزینه / وضعیت مالی</th>
+                  <th>مراحل تایید</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="ghBookingsBody"><tr><td colspan="6" class="muted" style="text-align:center; padding:18px;">رزروی ثبت نشده است.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- نما ۲: مدیریت هزینه‌ها -->
+        <div id="ghExpensesView" class="hidden">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-bottom:14px;">
+            <form id="ghExpenseForm" class="card" style="margin:0; background:#fffbeb; border:1px solid #fcd34d; padding:14px;">
+              <strong style="display:block; margin-bottom:8px; color:#92400e;">➕ ثبت هزینه جدید مهمانسرا</strong>
+              <div class="pf-grid-2">
+                <div class="pf-field"><label for="ghExpDate">تاریخ (شمسی)</label><input id="ghExpDate" dir="ltr" placeholder="1405/10/10" /></div>
+                <div class="pf-field"><label for="ghExpUnit">واحد</label><select id="ghExpUnit"><option value="مشترک">مشترک (کل)</option><option value="2">واحد ۲</option><option value="5">واحد ۵</option></select></div>
+                <div class="pf-field"><label for="ghExpCat">دسته هزینه</label><select id="ghExpCat"><option>شارژ ساختمان</option><option>برق</option><option>آب</option><option>گاز</option><option>نظافت</option><option>تجهیز</option><option>نگهداری و تعمیرات</option><option>سایر</option></select></div>
+                <div class="pf-field"><label for="ghExpAmt">مبلغ (تومان) *</label><input id="ghExpAmt" type="number" min="1" dir="ltr" required placeholder="500000" /></div>
+              </div>
+              <div class="pf-field" style="margin-top:8px;"><label for="ghExpDesc" style="min-height:auto;">شرح هزینه</label><input id="ghExpDesc" placeholder="مثال: قبض برق آذر / سرویس نظافت بعد از خروج" /></div>
+              <button type="submit" class="btn btn-primary" style="margin-top:10px; background:#b45309; border-color:#b45309;">💾 ثبت هزینه</button>
+            </form>
+            <div class="card" style="margin:0; padding:14px;">
+              <strong style="display:block; margin-bottom:8px; color:#0f2f4f;">📊 تفکیک هزینه‌ها بر اساس دسته</strong>
+              <div id="ghExpenseChart" style="display:flex; flex-direction:column; gap:7px;"></div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>کد</th><th>تاریخ</th><th>واحد</th><th>دسته</th><th>مبلغ (تومان)</th><th>شرح</th><th>حذف</th></tr></thead>
+              <tbody id="ghExpensesBody"><tr><td colspan="7" class="muted" style="text-align:center;">هزینه‌ای ثبت نشده است.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- نما ۳: تنظیمات محرمانه لوکیشن و انتشار در کانال بله -->
+        <div id="ghSettingsView" class="hidden">
+          <form id="ghSettingsForm" class="card" style="margin:0; background:#f8fafc; border:1px solid #cbd5e1; padding:16px;">
+            <strong style="display:block; margin-bottom:10px; color:#0f2f4f;">🔒 تنظیمات محرمانه لوکیشن، تاییدکننده استانی و نرخ‌ها</strong>
+            <div class="pf-grid-2">
+              <div class="pf-field"><label for="ghSetHrChat">چت‌آیدی بله مدیر توسعه منابع استان</label><input id="ghSetHrChat" dir="ltr" placeholder="مثال: 123456789" /></div>
+              <div class="pf-field"><label for="ghSetChannel">کانال بله جهت انتشار دکمه رزرو (اختیاری)</label><input id="ghSetChannel" dir="ltr" placeholder="@mrud_babolsar یا کانال مهمانسرا" /></div>
+              <div class="pf-field"><label for="ghSetRate2">نرخ شبانه پیش‌فرض واحد ۲ (تومان)</label><input id="ghSetRate2" type="number" min="0" dir="ltr" placeholder="0" /></div>
+              <div class="pf-field"><label for="ghSetRate5">نرخ شبانه پیش‌فرض واحد ۵ (تومان)</label><input id="ghSetRate5" type="number" min="0" dir="ltr" placeholder="0" /></div>
+              <div class="pf-field"><label for="ghSetLat">عرض جغرافیایی لوکیشن (Lat)</label><input id="ghSetLat" dir="ltr" placeholder="36.7025" /></div>
+              <div class="pf-field"><label for="ghSetLng">طول جغرافیایی لوکیشن (Lng)</label><input id="ghSetLng" dir="ltr" placeholder="52.6576" /></div>
+            </div>
+            <div class="pf-field" style="margin-top:8px;"><label for="ghSetMapUrl" style="min-height:auto;">لینک نقشه (نشان / بلد / گوگل)</label><input id="ghSetMapUrl" dir="ltr" placeholder="https://nshn.ir/..." /></div>
+            <div class="pf-field" style="margin-top:8px;"><label for="ghSetAddr" style="min-height:auto;">آدرس متنی (فقط پس از تایید نهایی ارسال می‌شود)</label><input id="ghSetAddr" placeholder="بابلسر، ..." /></div>
+            <div class="pf-field" style="margin-top:8px;"><label for="ghSetNote" style="min-height:auto;">نکات تحویل کلید / ساعت ورود و خروج</label><input id="ghSetNote" placeholder="ساعت تحویل ۱۴:۰۰ — خروج ۱۲:۰۰" /></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button type="submit" class="btn btn-primary" style="background:#0f2f4f;">💾 ذخیره تنظیمات</button>
+              <button type="button" class="btn btn-primary" id="btnGhPublishChannel" style="background:#0f766e; border-color:#0f766e;">📢 انتشار دکمه تقویم/رزرو بدون نام در کانال بله</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal ثبت / ویرایش رزرو مهمانسرا -->
+    <div id="ghBookingModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:120; overflow-y:auto;">
+      <div class="card" style="max-width:600px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 id="ghBkModalTitle" style="margin:0;">🏠 ثبت رزرو جدید مهمانسرا</h3>
+          <button type="button" class="btn btn-outline" id="btnCloseGhBkModal" style="padding:4px 10px;">بستن</button>
+        </div>
+        <form id="ghBookingForm" class="form-grid">
+          <input type="hidden" id="ghBkId" />
+          <div class="field"><label for="ghBkUnit">واحد *</label><select id="ghBkUnit"><option value="2">واحد ۲</option><option value="5">واحد ۵</option></select></div>
+          <div class="field"><label for="ghBkCount">تعداد نفرات</label><input id="ghBkCount" type="number" min="1" max="10" value="1" dir="ltr" /></div>
+          <div class="field"><label for="ghBkCheckin">تاریخ ورود *</label><input id="ghBkCheckin" dir="ltr" placeholder="1405/10/15" required /></div>
+          <div class="field"><label for="ghBkCheckout">تاریخ خروج *</label><input id="ghBkCheckout" dir="ltr" placeholder="1405/10/17" required /></div>
+          <div class="field"><label for="ghBkName">نام و نام خانوادگی مهمان *</label><input id="ghBkName" required /></div>
+          <div class="field"><label for="ghBkOrg">دستگاه / سمت</label><input id="ghBkOrg" /></div>
+          <div class="field"><label for="ghBkMobile">شماره تماس</label><input id="ghBkMobile" dir="ltr" placeholder="0912..." /></div>
+          <div class="field"><label for="ghBkNid">کد ملی (محرمانه)</label><input id="ghBkNid" dir="ltr" /></div>
+          <div class="field full" style="background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:8px 11px;">
+            <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-weight:800; color:#166534;">
+              <input type="checkbox" id="ghBkIsDg" style="width:auto;" /> ⭐ مهمان مدیرکل (بدون هزینه / رایگان)
+            </label>
+          </div>
+          <div class="field"><label for="ghBkRate">نرخ شبانه (تومان)</label><input id="ghBkRate" type="number" min="0" dir="ltr" placeholder="0" /></div>
+          <div class="field"><label for="ghBkTotal">مبلغ کل (تومان)</label><input id="ghBkTotal" type="number" min="0" dir="ltr" placeholder="خودکار" /></div>
+          <div class="field"><label for="ghBkPay">وضعیت پرداخت</label><select id="ghBkPay"><option>در انتظار پرداخت</option><option>پرداخت‌شده</option><option>رایگان (مهمان مدیرکل)</option></select></div>
+          <div class="field"><label style="display:flex; align-items:center; gap:6px; margin-top:22px; cursor:pointer; font-size:0.8rem;"><input type="checkbox" id="ghBkInstant" style="width:auto;" /> تایید مستقیم رئیس</label></div>
+          <div class="field full" style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="submit" class="btn btn-primary" style="background:#0f766e;">💾 ذخیره رزرو</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -8063,6 +8192,181 @@
           : '<tr><td colspan="6" class="muted" style="text-align:center; padding:22px;">موردی در این بخش ثبت نشده است.</td></tr>';
       }
 
+      let ghActiveSub = 'bookings';
+      let ghCache = null;
+      function fmtToman(n) { return toFa(Math.round(Number(n) || 0).toLocaleString('en-US')) + ' تومان'; }
+      function setGhSub(t) {
+        ghActiveSub = t || 'bookings';
+        $('ghSubTabs')?.querySelectorAll('[data-gh-tab]').forEach((b) => { b.className = 'btn ' + (b.dataset.ghTab === ghActiveSub ? 'btn-primary' : 'btn-outline'); });
+        $('ghBookingsView')?.classList.toggle('hidden', ghActiveSub !== 'bookings');
+        $('ghExpensesView')?.classList.toggle('hidden', ghActiveSub !== 'expenses');
+        $('ghSettingsView')?.classList.toggle('hidden', ghActiveSub !== 'settings');
+      }
+      $('ghSubTabs')?.querySelectorAll('[data-gh-tab]').forEach((b) => b.addEventListener('click', () => setGhSub(b.dataset.ghTab)));
+      async function refreshGuesthouse() {
+        if (!isCurrentDirector() || !state.live) return;
+        try {
+          ghCache = await apiCall('admin_getGuesthouseDashboard');
+          renderGuesthouse();
+        } catch (e) { console.warn('gh load:', e.message); }
+      }
+      function renderGuesthouse() {
+        $('tabBtnGuesthouse')?.classList.toggle('hidden', !isCurrentDirector());
+        if (!isCurrentDirector() || !ghCache) return;
+        const s = ghCache.summary || {};
+        if ($('ghKpiStrip')) {
+          $('ghKpiStrip').innerHTML =
+            '<div class="prj-kpi-card" style="border-top-color:#0f766e;"><strong>' + toFa(s.active_count || 0) + ' رزرو</strong><span>تایید نهایی • ' + toFa(s.dg_guest_count || 0) + ' مهمان مدیرکل</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:' + ((s.pending_approval || 0) > 0 ? '#d97706' : '#64748b') + ';"><strong>' + toFa(s.pending_approval || 0) + ' مورد</strong><span>در انتظار تایید</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:#059669;"><strong>' + fmtToman(s.revenue_paid || 0) + '</strong><span>درآمد وصول‌شده • طلب: ' + fmtToman(s.revenue_pending || 0) + '</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:#dc2626;"><strong>' + fmtToman(s.total_expenses || 0) + '</strong><span>جمع هزینه‌های مهمانسرا</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:' + ((s.net_balance || 0) >= 0 ? '#0284c7' : '#b91c1c') + ';"><strong>' + fmtToman(s.net_balance || 0) + '</strong><span>تراز خالص (وصولی منهای هزینه)</span></div>';
+        }
+        const calEl = $('ghCalendarGrid');
+        if (calEl) {
+          const badge = (st) => st === 'booked' ? '<span style="color:#b91c1c;font-weight:800;">🔴 رزرو</span>' : (st === 'pending' ? '<span style="color:#b45309;font-weight:700;">🟡 انتظار</span>' : '<span style="color:#15803d;">🟢 آزاد</span>');
+          calEl.innerHTML = (ghCache.calendar || []).map((d) =>
+            '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:.71rem;line-height:1.6;">' +
+            '<div dir="ltr" style="font-weight:800;color:#0f2f4f;text-align:center;border-bottom:1px dashed #e2e8f0;margin-bottom:3px;">' + toFa(esc(d.date_jalali.slice(5))) + '</div>' +
+            '<div>و۲: ' + badge(d.u2) + '</div><div>و۵: ' + badge(d.u5) + '</div></div>'
+          ).join('');
+        }
+        if ($('ghBookingsBody')) {
+          const rows = ghCache.bookings || [];
+          $('ghBookingsBody').innerHTML = rows.length ? rows.map((b) => {
+            const stCls = b.status === 'تایید نهایی' ? 'pill-ok' : (/رد|لغو/.test(b.status) ? 'pill-danger' : 'pill-warn');
+            return '<tr>' +
+              '<td><div dir="ltr" style="font-weight:800;">' + esc(b.booking_id) + '</div><span class="pill pill-info" style="font-size:.68rem;">واحد ' + toFa(esc(b.unit_no)) + '</span></td>' +
+              '<td><strong>' + esc(b.guest_name) + '</strong>' + (b.is_dg_guest ? ' <span class="pill pill-ok" style="font-size:.65rem;">⭐ مهمان مدیرکل</span>' : '') + '<div class="muted" style="font-size:.72rem;">' + esc(b.guest_org_role || '') + (b.guest_mobile ? (' • ' + toFa(esc(b.guest_mobile))) : '') + '</div></td>' +
+              '<td style="font-size:.78rem;">' + toFa(esc(b.checkin_jalali)) + ' تا ' + toFa(esc(b.checkout_jalali)) + '<div class="muted" style="font-size:.7rem;">' + toFa(b.nights || 1) + ' شب • ' + toFa(b.guest_count || 1) + ' نفر</div></td>' +
+              '<td style="font-size:.78rem;">' + (b.is_dg_guest ? '<strong style="color:#15803d;">رایگان</strong>' : ('<strong>' + fmtToman(b.total_fee) + '</strong>')) + '<div class="muted" style="font-size:.69rem;">' + esc(b.payment_status || '') + '</div></td>' +
+              '<td style="font-size:.73rem;"><span class="pill ' + stCls + '">' + esc(b.status) + '</span><div class="muted" style="margin-top:2px;">توسعه: ' + esc(b.hr_director_approved || 'در انتظار') + ' | رئیس: ' + esc(b.boss_approved || 'در انتظار') + '</div>' + (b.location_sent ? '<div style="color:#15803d;font-size:.68rem;">📍 لوکیشن ارسال شد</div>' : '') + '</td>' +
+              '<td style="white-space:nowrap;">' +
+                (b.status === 'در انتظار تایید مدیر توسعه منابع' ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'hr\',\'approve\')">✅ توسعه</button> ' : '') +
+                ((b.status === 'در انتظار تایید رئیس' || b.status === 'در انتظار تایید مدیر توسعه منابع') ? '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.7rem;background:#0f766e;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'approve\')">✅ نهایی+لوکیشن</button> ' : '') +
+                (b.status === 'تایید نهایی' && b.guest_bale_chat_id ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;" onclick="window.__ghSendLoc(\'' + esc(b.booking_id) + '\')">📍</button> ' : '') +
+                (b.status !== 'رد شده' && b.status !== 'لغو شده' && b.status !== 'تکمیل شده' ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;color:#b91c1c;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'reject\')">❌</button>' : '') +
+              '</td></tr>';
+          }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center; padding:18px;">رزروی ثبت نشده است.</td></tr>';
+        }
+        const byCat = s.expenses_by_category || {};
+        const maxC = Math.max(1, ...Object.values(byCat).map((v) => Number(v) || 0));
+        if ($('ghExpenseChart')) {
+          $('ghExpenseChart').innerHTML = Object.keys(byCat).map((cat) => {
+            const val = Number(byCat[cat]) || 0;
+            const pct = Math.round((val / maxC) * 100);
+            return '<div style="font-size:.78rem;"><div style="display:flex;justify-content:space-between;"><span>' + esc(cat) + '</span><strong>' + fmtToman(val) + '</strong></div><div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:2px;"><div style="height:100%;width:' + pct + '%;background:#d97706;"></div></div></div>';
+          }).join('');
+        }
+        if ($('ghExpensesBody')) {
+          const exps = ghCache.expenses || [];
+          $('ghExpensesBody').innerHTML = exps.length ? exps.map((e) =>
+            '<tr><td dir="ltr">' + esc(e.expense_id) + '</td><td>' + toFa(esc(e.expense_date_jalali)) + '</td><td>' + esc(e.unit_no === 'مشترک' ? 'مشترک' : ('واحد ' + e.unit_no)) + '</td><td>' + esc(e.category) + '</td><td><strong>' + fmtToman(e.amount) + '</strong></td><td>' + esc(e.description || '—') + '</td><td><button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;color:#b91c1c;" onclick="window.__ghDelExp(\'' + esc(e.expense_id) + '\')">🗑</button></td></tr>'
+          ).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;">هزینه‌ای ثبت نشده است.</td></tr>';
+        }
+        const st = ghCache.settings || {};
+        if ($('ghSetHrChat')) $('ghSetHrChat').value = st.hr_director_chat_id || '';
+        if ($('ghSetChannel')) $('ghSetChannel').value = st.channel_id || '';
+        if ($('ghSetRate2')) $('ghSetRate2').value = st.default_rate_2 || 0;
+        if ($('ghSetRate5')) $('ghSetRate5').value = st.default_rate_5 || 0;
+        if ($('ghSetLat')) $('ghSetLat').value = st.lat || '';
+        if ($('ghSetLng')) $('ghSetLng').value = st.lng || '';
+        if ($('ghSetMapUrl')) $('ghSetMapUrl').value = st.map_url || '';
+        if ($('ghSetAddr')) $('ghSetAddr').value = st.address_text || '';
+        if ($('ghSetNote')) $('ghSetNote').value = st.checkin_note || '';
+      }
+      window.__ghDecide = async (id, stage, dec) => {
+        try { await apiCall('admin_decideGuesthouseBooking', { booking_id: id, stage, decision: dec }); await refreshGuesthouse(); }
+        catch (e) { alert('خطا: ' + e.message); }
+      };
+      window.__ghSendLoc = async (id) => {
+        try { await apiCall('admin_sendGuesthouseLocation', { booking_id: id }); alert('📍 لوکیشن ارسال شد.'); await refreshGuesthouse(); }
+        catch (e) { alert('خطا: ' + e.message); }
+      };
+      window.__ghDelExp = async (id) => {
+        if (!confirm('این هزینه حذف شود؟')) return;
+        try { await apiCall('admin_deleteGuesthouseExpense', { expense_id: id }); await refreshGuesthouse(); }
+        catch (e) { alert('خطا: ' + e.message); }
+      };
+      $('btnGhRefresh')?.addEventListener('click', refreshGuesthouse);
+      $('btnGhNewBooking')?.addEventListener('click', () => {
+        $('ghBookingForm')?.reset();
+        $('ghBkId').value = '';
+        if ($('ghBkRate')) $('ghBkRate').disabled = false;
+        if ($('ghBkTotal')) $('ghBkTotal').disabled = false;
+        $('ghBookingModal')?.classList.remove('hidden');
+      });
+      $('btnCloseGhBkModal')?.addEventListener('click', () => $('ghBookingModal')?.classList.add('hidden'));
+      $('ghBkIsDg')?.addEventListener('change', () => {
+        const isDg = $('ghBkIsDg').checked;
+        if ($('ghBkRate')) { $('ghBkRate').value = isDg ? '0' : $('ghBkRate').value; $('ghBkRate').disabled = isDg; }
+        if ($('ghBkTotal')) { $('ghBkTotal').value = isDg ? '0' : $('ghBkTotal').value; $('ghBkTotal').disabled = isDg; }
+        if ($('ghBkPay')) $('ghBkPay').value = isDg ? 'رایگان (مهمان مدیرکل)' : 'در انتظار پرداخت';
+      });
+      $('ghBookingForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('admin_upsertGuesthouseBooking', {
+            booking_id: $('ghBkId').value.trim(),
+            unit_no: $('ghBkUnit').value,
+            guest_count: Number($('ghBkCount').value) || 1,
+            checkin_jalali: $('ghBkCheckin').value.trim(),
+            checkout_jalali: $('ghBkCheckout').value.trim(),
+            guest_name: $('ghBkName').value.trim(),
+            guest_org_role: $('ghBkOrg').value.trim(),
+            guest_mobile: $('ghBkMobile').value.trim(),
+            guest_national_id: $('ghBkNid').value.trim(),
+            is_dg_guest: Boolean($('ghBkIsDg').checked),
+            nightly_rate: $('ghBkRate').value,
+            total_fee: $('ghBkTotal').value,
+            payment_status: $('ghBkPay').value,
+            instant_approve: Boolean($('ghBkInstant').checked),
+          });
+          $('ghBookingModal')?.classList.add('hidden');
+          await refreshGuesthouse();
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      $('ghExpenseForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('admin_addGuesthouseExpense', {
+            expense_date_jalali: $('ghExpDate').value.trim(),
+            unit_no: $('ghExpUnit').value,
+            category: $('ghExpCat').value,
+            amount: Number($('ghExpAmt').value) || 0,
+            description: $('ghExpDesc').value.trim(),
+          });
+          $('ghExpenseForm').reset();
+          await refreshGuesthouse();
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      $('ghSettingsForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('admin_saveGuesthouseSettings', {
+            hr_director_chat_id: $('ghSetHrChat').value.trim(),
+            channel_id: $('ghSetChannel').value.trim(),
+            default_rate_2: Number($('ghSetRate2').value) || 0,
+            default_rate_5: Number($('ghSetRate5').value) || 0,
+            lat: $('ghSetLat').value.trim(),
+            lng: $('ghSetLng').value.trim(),
+            map_url: $('ghSetMapUrl').value.trim(),
+            address_text: $('ghSetAddr').value.trim(),
+            checkin_note: $('ghSetNote').value.trim(),
+          });
+          alert('✅ تنظیمات محرمانه مهمانسرا ذخیره شد.');
+          await refreshGuesthouse();
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      $('btnGhPublishChannel')?.addEventListener('click', async () => {
+        if (!confirm('آیا پست دکمه تقویم/رزرو مهمانسرا (بدون هیچ نام یا لوکیشنی) در کانال بله منتشر شود؟')) return;
+        try {
+          const r = await apiCall('admin_publishGuesthouseChannelPost', { channel_id: $('ghSetChannel').value.trim() });
+          alert('✅ پست رزرو مهمانسرا در کانال ' + (r.channel || '') + ' منتشر شد.');
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      $('tabBtnGuesthouse')?.addEventListener('click', () => { if (!ghCache) refreshGuesthouse(); });
+
       function renderArchive() {
         const body = $('archiveBody');
         if (!body) return;
@@ -8271,6 +8575,7 @@
             }).join('')
           : '<tr><td colspan="7" class="muted">دستورکار بازی با این فیلتر وجود ندارد.</td></tr>';
 
+        $('tabBtnGuesthouse')?.classList.toggle('hidden', !isCurrentDirector());
         renderFollowup();
         if (!arcLoadedOnce && state.live) refreshArchiveRegister(false);
         else renderArchiveRegister();
@@ -11982,7 +12287,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v157</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v158</span>
   </footer>
 </body>
 </html>
