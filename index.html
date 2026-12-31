@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://tapi.bale.ai; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.liara.run http://localhost:* http://127.0.0.1:*; base-uri 'self'; form-action 'self'" />
+  <style>.skip-link{position:fixed;top:-60px;right:12px;z-index:9999;background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;transition:top .15s}.skip-link:focus{top:12px;outline:3px solid #f59e0b}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -600,6 +602,8 @@
   </style>
 </head>
 <body class="is-locked">
+  <a href="#mainWorkspace" class="skip-link">رفتن به محتوای اصلی</a>
+  <div id="a11yExecLiveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-brand">
@@ -1112,6 +1116,7 @@
             <option value="send_doc">ارسال سند</option>
             <option value="login">ورود</option>
             <option value="auth_denied">تلاش غیرمجاز</option>
+            <option value="ai_measure">سنجش دقت AI</option>
           </select>
         </div>
         <div style="overflow-x:auto;">
@@ -5056,7 +5061,7 @@
         const btn = $('btnSaveLegal');
         btn.disabled = true;
         try {
-          await apiCall('admin_upsertLegalCase', payload);
+          await apiCall('admin_upsertLegalCase', { ...payload, ai_measure: consumeAiMeasure('legal_case') });
           $('lgCaseId').value = '';
           $('legalCaseForm').reset();
           $('legalCaseForm').classList.add('hidden');
@@ -5181,6 +5186,31 @@
       });
 
       // --- ضبط صوتی و تحلیل هوشمند گزارش برای پروژه و پرونده حقوقی ---
+
+      window.__aiPrefillSnap = {};
+      function captureAiPrefill(key, aiUsed, fieldIds) {
+        const snap = {};
+        fieldIds.forEach((id) => { const el = $(id); if (el) snap[id] = String(el.value || '').trim(); });
+        window.__aiPrefillSnap[key] = { ai_used: Boolean(aiUsed), snap };
+      }
+      function consumeAiMeasure(key) {
+        const rec = window.__aiPrefillSnap && window.__aiPrefillSnap[key];
+        if (!rec) return undefined;
+        delete window.__aiPrefillSnap[key];
+        const ids = Object.keys(rec.snap || {});
+        let edited = 0;
+        ids.forEach((id) => {
+          const el = $(id);
+          const cur = el ? String(el.value || '').trim() : '';
+          if (cur !== rec.snap[id]) edited++;
+        });
+        return { ai_used: rec.ai_used, fields_total: ids.length, fields_edited: edited };
+      }
+      function announceA11y(msg) {
+        const el = $('a11yExecLiveStatus');
+        if (el) el.textContent = String(msg || '');
+      }
+
       const __voiceSessions = {};
       function formatAiReasonFa(reason) {
         const r = String(reason || '').trim();
@@ -5334,6 +5364,8 @@
               ? ' | در صورت نیاز نهاد/مخاطب را دستی تکمیل کنید.'
               : '';
             hint.textContent = modeLabel + (parts.length ? ' — ' + parts.join(' | ') : '') + missingNote;
+            captureAiPrefill('project', res && res.ai_used, ['paOrigin','paAgency','paContact','paOutcomeStatus','paSummary','paOutcome','paStatus','paPct','paNextDate']);
+            announceA11y(hint.textContent);
           }
           if (nextBox) {
             const steps = Array.isArray(p.next_steps) ? p.next_steps : [];
@@ -5413,6 +5445,8 @@
               ? '✅ همه فیلدهای پرونده با تحلیل هوشمند پر شد'
               : '✅ فیلدهای پرونده با تحلیل رسمی محلی پر شد (علت نبود AI: ' + formatAiReasonFa(res && res.ai_reason) + ')';
             hint.textContent = modeLabel + (parts.length ? ' — ' + parts.join(' | ') : '') + ' | لطفاً بررسی و ذخیره کنید.';
+            captureAiPrefill('legal_case', res && res.ai_used, ['lgCaseNo','lgPartyRole','lgClaimType','lgCity','lgSubject','lgCounterparty','lgCourt','lgStage','lgPriority','lgDeadline','lgDeadlineType','lgStatus','lgRuling']);
+            announceA11y(hint.textContent);
           }
           if (nextBox) {
             const steps = Array.isArray(p.next_steps) ? p.next_steps : [];
@@ -5472,6 +5506,8 @@
               ? '✅ تحلیل هوشمند حقوقی انجام شد'
               : '✅ تحلیل رسمی محلی حقوقی انجام شد (علت نبود AI: ' + formatAiReasonFa(res && res.ai_reason) + ')';
             hint.textContent = modeLabel + (parts.length ? ' — ' + parts.join(' | ') : '') + ' | لطفاً بررسی و ثبت کنید.';
+            captureAiPrefill('legal_event', res && res.ai_used, ['leDate','leSubType','leRefNo','leAgency','leSummary','leOutcome','leNextDeadline']);
+            announceA11y(hint.textContent);
           }
           if (nextBox) {
             const steps = Array.isArray(p.next_steps) ? p.next_steps : [];
@@ -5559,6 +5595,7 @@
             summary: $('leSummary').value.trim(),
             outcome: $('leOutcome').value.trim(),
             attachment: att || undefined,
+            ai_measure: consumeAiMeasure('legal_event'),
           });
           hint.textContent = `✅ ثبت شد — مرحله جدید: ${res.new_stage || '—'}` + (res.next_deadline_jalali ? ` | موعد بعدی: ${toFa(res.next_deadline_jalali)}` : '');
           $('legalEventForm').reset();
@@ -6828,6 +6865,7 @@
             letter_no: $('paLetterNo').value.trim(),
             directive_id: $('paDirId').value.trim(),
             close_directive: $('paCloseDir').checked,
+            ai_measure: consumeAiMeasure('project'),
           });
           try { state.data.Projects = await apiCall('admin_listProjects'); renderAll(); } catch (e) {}
           window.__openProjectActions(paCurrentId);
@@ -8355,6 +8393,7 @@
         login: ['ورود', '#ecfeff', '#155e75'],
         auth_denied: ['تلاش غیرمجاز', '#fecaca', '#7f1d1d'],
         ai_check: ['بررسی AI', '#f3e8ff', '#6b21a8'],
+        ai_measure: ['سنجش AI', '#ecfdf5', '#065f46'],
       };
       const AUDIT_TYPE_LABELS = {
         legal: 'حقوقی', project: 'پروژه', directive: 'دستورکار', meeting: 'جلسات',
@@ -8385,6 +8424,7 @@
               ['مشاهده سند حقوقی', s.legal_views || 0, '#6d28d9'],
               ['حذف‌ها', s.deletes || 0, '#b91c1c'],
               ['تلاش‌های غیرمجاز', s.auth_denied || 0, '#991b1b'],
+              ['پذیرش خروجی AI', s.ai_acceptance_pct !== null && s.ai_acceptance_pct !== undefined ? (s.ai_acceptance_pct + '٪') : '—', '#065f46'],
             ].map(([lbl, val, col]) =>
               '<div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:8px 10px;">' +
               '<div class="muted" style="font-size:0.74rem;">' + esc(lbl) + '</div>' +
@@ -8439,7 +8479,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v138</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v139</span>
   </footer>
 </body>
 </html>
