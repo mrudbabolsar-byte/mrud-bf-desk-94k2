@@ -1722,7 +1722,11 @@
             </div>
             <div class="pf-field" style="margin-top:8px;"><label for="ghSetMapUrl" style="min-height:auto;">لینک نقشه (نشان / بلد / گوگل)</label><input id="ghSetMapUrl" dir="ltr" placeholder="https://nshn.ir/..." /></div>
             <div class="pf-field" style="margin-top:8px;"><label for="ghSetAddr" style="min-height:auto;">آدرس متنی (فقط پس از تایید نهایی ارسال می‌شود)</label><input id="ghSetAddr" placeholder="بابلسر، ..." /></div>
-            <div class="pf-field" style="margin-top:8px;"><label for="ghSetNote" style="min-height:auto;">نکات تحویل کلید / ساعت ورود و خروج</label><input id="ghSetNote" placeholder="ساعت تحویل ۱۴:۰۰ — خروج ۱۲:۰۰" /></div>
+            <div class="pf-grid-2" style="margin-top:8px;">
+              <div class="pf-field"><label for="ghSetCheckinTime">ساعت تحویل (ورود مهمان)</label><input id="ghSetCheckinTime" dir="ltr" placeholder="14:00" value="14:00" /></div>
+              <div class="pf-field"><label for="ghSetCheckoutTime">ساعت تحویل کلید (خروج مهمان)</label><input id="ghSetCheckoutTime" dir="ltr" placeholder="12:00" value="12:00" /></div>
+            </div>
+            <div class="pf-field" style="margin-top:8px;"><label for="ghSetNote" style="min-height:auto;">نکات تکمیلی تحویل کلید / اقامت</label><input id="ghSetNote" placeholder="همراه داشتن کارت شناسایی الزامی است" /></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
               <button type="submit" class="btn btn-primary" style="background:#0f2f4f;">💾 ذخیره تنظیمات</button>
               <button type="button" class="btn btn-primary" id="btnGhPublishChannel" style="background:#0f766e; border-color:#0f766e;">📢 انتشار دکمه ثبت درخواست رزرو (@Guesthouse_bot) در کانال</button>
@@ -1751,8 +1755,9 @@
           <div class="field"><label for="ghBkNid">کد ملی (محرمانه)</label><input id="ghBkNid" dir="ltr" /></div>
           <div class="field full" style="background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:8px 11px;">
             <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-weight:800; color:#166534;">
-              <input type="checkbox" id="ghBkIsDg" style="width:auto;" /> ⭐ مهمان مدیرکل (بدون هزینه / رایگان)
+              <input type="checkbox" id="ghBkIsDg" style="width:auto;" /> ⭐ مهمان مدیرکل (بدون هزینه و بدون سقف ۳ شبانه‌روز)
             </label>
+            <div class="muted" style="font-size:0.74rem; margin-top:3px;">سقف رزرو برای سایر مهمانان: حداکثر ۳ روز و شب</div>
           </div>
           <div class="field"><label for="ghBkRate">نرخ شبانه (تومان)</label><input id="ghBkRate" type="number" min="0" dir="ltr" placeholder="0" /></div>
           <div class="field"><label for="ghBkTotal">مبلغ کل (تومان)</label><input id="ghBkTotal" type="number" min="0" dir="ltr" placeholder="خودکار" /></div>
@@ -8330,6 +8335,8 @@
         if ($('ghSetLng')) $('ghSetLng').value = st.lng || '';
         if ($('ghSetMapUrl')) $('ghSetMapUrl').value = st.map_url || '';
         if ($('ghSetAddr')) $('ghSetAddr').value = st.address_text || '';
+        if ($('ghSetCheckinTime')) $('ghSetCheckinTime').value = st.checkin_time || '14:00';
+        if ($('ghSetCheckoutTime')) $('ghSetCheckoutTime').value = st.checkout_time || '12:00';
         if ($('ghSetNote')) $('ghSetNote').value = st.checkin_note || '';
       }
       window.__ghDecide = async (id, stage, dec, assignUnit) => {
@@ -8460,6 +8467,8 @@
             lng: $('ghSetLng').value.trim(),
             map_url: $('ghSetMapUrl').value.trim(),
             address_text: $('ghSetAddr').value.trim(),
+            checkin_time: ($('ghSetCheckinTime')?.value || '14:00').trim(),
+            checkout_time: ($('ghSetCheckoutTime')?.value || '12:00').trim(),
             checkin_note: $('ghSetNote').value.trim(),
           });
           alert('✅ تنظیمات محرمانه مهمانسرا ذخیره شد.');
@@ -12395,7 +12404,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v162</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v163</span>
   </footer>
 </body>
 </html>
