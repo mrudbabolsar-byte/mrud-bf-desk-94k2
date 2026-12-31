@@ -1677,7 +1677,8 @@
             <div id="ghBotStatusBanner" style="background:#fffbeb; border:1px solid #fcd34d; border-radius:9px; padding:8px 11px; font-size:0.79rem; color:#92400e; margin-bottom:10px;">🤖 ربات اختصاصی مهمانسرا: <strong dir="ltr">@Guesthouse_bot</strong></div>
             <div class="pf-grid-2">
               <div class="pf-field"><label for="ghSetBotUser">نام کاربری ربات اختصاصی مهمانسرا</label><input id="ghSetBotUser" dir="ltr" placeholder="Guesthouse_bot" /></div>
-              <div class="pf-field"><label for="ghSetHrChat">چت‌آیدی بله مدیر توسعه منابع استان</label><input id="ghSetHrChat" dir="ltr" placeholder="مثال: 123456789" /></div>
+              <div class="pf-field"><label for="ghSetHrPhone">موبایل مدیر توسعه منابع استان (اتصال خودکار با /bind)</label><input id="ghSetHrPhone" dir="ltr" placeholder="0911..." /></div>
+              <div class="pf-field"><label for="ghSetHrChat">چت‌آیدی بله مدیر توسعه منابع (خودکار پر می‌شود)</label><input id="ghSetHrChat" dir="ltr" placeholder="مثال: 123456789" /></div>
               <div class="pf-field"><label for="ghSetChannel">کانال بله جهت انتشار دکمه رزرو (اختیاری)</label><input id="ghSetChannel" dir="ltr" placeholder="@mrud_babolsar یا کانال مهمانسرا" /></div>
               <div class="pf-field"><label for="ghSetRate2">نرخ شبانه پیش‌فرض واحد ۲ (تومان)</label><input id="ghSetRate2" type="number" min="0" dir="ltr" placeholder="0" /></div>
               <div class="pf-field"><label for="ghSetRate5">نرخ شبانه پیش‌فرض واحد ۵ (تومان)</label><input id="ghSetRate5" type="number" min="0" dir="ltr" placeholder="0" /></div>
@@ -8278,6 +8279,7 @@
             ? ('✅ ربات اختصاصی <strong dir="ltr">@' + esc(st.bot_username || 'Guesthouse_bot') + '</strong> متصل و کاملاً مجزا از ربات مراجعین است.')
             : ('⚠️ ربات اختصاصی <strong dir="ltr">@' + esc(st.bot_username || 'Guesthouse_bot') + '</strong> تنظیم شده؛ برای فعال‌سازی کامل، کلید <code>GH_BOT_TOKEN</code> را در Script Properties ثبت و <code>installGuesthouseBotPollingTrigger</code> را یک‌بار اجرا کنید.');
         }
+        if ($('ghSetHrPhone')) $('ghSetHrPhone').value = st.hr_director_phone || '';
         if ($('ghSetHrChat')) $('ghSetHrChat').value = st.hr_director_chat_id || '';
         if ($('ghSetChannel')) $('ghSetChannel').value = st.channel_id || '';
         if ($('ghSetRate2')) $('ghSetRate2').value = st.default_rate_2 || 0;
@@ -8358,6 +8360,7 @@
         try {
           await apiCall('admin_saveGuesthouseSettings', {
             bot_username: ($('ghSetBotUser')?.value || 'Guesthouse_bot').trim(),
+            hr_director_phone: ($('ghSetHrPhone')?.value || '').trim(),
             hr_director_chat_id: $('ghSetHrChat').value.trim(),
             channel_id: $('ghSetChannel').value.trim(),
             default_rate_2: Number($('ghSetRate2').value) || 0,
@@ -12301,7 +12304,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v160</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v161</span>
   </footer>
 </body>
 </html>
