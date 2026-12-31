@@ -895,9 +895,34 @@
             <label for="dirCycle">دوره پیگیری خودکار (روز)</label>
             <input id="dirCycle" type="number" min="1" value="2" />
           </div>
+          <div class="field">
+            <label for="dirType">نوع دستورکار</label>
+            <select id="dirType">
+              <option value="special">🤝 دستورکار ویژه و مشترک (خارج از خدمات/پروژه/حقوقی)</option>
+              <option value="project">🏗 دستورکار اقدام پروژه (PRJ-)</option>
+              <option value="legal">⚖️ دستورکار اقدام حقوقی (LEG-)</option>
+              <option value="service_exception">⚠️ مداخله استثنایی خدمت (SLA / شکایت / تصمیم خاص)</option>
+            </select>
+          </div>
+          <div class="field" id="dirDomainWrap">
+            <label for="dirDomainTag">حوزه موضوعی (ویژه و مشترک)</label>
+            <select id="dirDomainTag">
+              <option value="">عمومی / ترکیبی</option>
+              <option value="شورای مسکن و جلسات">شورای مسکن و جلسات</option>
+              <option value="بازرسی و نظارت ویژه">بازرسی و نظارت ویژه</option>
+              <option value="هماهنگی اداری - مالی">هماهنگی اداری - مالی</option>
+              <option value="مکاتبات فراسازمانی">مکاتبات فراسازمانی</option>
+              <option value="گزارش‌دهی مدیریتی">گزارش‌دهی مدیریتی</option>
+            </select>
+          </div>
           <div class="field" id="dirLinkedRefWrap">
-            <label for="dirLinkedRef">کد پروژه یا پرونده مرتبط (اختیاری)</label>
-            <input id="dirLinkedRef" dir="ltr" placeholder="PRJ-1405-01 یا LEG-..." />
+            <label for="dirLinkedRef">کد پروژه / پرونده / خدمت مرتبط</label>
+            <input id="dirLinkedRef" dir="ltr" placeholder="PRJ-1405-01 یا LEG-... یا ED-..." />
+          </div>
+          <div class="field full" id="dirCollabWrap" style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:10px;">
+            <strong style="font-size:0.82rem; color:#0c4a6e;">🤝 همکاران مشارک (الگوی مسئول اصلی + همکاران هم‌افزا با ریز-اقدام مستقل — اختیاری)</strong>
+            <div class="muted" style="font-size:0.74rem; margin:2px 0 8px;">مسئول اصلی در بالا انتخاب می‌شود؛ برای همکاری چندکارشناسه، تیک همکاران مورد نظر را بزنید و سهم اقدام هرکدام را مشخص کنید.</div>
+            <div id="dirCollabBox" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:6px;"></div>
           </div>
           <div class="field full" style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:10px;">
             <label for="dirSpawnType" style="font-weight:700; color:#0f2f4f;">ایجاد همزمان پروژه یا پرونده حقوقی جدید از دل این دستورکار (اختیاری)</label>
@@ -991,12 +1016,19 @@
             <button type="button" class="btn btn-outline" style="padding:5px 11px; font-size:0.8rem;" onclick="window.__openFullTab('archive')">بایگانی</button>
           </div>
         </div>
+        <div id="dirFilterBar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" data-dirfilter="" style="padding:4px 11px; font-size:0.78rem;">همه</button>
+          <button type="button" class="btn btn-outline" data-dirfilter="special" style="padding:4px 11px; font-size:0.78rem;">🤝 ویژه و مشترک</button>
+          <button type="button" class="btn btn-outline" data-dirfilter="project" style="padding:4px 11px; font-size:0.78rem;">🏗 پروژه‌ها</button>
+          <button type="button" class="btn btn-outline" data-dirfilter="legal" style="padding:4px 11px; font-size:0.78rem;">⚖️ حقوقی</button>
+          <button type="button" class="btn btn-outline" data-dirfilter="service_exception" style="padding:4px 11px; font-size:0.78rem;">⚠️ مداخله استثنایی خدمات</button>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
-              <tr><th>کد</th><th>عنوان</th><th>شاخه</th><th>اولویت</th><th>مسئول</th><th>مهلت</th><th>وضعیت</th><th>نامه ابلاغ</th></tr>
+              <tr><th>کد / نوع</th><th>عنوان و ارتباط</th><th>اولویت</th><th>مسئول اصلی / همکاران</th><th>مهلت</th><th>وضعیت</th><th>عملیات</th></tr>
             </thead>
-            <tbody id="directivesBody"><tr><td colspan="8" class="muted">موردی ثبت نشده است.</td></tr></tbody>
+            <tbody id="directivesBody"><tr><td colspan="7" class="muted">موردی ثبت نشده است.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1672,6 +1704,71 @@
         </form>
 
         <div id="pbTimeline" style="max-height:42vh; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Modal ساختار شکست کار (WBS)، اقدامات روتین و پیشنهاد اقدام بعدی هوشمند -->
+    <div id="projectWbsModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:115; overflow-y:auto;">
+      <div class="card" style="max-width:920px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; border-bottom:1px solid var(--line); padding-bottom:10px;">
+          <div>
+            <h2 id="wbsModalTitle" style="margin:0; font-size:1.05rem; color:#0f2f4f;">🧩 ساختار شکست کار (WBS) و برنامه روتین</h2>
+            <div id="wbsModalSub" class="muted" style="font-size:0.8rem; margin-top:2px;"></div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-director" id="btnWbsAiSuggest" style="padding:5px 12px; font-size:0.8rem;">✨ پیشنهاد اقدام بعدی (هوشمند)</button>
+            <button type="button" class="btn btn-outline" id="btnCloseWbsModal" style="padding:5px 11px; font-size:0.8rem;">بستن</button>
+          </div>
+        </div>
+
+        <div id="wbsSummaryBar" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="flex:1; min-width:220px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; margin-bottom:4px;">
+              <span>پیشرفت فیزیکی وزنی محاسبه‌شده از WBS</span>
+              <span id="wbsComputedPctLbl" style="color:#0f766e;">۰٪</span>
+            </div>
+            <div style="height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden;"><div id="wbsComputedBar" style="height:100%; width:0%; background:#0f766e; transition:width .2s;"></div></div>
+          </div>
+          <div id="wbsWeightBadge" class="pill pill-info" style="font-size:0.78rem;">مجموع وزن‌ها: ۱۰۰٪</div>
+        </div>
+
+        <div id="wbsAiBox" class="hidden" style="background:#eef2ff; border:1px solid #c7d2fe; border-right:4px solid #4338ca; border-radius:10px; padding:12px 14px; margin-bottom:12px; font-size:0.82rem; line-height:1.75;"></div>
+
+        <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:10px;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+            <thead>
+              <tr style="background:#f8fafc;">
+                <th style="width:58px;">کد</th>
+                <th style="min-width:210px;">شرح مرحله / فعالیت</th>
+                <th style="width:82px;">وزن (٪)</th>
+                <th style="width:92px;">پیشرفت (٪)</th>
+                <th style="width:128px;">وضعیت</th>
+                <th style="width:74px; text-align:center;">روتین</th>
+                <th style="width:52px; text-align:center;">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="wbsRowsBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-outline" id="btnWbsAddRow" style="font-size:0.8rem;">+ افزودن ردیف جدید (بهینه‌سازی WBS)</button>
+          <button type="button" class="btn btn-primary" id="btnSaveWbs" style="background:#0f766e;">💾 ذخیره و به‌روزرسانی خودکار درصد پیشرفت پروژه</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal مدیریت ریز-اقدام‌های همکاران مشارک در دستورکار ویژه و مشترک -->
+    <div id="dirSubtasksModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; padding:18px; z-index:116; overflow-y:auto;">
+      <div class="card" style="max-width:620px; width:100%; max-height:90vh; overflow-y:auto; margin:0; padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; border-bottom:1px solid var(--line); padding-bottom:8px;">
+          <div>
+            <h2 id="dstModalTitle" style="margin:0; font-size:1rem; color:#0f2f4f;">🤝 ریز-اقدام‌های دستورکار مشترک</h2>
+            <div id="dstModalSub" class="muted" style="font-size:0.78rem;"></div>
+          </div>
+          <button type="button" class="btn btn-outline" id="btnCloseDstModal" style="padding:4px 10px;">بستن</button>
+        </div>
+        <div id="dstList"></div>
       </div>
     </div>
 
@@ -2777,8 +2874,9 @@
           <input id="paLetterNo" dir="ltr" placeholder="اختیاری" />
         </div>
         <div class="field">
-          <label for="paDirId">دستورکار مرتبط</label>
-          <input id="paDirId" dir="ltr" placeholder="DIR-... (اختیاری)" />
+          <label for="paDirSelect">دستورکار باز متصل</label>
+          <select id="paDirSelect"><option value="">— بدون دستورکار متصل —</option></select>
+          <input id="paDirId" type="hidden" />
         </div>
         <div class="field" style="justify-content:end;">
           <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.82rem;">
@@ -3011,6 +3109,15 @@
         <div class="field full">
           <label for="leOutcome" id="leOutcomeLabel">نتیجه / دستور بعدی</label>
           <input id="leOutcome" placeholder="مثال: تجدید وقت شد / ثبت در ثنا انجام شد / خلع ید اجرا شد" />
+        </div>
+        <div class="field">
+          <label for="leDirSelect">دستورکار باز متصل (اختیاری)</label>
+          <select id="leDirSelect"><option value="">— بدون دستورکار متصل —</option></select>
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.8rem;">
+            <input type="checkbox" id="leCloseDir" style="width:auto;" /> بستن دستورکار مرتبط پس از ثبت
+          </label>
         </div>
         <div class="field full">
           <label for="leFile">📎 پیوست محرمانه (PDF لایحه/رای/صورتجلسه یا تصویر — اختیاری، تا ۸ مگابایت)</label>
@@ -3785,6 +3892,7 @@
             <div class="focus-stat ${urgentCnt ? 'is-danger' : ''}"><strong>${toFa(urgentCnt)}</strong><span>فوری / نزدیک موعد</span></div>
             ${finPendingForMe.length ? `<div class="focus-stat is-warn" style="cursor:pointer;" onclick="window.__filterProjectsFinanceOnly()"><strong>${toFa(finPendingForMe.length)}</strong><span>💼 منتظر اقدام مالی</span></div>` : ''}
             ${finWarnForSup.length ? `<div class="focus-stat is-warn" style="cursor:pointer;" onclick="window.__openFullTab('projects')"><strong>${toFa(finWarnForSup.length)}</strong><span>💰 هشدار/پیگیری مالی</span></div>` : ''}
+            ${((state.data.Directives || []).filter((d) => !isClosedStatus('directive', d.status) && d.is_collab_for_me && (!d.my_subtask || d.my_subtask.status !== 'انجام شده')).length) ? `<div class="focus-stat is-warn" style="cursor:pointer;" onclick="window.__openMySharedDirectives()"><strong>${toFa((state.data.Directives || []).filter((d) => !isClosedStatus('directive', d.status) && d.is_collab_for_me && (!d.my_subtask || d.my_subtask.status !== 'انجام شده')).length)}</strong><span>🤝 مشارکت در دستورکار مشترک</span></div>` : ''}
             ${projOpen.length ? `<div class="focus-stat" style="cursor:pointer;" onclick="window.__openFullTab('projects')"><strong>${toFa(projOpen.length)}</strong><span>🏗 ${mySidFocus === 'STF-05' ? 'پروژه‌ها (رصد مالی)' : 'پروژه‌های من'}</span></div>` : ''}
             <div class="focus-stat"><strong>${toFa(collectArchiveItems().length)}</strong><span>انجام‌شده در بایگانی</span></div>
           `;
@@ -3955,11 +4063,14 @@
               ['STF-01', 'STF-06'].includes(String(sess.staff_id || '').toUpperCase())
                 ? apiCall('admin_listLegalCases', { include_closed: true })
                 : Promise.resolve([]),
+              apiCall('admin_listDirectives'),
             ]);
             const q = settledStaff[0].status === 'fulfilled' ? settledStaff[0].value : null;
             const projList = settledStaff[1].status === 'fulfilled' && Array.isArray(settledStaff[1].value) ? settledStaff[1].value : null;
             const legalList = settledStaff[2].status === 'fulfilled' && Array.isArray(settledStaff[2].value) ? settledStaff[2].value : null;
+            const dirListStaff = settledStaff[3].status === 'fulfilled' && Array.isArray(settledStaff[3].value) ? settledStaff[3].value : null;
             if (legalList) state.data.Legal_Cases = legalList;
+            if (dirListStaff) state.data.Directives = dirListStaff;
             if (q && Array.isArray(q.items)) {
               state.data.Requests = q.items
                 .filter((x) => x.ref_type === 'request')
@@ -4331,6 +4442,243 @@
       $('dirSpawnType')?.addEventListener('change', syncDirSpawnUi);
       syncDirSpawnUi();
 
+      function syncDirTypeUi() {
+        const dt = ($('dirType')?.value || 'special');
+        $('dirDomainWrap')?.classList.toggle('hidden', dt !== 'special');
+        $('dirCollabWrap')?.classList.toggle('hidden', dt !== 'special');
+        const refLbl = document.querySelector('label[for="dirLinkedRef"]');
+        if (refLbl) {
+          refLbl.textContent = dt === 'project' ? 'کد پروژه (PRJ-)' : (dt === 'legal' ? 'کد پرونده حقوقی (LEG-)' : (dt === 'service_exception' ? 'کد درخواست خدمت (ED-)' : 'کد مرتبط (اختیاری)'));
+        }
+      }
+      $('dirType')?.addEventListener('change', syncDirTypeUi);
+      syncDirTypeUi();
+
+      function renderDirCollabCheckboxes() {
+        const box = $('dirCollabBox');
+        if (!box) return;
+        const leadId = String($('dirStaff')?.value || '').toUpperCase();
+        const prevChecked = {};
+        box.querySelectorAll('input[data-collab-cb]:checked').forEach((cb) => {
+          const inp = box.querySelector('input[data-collab-task="' + cb.dataset.collabCb + '"]');
+          prevChecked[cb.dataset.collabCb] = inp ? inp.value : '';
+        });
+        const list = (state.data.Staff_KPI || []).filter((s) => s.staff_id && s.staff_id !== 'STF-00' && String(s.staff_id).toUpperCase() !== leadId);
+        if (!list.length) {
+          box.innerHTML = '<div class="muted" style="font-size:0.78rem;">ابتدا فهرست همکاران بارگذاری شود.</div>';
+          return;
+        }
+        box.innerHTML = list.map((s) => {
+          const sid = String(s.staff_id).toUpperCase();
+          const on = Object.prototype.hasOwnProperty.call(prevChecked, sid);
+          return '<div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:6px 8px;">' +
+            '<label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">' +
+              '<input type="checkbox" data-collab-cb="' + esc(sid) + '" style="width:auto;" ' + (on ? 'checked' : '') + ' /> ' +
+              esc(s.full_name) + ' <span class="muted" style="font-weight:400;">(' + esc(sid) + ')</span>' +
+            '</label>' +
+            '<input data-collab-task="' + esc(sid) + '" class="' + (on ? '' : 'hidden') + '" style="margin-top:5px; font-size:0.75rem; padding:5px 7px;" placeholder="سهم اقدام این همکار..." value="' + esc(prevChecked[sid] || '') + '" />' +
+          '</div>';
+        }).join('');
+        box.querySelectorAll('input[data-collab-cb]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const inp = box.querySelector('input[data-collab-task="' + cb.dataset.collabCb + '"]');
+            if (inp) inp.classList.toggle('hidden', !cb.checked);
+          });
+        });
+      }
+      $('dirStaff')?.addEventListener('change', renderDirCollabCheckboxes);
+
+      window.__dirTypeFilter = '';
+      document.querySelectorAll('#dirFilterBar [data-dirfilter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          window.__dirTypeFilter = btn.dataset.dirfilter || '';
+          document.querySelectorAll('#dirFilterBar [data-dirfilter]').forEach((b) => {
+            b.className = b === btn ? 'btn btn-primary' : 'btn btn-outline';
+          });
+          renderAll();
+        });
+      });
+
+      window.__issueLinkedDirective = (kind, refId, refTitle, ownerSid) => {
+        window.__openFullTab('directives');
+        if ($('dirType')) $('dirType').value = kind;
+        syncDirTypeUi();
+        if ($('dirLinkedRef')) $('dirLinkedRef').value = refId;
+        if ($('dirSpawnType')) $('dirSpawnType').value = '';
+        syncDirSpawnUi();
+        if ($('dirStaff') && ownerSid) $('dirStaff').value = ownerSid;
+        if ($('dirTitle')) $('dirTitle').value = (kind === 'legal' ? 'پیگیری پرونده حقوقی: ' : 'اقدام پروژه: ') + refTitle;
+        $('directiveForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('dirTitle')?.focus();
+      };
+
+      window.__openDirSubtasks = (dirId) => {
+        const d = (state.data.Directives || []).find((x) => x.directive_id === dirId);
+        if (!d) return;
+        $('dstModalTitle').textContent = '🤝 ریز-اقدام‌های ' + d.directive_id;
+        $('dstModalSub').textContent = (d.title || '') + ' | مسئول اصلی: ' + (d.assigned_staff_name || '');
+        const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const isDirOrLead = isCurrentDirector() || String(d.assigned_staff_id || '').toUpperCase() === mySid;
+        const subs = Array.isArray(d.subtasks) ? d.subtasks : [];
+        $('dstList').innerHTML = subs.length
+          ? subs.map((st) => {
+              const isDone = st.status === 'انجام شده';
+              const canToggle = isDirOrLead || String(st.staff_id || '').toUpperCase() === mySid;
+              return '<div style="border:1px solid ' + (isDone ? '#bbf7d0' : '#cbd5e1') + '; border-right:4px solid ' + (isDone ? '#15803d' : '#0284c7') + '; border-radius:10px; padding:10px 12px; margin-bottom:8px; background:' + (isDone ? '#f0fdf4' : '#fff') + ';">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                  '<div><strong>' + esc(st.staff_name || st.staff_id) + '</strong> <span class="muted" style="font-size:0.74rem;">(' + esc(st.staff_id) + ')</span><div style="font-size:0.83rem; margin-top:2px;">' + esc(st.title || '') + '</div>' + (st.note ? '<div class="muted" style="font-size:0.75rem; margin-top:2px;">یادداشت: ' + esc(st.note) + '</div>' : '') + '</div>' +
+                  (canToggle
+                    ? '<button type="button" class="btn ' + (isDone ? 'btn-outline' : 'btn-primary') + '" style="padding:4px 10px; font-size:0.78rem;' + (isDone ? '' : ' background:#15803d;') + '" onclick="window.__toggleDirSubtask(\'' + esc(d.directive_id) + '\',\'' + esc(st.id) + '\',\'' + (isDone ? 'باز' : 'انجام شده') + '\')">' + (isDone ? '↩ بازگردانی' : '✅ انجام شد') + '</button>'
+                    : '<span class="pill ' + (isDone ? 'pill-ok' : 'pill-warn') + '">' + esc(st.status) + '</span>') +
+                '</div>' +
+              '</div>';
+            }).join('')
+          : '<div class="muted">ریز-اقدامی ثبت نشده است.</div>';
+        $('dirSubtasksModal')?.classList.remove('hidden');
+      };
+      $('btnCloseDstModal')?.addEventListener('click', () => $('dirSubtasksModal')?.classList.add('hidden'));
+
+      window.__openMySharedDirectives = () => {
+        const shared = (state.data.Directives || []).filter((d) => !isClosedStatus('directive', d.status) && d.is_collab_for_me);
+        if (!shared.length) return alert('در حال حاضر دستورکار مشترکی با مشارکت شما باز نیست.');
+        $('dstModalTitle').textContent = '🤝 دستورکارهای ویژه و مشترک من';
+        $('dstModalSub').textContent = 'فقط سهم اقدام اختصاص‌یافته به شما قابل تکمیل است.';
+        $('dstList').innerHTML = shared.map((d) => {
+          const st = d.my_subtask || {};
+          const isDone = st.status === 'انجام شده';
+          return '<div style="border:1px solid ' + (isDone ? '#bbf7d0' : '#bae6fd') + '; border-right:4px solid ' + (isDone ? '#15803d' : '#0284c7') + '; border-radius:10px; padding:10px 12px; margin-bottom:8px; background:' + (isDone ? '#f0fdf4' : '#fff') + ';">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+              '<div><strong>' + esc(d.title) + '</strong> <span class="muted" style="font-size:0.74rem;">(' + esc(d.directive_id) + ' | مسئول اصلی: ' + esc(d.assigned_staff_name || '') + ')</span><div style="font-size:0.83rem; margin-top:3px;">📌 سهم شما: ' + esc(st.title || d.title) + '</div><div class="muted" style="font-size:0.74rem; margin-top:2px;">مهلت: ' + toFa(esc(d.deadline_jalali || '—')) + '</div></div>' +
+              '<button type="button" class="btn ' + (isDone ? 'btn-outline' : 'btn-primary') + '" style="padding:5px 11px; font-size:0.78rem;' + (isDone ? '' : ' background:#15803d;') + '" onclick="window.__toggleDirSubtask(\'' + esc(d.directive_id) + '\',\'' + esc(st.id || '') + '\',\'' + (isDone ? 'باز' : 'انجام شده') + '\')">' + (isDone ? '↩ بازگردانی' : '✅ انجام سهم من') + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        $('dirSubtasksModal')?.classList.remove('hidden');
+      };
+
+      window.__toggleDirSubtask = async (dirId, subId, nextSt) => {
+        let note = '';
+        if (nextSt === 'انجام شده') {
+          const inp = prompt('توضیح کوتاه انجام سهم شما (اختیاری):', '');
+          if (inp === null) return;
+          note = String(inp || '').trim();
+        }
+        if (!state.live) return alert('ثبت وضعیت ریز-اقدام نیاز به اتصال آنلاین دارد.');
+        try {
+          await apiCall('admin_updateDirectiveSubtask', { directive_id: dirId, subtask_id: subId, status: nextSt, note });
+          state.data.Directives = (await apiCall('admin_listDirectives')) || [];
+          renderAll();
+          window.__openDirSubtasks(dirId);
+        } catch (err) { alert(err.message); }
+      };
+
+      // ================= ساختار شکست کار (WBS) و پیشنهاد اقدام بعدی هوشمند =================
+      let currentWbsProjectId = '';
+      let currentWbsItems = [];
+      function recalcWbsLive() {
+        let wSum = 0, weighted = 0;
+        currentWbsItems.forEach((it) => {
+          const w = Math.max(0, Number(it.weight_pct) || 0);
+          const pr = Math.max(0, Math.min(100, Number(it.progress_pct) || 0));
+          wSum += w;
+          weighted += w * pr;
+        });
+        const pct = wSum > 0 ? Math.max(0, Math.min(100, Math.round(weighted / wSum))) : 0;
+        if ($('wbsComputedPctLbl')) $('wbsComputedPctLbl').textContent = toFa(pct) + '٪';
+        if ($('wbsComputedBar')) $('wbsComputedBar').style.width = pct + '%';
+        if ($('wbsWeightBadge')) {
+          $('wbsWeightBadge').textContent = 'مجموع وزن‌ها: ' + toFa(Math.round(wSum * 10) / 10) + '٪';
+          $('wbsWeightBadge').className = 'pill ' + (Math.abs(wSum - 100) < 0.5 ? 'pill-ok' : 'pill-warn');
+        }
+      }
+      function renderWbsRows() {
+        const tb = $('wbsRowsBody');
+        if (!tb) return;
+        tb.innerHTML = currentWbsItems.map((it, idx) =>
+          '<tr>' +
+            '<td><input data-wbs-i="' + idx + '" data-wbs-k="phase_code" value="' + esc(it.phase_code || ('W' + (idx + 1))) + '" dir="ltr" style="padding:4px 6px; font-size:0.76rem; width:50px;" /></td>' +
+            '<td><input data-wbs-i="' + idx + '" data-wbs-k="title" value="' + esc(it.title || '') + '" style="padding:5px 7px; font-size:0.79rem;" /></td>' +
+            '<td><input type="number" min="0" max="100" step="0.5" data-wbs-i="' + idx + '" data-wbs-k="weight_pct" value="' + esc(it.weight_pct || 0) + '" dir="ltr" style="padding:5px 6px; font-size:0.78rem;" /></td>' +
+            '<td><input type="number" min="0" max="100" step="1" data-wbs-i="' + idx + '" data-wbs-k="progress_pct" value="' + esc(it.progress_pct || 0) + '" dir="ltr" style="padding:5px 6px; font-size:0.78rem;" /></td>' +
+            '<td><select data-wbs-i="' + idx + '" data-wbs-k="status" style="padding:5px 6px; font-size:0.76rem;">' +
+              ['شروع نشده', 'در حال انجام', 'متوقف', 'تکمیل شده'].map((s) => '<option value="' + s + '" ' + (it.status === s ? 'selected' : '') + '>' + s + '</option>').join('') +
+            '</select></td>' +
+            '<td style="text-align:center;"><input type="checkbox" data-wbs-i="' + idx + '" data-wbs-k="is_routine" ' + (it.is_routine ? 'checked' : '') + ' style="width:auto;" /></td>' +
+            '<td style="text-align:center;"><button type="button" class="btn btn-outline" data-wbs-del="' + idx + '" style="padding:2px 7px; font-size:0.72rem; color:#b91c1c;">🗑</button></td>' +
+          '</tr>'
+        ).join('');
+        tb.querySelectorAll('[data-wbs-i]').forEach((el) => {
+          el.addEventListener('input', () => {
+            const i = Number(el.dataset.wbsI), k = el.dataset.wbsK;
+            currentWbsItems[i][k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' ? Number(el.value) || 0 : el.value);
+            recalcWbsLive();
+          });
+          el.addEventListener('change', () => {
+            const i = Number(el.dataset.wbsI), k = el.dataset.wbsK;
+            currentWbsItems[i][k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' ? Number(el.value) || 0 : el.value);
+            recalcWbsLive();
+          });
+        });
+        tb.querySelectorAll('[data-wbs-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentWbsItems.splice(Number(btn.dataset.wbsDel), 1);
+            renderWbsRows();
+            recalcWbsLive();
+          });
+        });
+        recalcWbsLive();
+      }
+      window.__openProjectWbs = async (pid) => {
+        if (!state.live) return alert('مدیریت ساختار شکست کار (WBS) نیاز به اتصال آنلاین دارد.');
+        currentWbsProjectId = pid;
+        const p = (state.data.Projects || []).find((x) => x.project_id === pid) || { project_id: pid };
+        $('wbsModalTitle').textContent = '🧩 ساختار شکست کار — ' + (p.title || pid);
+        $('wbsModalSub').textContent = pid + ' | ' + (p.city || '') + ' | پیشرفت فعلی: ' + toFa(p.progress_pct || 0) + '٪';
+        $('wbsAiBox')?.classList.add('hidden');
+        $('wbsRowsBody').innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center; padding:16px;">در حال بارگذاری ساختار شکست...</td></tr>';
+        $('projectWbsModal')?.classList.remove('hidden');
+        try {
+          const res = await apiCall('admin_getProjectWbs', { project_id: pid });
+          currentWbsItems = Array.isArray(res.items) ? res.items : [];
+          renderWbsRows();
+        } catch (err) {
+          $('wbsRowsBody').innerHTML = '<tr><td colspan="7" style="color:#b91c1c; padding:12px;">' + esc(err.message) + '</td></tr>';
+        }
+      };
+      $('btnCloseWbsModal')?.addEventListener('click', () => $('projectWbsModal')?.classList.add('hidden'));
+      $('btnWbsAddRow')?.addEventListener('click', () => {
+        currentWbsItems.push({ phase_code: 'W' + (currentWbsItems.length + 1), title: '', weight_pct: 5, progress_pct: 0, status: 'شروع نشده', is_routine: true });
+        renderWbsRows();
+      });
+      $('btnSaveWbs')?.addEventListener('click', async () => {
+        const btn = $('btnSaveWbs');
+        btn.disabled = true;
+        try {
+          const res = await apiCall('admin_saveProjectWbs', { project_id: currentWbsProjectId, items: currentWbsItems });
+          state.data.Projects = (await apiCall('admin_listProjects')) || state.data.Projects || [];
+          renderAll();
+          $('wbsModalSub').textContent = currentWbsProjectId + ' | پیشرفت وزنی جدید: ' + toFa(res.weighted_progress_pct || 0) + '٪';
+          alert('✅ ساختار شکست کار ذخیره و پیشرفت پروژه به‌طور خودکار روی ' + toFa(res.weighted_progress_pct || 0) + '٪ تنظیم شد.');
+        } catch (err) { alert(err.message); }
+        finally { btn.disabled = false; }
+      });
+      $('btnWbsAiSuggest')?.addEventListener('click', async () => {
+        const box = $('wbsAiBox'), btn = $('btnWbsAiSuggest');
+        if (!box) return;
+        box.classList.remove('hidden');
+        box.textContent = '⏳ در حال تحلیل ساختار شکست، برنامه روتین و وضعیت مالی برای پیشنهاد اقدام بعدی...';
+        btn.disabled = true;
+        try {
+          const r = await apiCall('admin_suggestProjectNextAction', { project_id: currentWbsProjectId });
+          box.innerHTML =
+            '<div><strong>✨ اقدام بعدی پیشنهادی:</strong> ' + esc(r.priority_action || '') + (r.suggested_wbs_code ? ' <span class="pill pill-info" style="font-size:0.7rem;">' + esc(r.suggested_wbs_code) + '</span>' : '') + '</div>' +
+            (r.reason ? '<div style="margin-top:4px;"><strong>دلیل:</strong> ' + esc(r.reason) + '</div>' : '') +
+            (r.optimization_tip ? '<div style="margin-top:4px; color:#3730a3;"><strong>پیشنهاد بهینه‌سازی WBS:</strong> ' + esc(r.optimization_tip) + '</div>' : '') +
+            ((r.routine_due && r.routine_due.length) ? '<div style="margin-top:6px;"><strong>📅 اقدامات روتین و پیگیری‌های موعدرسیده:</strong><ul style="margin:3px 0 0; padding-right:18px;">' + r.routine_due.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '');
+        } catch (err) { box.textContent = 'خطا: ' + err.message; }
+        finally { btn.disabled = false; }
+      });
+
       $('directiveForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const staffId = $('dirStaff').value;
@@ -4357,6 +4705,13 @@
           deadline_jalali: $('dirDeadline').value.trim(),
           followup_cycle_days: Number($('dirCycle').value) || 2,
           linked_ref_id: spawnType ? '' : ($('dirLinkedRef')?.value || '').trim().toUpperCase(),
+          directive_type: ($('dirType')?.value || 'special'),
+          domain_tag: ($('dirDomainTag')?.value || ''),
+          collaborators: Array.from(document.querySelectorAll('#dirCollabBox input[data-collab-cb]:checked')).map((cb) => {
+            const sid = cb.dataset.collabCb;
+            const inp = document.querySelector('#dirCollabBox input[data-collab-task="' + sid + '"]');
+            return { staff_id: sid, task_title: inp ? inp.value.trim() : '' };
+          }),
           spawn_type: spawnType,
           spawn_meta: spawnMeta,
           description: $('dirDesc').value.trim(),
@@ -4401,6 +4756,8 @@
         }
         $('directiveForm').reset();
         syncDirSpawnUi();
+        syncDirTypeUi();
+        renderDirCollabCheckboxes();
         renderAll();
       });
 
@@ -5596,6 +5953,7 @@
                 <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                   <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="window.__openLegalActions('${esc(c.case_id)}')">⚖️ رویداد / 🎙 صوتی</button>
                   <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="window.__openItemOfficialReport('legal','${esc(c.case_id)}')">📄 گزارش</button>
+                  ${isCurrentDirector() ? `<button type="button" class="btn btn-director" style="padding:5px 9px; font-size:0.76rem;" onclick="window.__issueLinkedDirective('legal','${esc(c.case_id)}',${esc(JSON.stringify(c.subject || ''))},'STF-01')">📌 دستورکار</button>` : ''}
                   <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.78rem;" onclick="window.__editLegalCase('${esc(c.case_id)}')">✏️ ویرایش</button>
                   <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.78rem; color:#b91c1c; border-color:#fecaca;" onclick="window.__deleteLegalCase('${esc(c.case_id)}')">🗑 حذف</button>
                 </div>
@@ -5772,6 +6130,13 @@
         if ($('leVoiceHint')) $('leVoiceHint').textContent = '🔒 اطلاعات هویتی، کلاسه و نام طرف دعوا پیش از تحلیل هوشمند پالایش می‌شود و بدون تایید شما ذخیره نمی‌گردد.';
         if ($('leNextStepsBox')) { $('leNextStepsBox').classList.add('hidden'); $('leNextStepsBox').innerHTML = ''; }
         setLeTab('hearing');
+        const leDs = $('leDirSelect');
+        if (leDs) {
+          const openForLeg = (state.data.Directives || []).filter((d) => !isClosedStatus('directive', d.status) && (String(d.linked_ref_id || '').toUpperCase() === caseId || String(d.progress_note || '').includes(caseId)));
+          leDs.innerHTML = '<option value="">— بدون دستورکار متصل —</option>' + openForLeg.map((d) => '<option value="' + esc(d.directive_id) + '">' + esc(d.directive_id) + ' — ' + esc(String(d.title || '').slice(0, 48)) + '</option>').join('');
+          if ($('leCloseDir')) $('leCloseDir').checked = false;
+          leDs.onchange = () => { if (leDs.value && $('leCloseDir')) $('leCloseDir').checked = true; };
+        }
         $('legalEventModal')?.classList.remove('hidden');
         await loadLeTimeline(caseId);
       };
@@ -6254,6 +6619,8 @@
             auto_appeal_20d: __leKind === 'ruling' ? $('leAppeal20').checked : false,
             summary: $('leSummary').value.trim(),
             outcome: $('leOutcome').value.trim(),
+            directive_id: ($('leDirSelect')?.value || '').trim(),
+            close_directive: Boolean($('leCloseDir')?.checked && $('leDirSelect')?.value),
             attachment: att || undefined,
             ai_measure: consumeAiMeasure('legal_event'),
           });
@@ -6611,6 +6978,7 @@
           .join('');
         $('dirStaff').innerHTML = staffOpts || '<option value="">— ابتدا پشتیبان را بارگذاری کنید —</option>';
         $('lvStaff').innerHTML = staffOpts || '<option value="">— ابتدا پشتیبان را بارگذاری کنید —</option>';
+        if (typeof renderDirCollabCheckboxes === 'function') renderDirCollabCheckboxes();
 
         $('leaveBody').innerHTML = openLeaves.length
           ? openLeaves.map((l) => `
@@ -6626,23 +6994,52 @@
               </tr>`).join('')
           : '<tr><td colspan="8" class="muted">مرخصی یا مأموریت فعالی ثبت نشده است.</td></tr>';
 
-        // Directives table (فقط دستورکارهای باز — انجام‌شده‌ها به تب بایگانی منتقل می‌شوند)
-        $('directivesBody').innerHTML = openDirs.length
-          ? openDirs.map((d) => `
+        // Directives table (تفکیک نوع دستورکار: ویژه و مشترک / پروژه / حقوقی / مداخله استثنایی خدمات)
+        const dirTypeMeta = {
+          special: { lbl: '🤝 ویژه و مشترک', cls: 'pill-info' },
+          project: { lbl: '🏗 پروژه', cls: 'pill-ok' },
+          legal: { lbl: '⚖️ حقوقی', cls: 'pill-danger' },
+          service_exception: { lbl: '⚠️ استثنای خدمت', cls: 'pill-warn' },
+        };
+        const activeDirFilter = window.__dirTypeFilter || '';
+        const filteredDirs = openDirs.filter((d) => {
+          const dt = d.directive_type || 'special';
+          return !activeDirFilter || dt === activeDirFilter;
+        });
+        $('directivesBody').innerHTML = filteredDirs.length
+          ? filteredDirs.map((d) => {
+              const dt = d.directive_type || 'special';
+              const meta = dirTypeMeta[dt] || dirTypeMeta.special;
+              const subs = Array.isArray(d.subtasks) ? d.subtasks : [];
+              const doneSub = subs.filter((x) => x.status === 'انجام شده').length;
+              return `
               <tr>
-                <td dir="ltr"><strong>${esc(d.directive_id)}</strong></td>
-                <td>${esc(d.title)}</td>
-                <td><span class="pill pill-info">${esc(d.work_track)}</span></td>
+                <td>
+                  <div dir="ltr"><strong>${esc(d.directive_id)}</strong></div>
+                  <span class="pill ${meta.cls}" style="font-size:0.68rem; margin-top:2px;">${meta.lbl}</span>
+                </td>
+                <td>
+                  <div style="font-weight:600;">${esc(d.title)}</div>
+                  <div class="muted" style="font-size:0.72rem; margin-top:2px;">
+                    ${d.linked_ref_id ? `<span dir="ltr" style="font-weight:700; color:#0f2f4f;">${esc(d.linked_ref_id)}</span>` : ''}
+                    ${d.domain_tag ? `<span>${d.linked_ref_id ? ' • ' : ''}${esc(d.domain_tag)}</span>` : ''}
+                  </div>
+                </td>
                 <td><span class="pill ${['بحرانی','فوری'].includes(d.priority) ? 'pill-danger' : 'pill-warn'}">${esc(d.priority)}</span></td>
-                <td>${esc(d.assigned_staff_name)}</td>
+                <td>
+                  <div><strong>${esc(d.assigned_staff_name)}</strong></div>
+                  ${subs.length ? `<div style="margin-top:3px;"><span class="pill" style="background:#e0f2fe; color:#0c4a6e; font-size:0.68rem;">همکاران: ${toFa(doneSub)} از ${toFa(subs.length)} انجام</span></div>` : ''}
+                </td>
                 <td>${toFa(esc(d.deadline_jalali || '—'))}</td>
                 <td>${esc(d.status)}</td>
                 <td style="white-space:nowrap;">
+                  ${subs.length ? `<button type="button" class="btn btn-primary" style="padding:3px 8px;font-size:0.74rem;background:#0c4a6e;" onclick="window.__openDirSubtasks('${esc(d.directive_id)}')">🤝 ریز-اقدام</button>` : ''}
                   <button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="window.__openItemOfficialReport('directive','${esc(d.directive_id)}')">📄 گزارش</button>
                   ${d.suggested_letter ? `<button type="button" class="btn btn-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="window.__copyLetter(${esc(JSON.stringify(d.suggested_letter))})">کپی نامه</button>` : ''}
                 </td>
-              </tr>`).join('')
-          : '<tr><td colspan="8" class="muted">دستورکار بازی وجود ندارد (انجام‌شده‌ها در تب «بایگانی و مختومه‌ها» هستند).</td></tr>';
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="7" class="muted">دستورکار بازی با این فیلتر وجود ندارد.</td></tr>';
 
         renderFollowup();
         renderArchive();
@@ -7132,8 +7529,10 @@
         if (!isFin && (Number(p.progress_pct) || 0) >= 100) {
           items.push('<button type="button" class="is-done" data-pm-act="done">✅ تایید اتمام پروژه</button>');
         }
+        if (!isFin) items.push('<button type="button" class="is-primary" data-pm-act="wbs">🧩 ساختار شکست و پیشرفت (WBS)</button>');
         items.push('<button type="button" class="is-primary" data-pm-act="finance">' + (isNhm ? '🏘 آورده، تسهیلات و متقاضیان' : (isFin ? '💰 ثبت / پاسخ مالی' : '💰 وضعیت مالی پروژه')) + '</button>');
         items.push('<button type="button" data-pm-act="report">📄 گزارش رسمی هوشمند</button>');
+        if (isCurrentDirector()) items.push('<button type="button" data-pm-act="directive">📌 صدور دستورکار اقدام</button>');
         if (!isFin) {
           items.push('<div class="dd-sep"></div>');
           items.push('<button type="button" data-pm-act="action">🎙 ثبت اقدام / صوتی</button>');
@@ -7147,6 +7546,8 @@
             const act = b.dataset.pmAct;
             closeProjMenu();
             if (act === 'done') window.__quickDone('project', pid);
+            else if (act === 'wbs') window.__openProjectWbs(pid);
+            else if (act === 'directive') window.__issueLinkedDirective('project', pid, p.title || '', p.assigned_staff_id || '');
             else if (act === 'finance') window.__openProjectFinance(pid);
             else if (act === 'report') window.__openItemOfficialReport('project', pid);
             else if (act === 'action') window.__openProjectActions(pid);
@@ -7943,6 +8344,7 @@
                   { label: 'عقب‌افتاده', value: Number(s.overdue_directives) || 0, color: '#dc2626' },
                   { label: 'انجام‌شده', value: Number(s.done_directives) || 0, color: '#16a34a' },
                 ], 'دستورکار')}
+                ${ch.directives_by_type ? `<div class="muted" style="font-size:0.7rem; margin-top:6px; text-align:center;">ویژه و مشترک: <strong>${toFa(ch.directives_by_type.special || 0)}</strong> | پروژه: <strong>${toFa(ch.directives_by_type.project || 0)}</strong> | حقوقی: <strong>${toFa(ch.directives_by_type.legal || 0)}</strong> | استثنای خدمت: <strong>${toFa(ch.directives_by_type.service_exception || 0)}</strong></div>` : ''}
               </div>
             </div>
             <div class="rpt-grid-2">
@@ -8449,6 +8851,12 @@
         $('paDirId').value = '';
         $('paStatus').value = '';
         $('paCloseDir').checked = false;
+        const paDs = $('paDirSelect');
+        if (paDs) {
+          const openForPrj = (state.data.Directives || []).filter((d) => !isClosedStatus('directive', d.status) && (String(d.linked_ref_id || '').toUpperCase() === pid || String(d.progress_note || '').includes(pid)));
+          paDs.innerHTML = '<option value="">— بدون دستورکار متصل —</option>' + openForPrj.map((d) => '<option value="' + esc(d.directive_id) + '">' + esc(d.directive_id) + ' — ' + esc(String(d.title || '').slice(0, 48)) + '</option>').join('');
+          paDs.onchange = () => { $('paDirId').value = paDs.value; if (paDs.value) $('paCloseDir').checked = true; };
+        }
         if ($('paVoiceText')) $('paVoiceText').value = '';
         if ($('paVoiceHint')) $('paVoiceHint').textContent = '🔒 پیش از تحلیل هوشمند، اطلاعات شخصی و محرمانه پالایش می‌شود و بدون تایید شما چیزی ذخیره نمی‌گردد.';
         if ($('paNextStepsBox')) { $('paNextStepsBox').classList.add('hidden'); $('paNextStepsBox').innerHTML = ''; }
@@ -10100,7 +10508,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v147</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v148</span>
   </footer>
 </body>
 </html>
