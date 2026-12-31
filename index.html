@@ -1504,11 +1504,12 @@
           </div>
         </div>
         <div id="pendingProjectsBanner" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-right:4px solid #d97706; border-radius:12px; padding:12px 14px; margin-bottom:12px;"></div>
+        <div id="projFinanceSummaryStrip" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:8px; margin-bottom:12px;"></div>
         <div id="aiProjectAdvisorBox" class="hidden" style="background:#f8fafc; border:1px solid var(--line); border-right:4px solid var(--director); border-radius:12px; padding:12px 14px; margin-bottom:12px; line-height:1.9; white-space:pre-line; font-size:0.89rem;"></div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
-              <tr><th>کد</th><th>عنوان</th><th>شهر</th><th>مسئول</th><th>پیشرفت</th><th>چراغ وضعیت</th><th>گلوگاه اصلی</th><th>آخرین پیگیری</th><th>اقدام</th></tr>
+              <tr><th>کد</th><th>عنوان</th><th>شهر</th><th>مسئول</th><th>پیشرفت</th><th>وضعیت مالی</th><th>چراغ وضعیت</th><th>گلوگاه اصلی</th><th>آخرین پیگیری</th><th>اقدام</th></tr>
             </thead>
             <tbody id="projectsBody"><tr><td colspan="9" class="muted">پروژه‌ای ثبت نشده است.</td></tr></tbody>
           </table>
@@ -1624,6 +1625,161 @@
         </form>
 
         <div id="pbTimeline" style="max-height:42vh; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Modal وضعیت مالی پروژه و تعامل ناظر ↔ امور مالی / کمیته برنامه‌ریزی -->
+    <div id="projectFinanceModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:114; overflow-y:auto;">
+      <div class="card" style="max-width:860px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px; border-bottom:1px solid var(--line); padding-bottom:10px;">
+          <div>
+            <h2 id="pfModalTitle" style="margin:0; font-size:1.05rem;">💰 وضعیت مالی پروژه</h2>
+            <div id="pfModalSub" class="muted" style="font-size:0.82rem; margin-top:2px;"></div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="btnPfOpenBank" style="padding:4px 10px; font-size:0.8rem;">📁 اسناد / بانک پروژه</button>
+            <button type="button" class="btn btn-outline" id="btnClosePfModal" style="padding:4px 10px;">بستن</button>
+          </div>
+        </div>
+
+        <div id="pfWarningBox" class="hidden" style="border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.84rem; font-weight:700;"></div>
+        <div id="pfKpiGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-bottom:12px;"></div>
+        <div id="pfBarsBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:14px;"></div>
+
+        <!-- نمای فقط‌خواندنی شناسنامه مالی برای ناظران پروژه -->
+        <div id="pfReadOnlyCard" class="hidden" style="background:#fff; border:1px solid #e2e8f0; border-right:4px solid #0f766e; border-radius:10px; padding:12px; margin-bottom:14px; font-size:0.84rem;"></div>
+
+        <!-- فرم ۱: ویرایش اطلاعات مالی و پاسخ (مخصوص STF-05 امور مالی، STF-06 جانشین و STF-00 رئیس) -->
+        <form id="pfEditForm" class="form-grid hidden" style="background:#f0fdf4; border:1px solid #bbf7d0; border-right:4px solid #065f46; border-radius:12px; padding:13px; margin-bottom:14px;">
+          <div class="field full" style="display:flex; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="color:#065f46; font-size:0.9rem;">💼 ثبت و به‌روزرسانی اطلاعات مالی (امور مالی و کمیته برنامه‌ریزی)</strong>
+            <span class="pill" style="background:#dcfce7; color:#166534; font-size:0.72rem;">واحد مبالغ: میلیون تومان</span>
+          </div>
+          <div id="pfLastReqAlert" class="field full hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:8px 10px; font-size:0.82rem; color:#92400e;"></div>
+          <div class="field">
+            <label for="pfContractNo">شماره قرارداد</label>
+            <input id="pfContractNo" dir="ltr" placeholder="مثال: 1405/2345" />
+          </div>
+          <div class="field">
+            <label for="pfContractDate">تاریخ قرارداد (شمسی)</label>
+            <input id="pfContractDate" dir="ltr" placeholder="1405/03/15" />
+          </div>
+          <div class="field">
+            <label for="pfContractAmt">مبلغ اولیه قرارداد (میلیون تومان)</label>
+            <input id="pfContractAmt" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            <small id="pfContractAmtHint" class="muted" style="font-size:0.72rem;"></small>
+          </div>
+          <div class="field">
+            <label for="pfSuppAmt">الحاقیه / تعدیل (میلیون تومان)</label>
+            <input id="pfSuppAmt" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            <small id="pfSuppAmtHint" class="muted" style="font-size:0.72rem;"></small>
+          </div>
+          <div class="field">
+            <label for="pfCreditRow">کد ردیف اعتباری</label>
+            <input id="pfCreditRow" dir="ltr" placeholder="مثال: 1304012001" />
+          </div>
+          <div class="field">
+            <label for="pfCreditSource">محل اعتبار</label>
+            <select id="pfCreditSource">
+              <option value="شهرستانی (کمیته برنامه‌ریزی)">شهرستانی (کمیته برنامه‌ریزی)</option>
+              <option value="استانی">استانی</option>
+              <option value="ملی">ملی</option>
+              <option value="نهضت ملی / صندوق ملی مسکن">نهضت ملی / صندوق ملی مسکن</option>
+              <option value="منابع داخلی">منابع داخلی</option>
+              <option value="سایر">سایر</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pfFiscalYear">سال مالی</label>
+            <input id="pfFiscalYear" dir="ltr" placeholder="1405" />
+          </div>
+          <div class="field">
+            <label for="pfApproved">اعتبار مصوب (میلیون تومان)</label>
+            <input id="pfApproved" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            <small id="pfApprovedHint" class="muted" style="font-size:0.72rem;"></small>
+          </div>
+          <div class="field">
+            <label for="pfAllocated">اعتبار تخصیص‌یافته (میلیون تومان)</label>
+            <input id="pfAllocated" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            <small id="pfAllocatedHint" class="muted" style="font-size:0.72rem;"></small>
+          </div>
+          <div class="field">
+            <label for="pfPaid">پرداخت‌شده / عملکرد مالی (میلیون تومان)</label>
+            <input id="pfPaid" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            <small id="pfPaidHint" class="muted" style="font-size:0.72rem;"></small>
+          </div>
+          <div class="field">
+            <label for="pfPendingInv">صورت‌وضعیت در جریان (میلیون تومان)</label>
+            <input id="pfPendingInv" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="pfInvoiceNo">شماره آخرین صورت‌وضعیت / سند</label>
+            <input id="pfInvoiceNo" dir="ltr" placeholder="مثال: ص.و ۴ — 1405/09/12" />
+          </div>
+          <div class="field">
+            <label for="pfStatus">وضعیت مالی</label>
+            <select id="pfStatus">
+              <option value="بدون مشکل">بدون مشکل</option>
+              <option value="نیازمند تخصیص">نیازمند تخصیص</option>
+              <option value="صورت‌وضعیت در جریان">صورت‌وضعیت در جریان</option>
+              <option value="تامین اعتبار محدود">تامین اعتبار محدود</option>
+              <option value="منتظر ابلاغ ردیف">منتظر ابلاغ ردیف</option>
+              <option value="تسویه شده">تسویه شده</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pfFollowupDate">موعد پیگیری مالی بعدی (شمسی)</label>
+            <input id="pfFollowupDate" dir="ltr" placeholder="1405/10/25" />
+          </div>
+          <div class="field full">
+            <label for="pfReply">پاسخ / نتیجه اقدام امور مالی و کمیته برنامه‌ریزی (به ناظر اطلاع‌رسانی می‌شود)</label>
+            <textarea id="pfReply" rows="2" placeholder="مثال: صورت‌وضعیت شماره ۴ در ذیحسابی بررسی شد و تخصیص مرحله دوم در دستور کمیته برنامه‌ریزی قرار گرفت..."></textarea>
+          </div>
+          <div class="field full" style="display:flex; gap:8px; flex-wrap:wrap; flex-direction:row;">
+            <button type="submit" class="btn btn-primary" id="btnPfSave" style="background:#065f46;">💾 ذخیره وضعیت مالی و ارسال پاسخ</button>
+          </div>
+        </form>
+
+        <!-- فرم ۲: ارسال درخواست / پیگیری مالی از طرف ناظر به STF-05 -->
+        <form id="pfRequestForm" class="form-grid hidden" style="background:#eff6ff; border:1px solid #bfdbfe; border-right:4px solid #1d4ed8; border-radius:12px; padding:13px; margin-bottom:14px;">
+          <div class="field full">
+            <strong style="color:#1e40af; font-size:0.9rem;">📨 ارسال درخواست / پیگیری به امور مالی و کمیته برنامه‌ریزی (STF-05)</strong>
+          </div>
+          <div class="field">
+            <label for="pfReqType">نوع درخواست</label>
+            <select id="pfReqType">
+              <option value="درخواست تخصیص اعتبار">درخواست تخصیص اعتبار</option>
+              <option value="اعلام صورت‌وضعیت جدید">اعلام صورت‌وضعیت جدید</option>
+              <option value="پیگیری پرداخت پیمانکار">پیگیری پرداخت پیمانکار</option>
+              <option value="درخواست طرح در کمیته برنامه‌ریزی">درخواست طرح در کمیته برنامه‌ریزی</option>
+              <option value="اصلاح ردیف اعتباری / الحاقیه">اصلاح ردیف اعتباری / الحاقیه</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pfReqInvNo">شماره صورت‌وضعیت / نامه (اختیاری)</label>
+            <input id="pfReqInvNo" dir="ltr" placeholder="مثال: 1405/ص.و-3" />
+          </div>
+          <div class="field">
+            <label for="pfReqAmount">مبلغ مورد درخواست / صورت‌وضعیت (میلیون تومان)</label>
+            <input id="pfReqAmount" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="pfReqDate">موعد مطلوب پیگیری (شمسی، اختیاری)</label>
+            <input id="pfReqDate" dir="ltr" placeholder="1405/10/20" />
+          </div>
+          <div class="field full">
+            <label for="pfReqMsg">شرح و ضرورت درخواست *</label>
+            <textarea id="pfReqMsg" rows="2" required placeholder="مثال: پیشرفت فیزیکی به ۶۰٪ رسیده و صورت‌وضعیت شماره ۳ آماده پرداخت است..."></textarea>
+          </div>
+          <div class="field full" style="display:flex; gap:8px; flex-direction:row;">
+            <button type="submit" class="btn btn-primary" id="btnPfSendReq">📤 ارسال درخواست و اعلان به امور مالی</button>
+          </div>
+        </form>
+
+        <div>
+          <strong style="font-size:0.86rem; color:#0f2f4f; display:block; margin-bottom:6px;">🕒 تاریخچه تعامل و پیگیری‌های مالی این پروژه</strong>
+          <div id="pfTimeline" style="max-height:240px; overflow-y:auto;"></div>
+        </div>
       </div>
     </div>
 
@@ -3227,7 +3383,7 @@
         'STF-02': { name: 'کارشناس نظارت مسکن', role: 'کارشناس نظارت مسکن و پروژه‌ها', tabs: ['followup', 'visit', 'civic', 'projects'] },
         'STF-03': { name: 'کارشناس دبیرخانه', role: 'کارشناس دبیرخانه', tabs: ['letters', 'meetings', 'followup'] },
         'STF-04': { name: 'کارشناس املاک و اراضی', role: 'کارشناس املاک و اراضی', tabs: ['followup', 'civic'] },
-        'STF-05': { name: 'کارشناس امور اداری - مالی', role: 'کارشناس امور اداری - مالی و کمیته برنامه‌ریزی', tabs: ['followup'] },
+        'STF-05': { name: 'کارشناس امور اداری - مالی', role: 'کارشناس امور اداری - مالی و کمیته برنامه‌ریزی', tabs: ['followup', 'projects', 'archive'] },
         'STF-06': { name: 'جانشین رئیس و شهرسازی', role: 'جانشین رئیس و کارشناس شهرسازی', tabs: ['followup', 'legal', 'letters', 'meetings', 'civic', 'visit', 'bale', 'callout', 'notary'] },
         'STF-07': { name: 'کارشناس ساماندهی متقاضیان مسکن', role: 'کارشناس ساماندهی متقاضیان مسکن', tabs: ['followup', 'callout'] },
         'STF-08': { name: 'منشی دفتر و دبیرخانه', role: 'منشی دفتر و دبیرخانه', tabs: ['proxy', 'followup', 'letters', 'meetings', 'bale'] },
@@ -3506,12 +3662,24 @@
         } else {
           const nonProjOpen = allOpen.filter((it) => it.refType !== 'project');
           const projOpen = allOpen.filter((it) => it.refType === 'project');
+          const mySidFocus = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+          const finPendingForMe = mySidFocus === 'STF-05'
+            ? (state.data.Projects || []).filter((pr) => pr.finance && pr.finance.needs_finance_action)
+            : [];
+          const finWarnForSup = (mySidFocus === 'STF-02' || mySidFocus === 'STF-09')
+            ? projOpen.filter((pr) => {
+                const rawP = (state.data.Projects || []).find((x) => x.project_id === pr.id);
+                return rawP && rawP.finance && (rawP.finance.warning_code === 'phys_ahead' || rawP.finance.needs_finance_action);
+              })
+            : [];
           const actorName = state.actor?.full_name || 'همکار گرامی';
           sub.innerHTML = `<div class="focus-header"><h2>کارهای امروز — ${esc(actorName)}</h2><p>دستورکارها، پرونده‌ها و پروژه‌های تحت نظارت شما؛ برای انجام اقدام روی دکمه کنار هر مورد بزنید.</p></div>`;
           statsEl.innerHTML = `
             <div class="focus-stat"><strong>${toFa(allOpen.length)}</strong><span>کل کارهای باز من</span></div>
             <div class="focus-stat ${urgentCnt ? 'is-danger' : ''}"><strong>${toFa(urgentCnt)}</strong><span>فوری / نزدیک موعد</span></div>
-            ${projOpen.length ? `<div class="focus-stat" style="cursor:pointer;" onclick="window.__openFullTab('projects')"><strong>${toFa(projOpen.length)}</strong><span>🏗 پروژه‌های من</span></div>` : ''}
+            ${finPendingForMe.length ? `<div class="focus-stat is-warn" style="cursor:pointer;" onclick="window.__filterProjectsFinanceOnly()"><strong>${toFa(finPendingForMe.length)}</strong><span>💼 منتظر اقدام مالی</span></div>` : ''}
+            ${finWarnForSup.length ? `<div class="focus-stat is-warn" style="cursor:pointer;" onclick="window.__openFullTab('projects')"><strong>${toFa(finWarnForSup.length)}</strong><span>💰 هشدار/پیگیری مالی</span></div>` : ''}
+            ${projOpen.length ? `<div class="focus-stat" style="cursor:pointer;" onclick="window.__openFullTab('projects')"><strong>${toFa(projOpen.length)}</strong><span>🏗 ${mySidFocus === 'STF-05' ? 'پروژه‌ها (رصد مالی)' : 'پروژه‌های من'}</span></div>` : ''}
             <div class="focus-stat"><strong>${toFa(collectArchiveItems().length)}</strong><span>انجام‌شده در بایگانی</span></div>
           `;
           const renderStaffCard = (it) => {
@@ -3675,7 +3843,7 @@
           } else {
             const settledStaff = await Promise.allSettled([
               apiCall('admin_getFollowUpQueue', {}),
-              ((Array.isArray(sess.allowed_tabs) && sess.allowed_tabs.includes('projects')) || ['STF-02', 'STF-09', 'STF-06', 'STF-10'].includes(String(sess.staff_id || '').toUpperCase()))
+              ((Array.isArray(sess.allowed_tabs) && sess.allowed_tabs.includes('projects')) || ['STF-02', 'STF-09', 'STF-06', 'STF-05', 'STF-10'].includes(String(sess.staff_id || '').toUpperCase()))
                 ? apiCall('admin_listProjects')
                 : Promise.resolve([]),
               ['STF-01', 'STF-06'].includes(String(sess.staff_id || '').toUpperCase())
@@ -6396,16 +6564,50 @@
             }).join('')
           : '<tr><td colspan="8" class="muted">داده‌ای موجود نیست.</td></tr>';
 
-        // Projects (تفکیک صف تایید رئیس از پروژه‌های فعال + فیلتر زیرسربرگ)
+        // Projects (تفکیک صف تایید رئیس از پروژه‌های فعال + خلاصه مالی + فیلتر زیرسربرگ)
         const pendingProjsList = openProjs.filter((p) => String(p.status || '').trim() === 'در انتظار تایید رئیس');
         const activeOpenProjs = openProjs.filter((p) => String(p.status || '').trim() !== 'در انتظار تایید رئیس');
         const isDirRole = isCurrentDirector();
         const myRoleSid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const isFinanceRole = myRoleSid === 'STF-05';
         const npBtn = $('btnNewProject');
         if (npBtn) {
           const canCreateProj = isDirRole || ['STF-06', 'STF-02', 'STF-09'].includes(myRoleSid);
           npBtn.classList.toggle('hidden', !canCreateProj);
           npBtn.textContent = isDirRole ? '+ تعریف پروژه جدید' : '+ پیشنهاد پروژه جدید (با تایید رئیس)';
+        }
+        const sumStrip = $('projFinanceSummaryStrip');
+        if (sumStrip) {
+          let sumContract = 0, sumApproved = 0, sumAlloc = 0, sumPaid = 0, reqCnt = 0, warnCnt = 0;
+          activeOpenProjs.forEach((pr) => {
+            const fn = pr.finance || {};
+            sumContract += Number(fn.effective_contract_amount) || 0;
+            sumApproved += Number(fn.approved_credit) || 0;
+            sumAlloc += Number(fn.allocated_credit) || 0;
+            sumPaid += Number(fn.paid_amount) || 0;
+            if (fn.needs_finance_action) reqCnt++;
+            if (fn.warning_code === 'phys_ahead' || fn.warning_code === 'fin_ahead') warnCnt++;
+          });
+          const totAllocPct = sumApproved > 0 ? Math.round((sumAlloc / sumApproved) * 100) : 0;
+          const totFinPct = sumContract > 0 ? Math.round((sumPaid / sumContract) * 100) : 0;
+          const fmtM = (n) => {
+            const v = Number(n) || 0;
+            if (v >= 1000) return toFa((Math.round(v / 10) / 100).toLocaleString('en-US')) + ' همت/میلیارد'.replace('همت/','');
+            return toFa(Math.round(v).toLocaleString('en-US')) + ' م‌ت';
+          };
+          const fmtB = (n) => {
+            const v = Number(n) || 0;
+            if (v === 0) return '۰';
+            if (v >= 1000) return toFa((Math.round(v / 10) / 100).toLocaleString('en-US')) + ' میلیارد ت';
+            return toFa(Math.round(v).toLocaleString('en-US')) + ' میلیون ت';
+          };
+          const onlyFinActive = Boolean(window.__projOnlyNeedsFinance);
+          sumStrip.innerHTML =
+            '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px;"><div style="font-size:1.05rem; font-weight:800; color:#0f2f4f;">' + fmtB(sumContract) + '</div><div class="muted" style="font-size:0.72rem;">مجموع مبلغ قراردادها</div></div>' +
+            '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:8px 10px;"><div style="font-size:1.05rem; font-weight:800; color:#065f46;">' + fmtB(sumApproved) + '</div><div class="muted" style="font-size:0.72rem;">اعتبار مصوب کل</div></div>' +
+            '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px 10px;"><div style="font-size:1.05rem; font-weight:800; color:#1d4ed8;">' + fmtB(sumAlloc) + ' <span style="font-size:0.76rem;">(' + toFa(totAllocPct) + '٪)</span></div><div class="muted" style="font-size:0.72rem;">تخصیص اعتبار</div></div>' +
+            '<div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:8px 10px;"><div style="font-size:1.05rem; font-weight:800; color:#6d28d9;">' + fmtB(sumPaid) + ' <span style="font-size:0.76rem;">(' + toFa(totFinPct) + '٪)</span></div><div class="muted" style="font-size:0.72rem;">پرداخت / عملکرد مالی</div></div>' +
+            '<button type="button" onclick="window.__toggleProjNeedsFinanceFilter()" style="text-align:right; cursor:pointer; font-family:inherit; background:' + (reqCnt > 0 ? '#fffbeb' : '#f8fafc') + '; border:' + (onlyFinActive ? '2px solid #d97706' : '1px solid ' + (reqCnt > 0 ? '#fcd34d' : '#e2e8f0')) + '; border-radius:10px; padding:8px 10px;"><div style="font-size:1.05rem; font-weight:800; color:' + (reqCnt > 0 ? '#b45309' : '#475569') + ';">' + toFa(reqCnt) + (warnCnt ? ' <span style="font-size:0.72rem; color:#b91c1c;">| ' + toFa(warnCnt) + ' هشدار</span>' : '') + '</div><div class="muted" style="font-size:0.72rem;">' + (onlyFinActive ? '🔎 فیلتر فعال: منتظر مالی' : '🔔 منتظر اقدام امور مالی') + '</div></button>';
         }
         const ppBanner = $('pendingProjectsBanner');
         if (ppBanner) {
@@ -6424,7 +6626,8 @@
         }
         syncProjectSubTabCounts(activeOpenProjs);
         const activeProjCat = window.__projSubTab || 'all';
-        const visibleProjs = activeProjCat === 'all' ? activeOpenProjs : activeOpenProjs.filter((p) => classifyProjectSubTab(p) === activeProjCat);
+        let visibleProjs = activeProjCat === 'all' ? activeOpenProjs : activeOpenProjs.filter((p) => classifyProjectSubTab(p) === activeProjCat);
+        if (window.__projOnlyNeedsFinance) visibleProjs = visibleProjs.filter((p) => p.finance && p.finance.needs_finance_action);
         const pHead = $('projPanelHeading');
         if (pHead) pHead.textContent = (window.__projSubTabLabels[activeProjCat] || 'پروژه‌ها') + ' — ' + toFa(visibleProjs.length) + ' پروژه فعال';
         $('projectsBody').innerHTML = visibleProjs.length
@@ -6432,6 +6635,14 @@
               const st = String(p.status || 'در حال اجرا');
               const light = /متوقف|گلوگاه/.test(st) ? '🔴 متوقف/گلوگاه' : (/کند|نیازمند/.test(st) ? '🟡 نیازمند پیگیری' : '🟢 در مسیر عادی');
               const pCls = /متوقف|گلوگاه/.test(st) ? 'pill-danger' : (/کند|نیازمند/.test(st) ? 'pill-warn' : 'pill-ok');
+              const fn = p.finance || {};
+              const finBadge = fn.has_data
+                ? `<div style="font-size:0.74rem; line-height:1.45;">
+                    <div>تخصیص: <strong>${toFa(fn.allocation_pct || 0)}٪</strong> | مالی: <strong>${toFa(fn.financial_progress_pct || 0)}٪</strong></div>
+                    ${fn.needs_finance_action ? '<span class="pill pill-warn" style="font-size:0.68rem;">🔔 منتظر مالی</span> ' : ''}
+                    ${fn.warning_code === 'phys_ahead' ? '<span class="pill pill-danger" style="font-size:0.68rem;">⚠️ فیزیکی &gt; مالی</span>' : (fn.warning_code === 'fin_ahead' ? '<span class="pill pill-warn" style="font-size:0.68rem;">⚠️ مالی &gt; فیزیکی</span>' : (!fn.needs_finance_action ? `<span class="muted">${esc(fn.finance_status || '')}</span>` : ''))}
+                  </div>`
+                : '<span class="muted" style="font-size:0.74rem;">ثبت‌نشده</span>';
               return `
               <tr>
                 <td dir="ltr"><strong>${esc(p.project_id)}</strong></td>
@@ -6439,20 +6650,22 @@
                 <td>${esc(p.city)}</td>
                 <td>${esc(p.assigned_staff_name)}</td>
                 <td><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, Number(p.progress_pct) || 0)}%"></div></div>${toFa(p.progress_pct || 0)}٪</td>
+                <td style="min-width:128px;">${finBadge}</td>
                 <td><span class="pill ${pCls}">${light}</span></td>
                 <td>${esc(p.bottleneck_note || '—')}</td>
                 <td>${toFa(esc(p.last_followup_jalali || '—'))}</td>
                 <td style="white-space:nowrap;">
-                  ${(Number(p.progress_pct) || 0) >= 100 ? `<button type="button" class="btn btn-primary" style="padding:3px 8px; font-size:0.75rem; background:#15803d;" onclick="window.__quickDone('project','${esc(p.project_id)}')">✅ تایید اتمام پروژه</button>` : ''}
+                  ${!isFinanceRole && (Number(p.progress_pct) || 0) >= 100 ? `<button type="button" class="btn btn-primary" style="padding:3px 8px; font-size:0.75rem; background:#15803d;" onclick="window.__quickDone('project','${esc(p.project_id)}')">✅ تایید اتمام پروژه</button>` : ''}
+                  <button type="button" class="btn ${isFinanceRole || fn.needs_finance_action ? 'btn-primary' : 'btn-outline'}" style="padding:3px 8px; font-size:0.75rem;${isFinanceRole ? ' background:#065f46;' : ''}" onclick="window.__openProjectFinance('${esc(p.project_id)}')">💰 ${isFinanceRole ? 'ثبت/پاسخ مالی' : 'مالی'}</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openItemOfficialReport('project','${esc(p.project_id)}')">📄 گزارش</button>
-                  <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectActions('${esc(p.project_id)}')">+ اقدام / 🎙 صوتی</button>
-                  <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openFieldVisits('project','${esc(p.project_id)}')">📍 بازدید</button>
+                  ${!isFinanceRole ? `<button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectActions('${esc(p.project_id)}')">+ اقدام / 🎙 صوتی</button>` : ''}
+                  ${!isFinanceRole ? `<button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openFieldVisits('project','${esc(p.project_id)}')">📍 بازدید</button>` : ''}
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectBank('${esc(p.project_id)}')">📁 بانک</button>
-                  <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__quickEditProject('${esc(p.project_id)}')">✏️ آپدیت</button>
+                  ${!isFinanceRole ? `<button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__quickEditProject('${esc(p.project_id)}')">✏️ آپدیت</button>` : ''}
                 </td>
               </tr>`;
             }).join('')
-          : '<tr><td colspan="9" class="muted">در این زیرمجموعه پروژه فعالی ثبت نشده است (تکمیل‌شده‌ها در تب «بایگانی و مختومه‌ها» هستند).</td></tr>';
+          : '<tr><td colspan="10" class="muted">در این زیرمجموعه پروژه فعالی ثبت نشده است (تکمیل‌شده‌ها در تب «بایگانی و مختومه‌ها» هستند).</td></tr>';
 
         // SMS
         $('smsBody').innerHTML = (state.data.SMS_Log || []).length
@@ -6732,6 +6945,267 @@
       };
 
       $('btnClosePbModal')?.addEventListener('click', () => $('projectBankModal')?.classList.add('hidden'));
+
+      // ================= وضعیت مالی پروژه و تعامل ناظر ↔ امور مالی (STF-05) =================
+      let currentFinanceProjectId = '';
+      function fmtMillionToman(v) {
+        const n = Number(v) || 0;
+        if (n <= 0) return '۰ میلیون تومان';
+        if (n >= 1000) return toFa((Math.round(n / 10) / 100).toLocaleString('en-US')) + ' میلیارد تومان (' + toFa(Math.round(n).toLocaleString('en-US')) + ' م‌ت)';
+        return toFa(Math.round(n).toLocaleString('en-US')) + ' میلیون تومان';
+      }
+      function bindMoneyHint(inputId, hintId) {
+        const el = $(inputId), h = $(hintId);
+        if (!el || !h) return;
+        const upd = () => { h.textContent = Number(el.value) > 0 ? 'معادل: ' + fmtMillionToman(el.value) : ''; };
+        el.addEventListener('input', upd);
+        upd();
+      }
+      ['pfContractAmt', 'pfSuppAmt', 'pfApproved', 'pfAllocated', 'pfPaid'].forEach((id) => bindMoneyHint(id, id + 'Hint'));
+
+      window.__toggleProjNeedsFinanceFilter = () => {
+        window.__projOnlyNeedsFinance = !window.__projOnlyNeedsFinance;
+        renderAll();
+      };
+      window.__filterProjectsFinanceOnly = () => {
+        window.__projOnlyNeedsFinance = true;
+        window.__projSubTab = 'all';
+        window.__openFullTab('projects');
+      };
+
+      function renderFinanceModalView(p, fin) {
+        const phys = Math.max(0, Math.min(100, Number(p.progress_pct) || 0));
+        const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const isDir = isCurrentDirector();
+        const canEditFin = isDir || mySid === 'STF-06' || mySid === 'STF-05';
+        const canReqFin = isDir || mySid === 'STF-06' || mySid === 'STF-02' || mySid === 'STF-09';
+
+        $('pfModalTitle').textContent = '💰 وضعیت مالی — ' + (p.title || fin.project_id);
+        $('pfModalSub').textContent = (p.project_id || '') + ' | ' + (p.city || '') + ' | ناظر: ' + (p.assigned_staff_name || p.assigned_staff_id || '—') + ' | پیشرفت فیزیکی: ' + toFa(phys) + '٪';
+
+        const wb = $('pfWarningBox');
+        if (wb) {
+          if (fin.needs_finance_action) {
+            wb.classList.remove('hidden');
+            wb.style.cssText = 'border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.84rem; font-weight:700; background:#fffbeb; border:1px solid #fcd34d; color:#92400e;';
+            wb.textContent = '🔔 این پروژه دارای درخواست/پیگیری مالی فعال است که منتظر بررسی و پاسخ امور مالی و کمیته برنامه‌ریزی (STF-05) است.';
+          } else if (fin.warning_code === 'phys_ahead') {
+            wb.classList.remove('hidden');
+            wb.style.cssText = 'border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.84rem; font-weight:700; background:#fef2f2; border:1px solid #fecaca; color:#991b1b;';
+            wb.textContent = '⚠️ هشدار مدیریتی: ' + fin.warning_label + ' (اختلاف ' + toFa(Math.abs(fin.gap_phys_minus_fin)) + ' واحد درصد)';
+          } else if (fin.warning_code === 'fin_ahead' || fin.warning_code === 'low_alloc') {
+            wb.classList.remove('hidden');
+            wb.style.cssText = 'border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.84rem; font-weight:700; background:#fffbeb; border:1px solid #fde68a; color:#92400e;';
+            wb.textContent = '⚠️ ' + fin.warning_label;
+          } else {
+            wb.classList.add('hidden');
+          }
+        }
+
+        $('pfKpiGrid').innerHTML =
+          '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px;"><div style="font-size:0.95rem; font-weight:800; color:#0f2f4f;">' + fmtMillionToman(fin.effective_contract_amount) + '</div><div class="muted" style="font-size:0.72rem;">مبلغ کل قرارداد (+الحاقیه)</div></div>' +
+          '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px;"><div style="font-size:0.95rem; font-weight:800; color:#065f46;">' + fmtMillionToman(fin.approved_credit) + '</div><div class="muted" style="font-size:0.72rem;">اعتبار مصوب (' + esc(fin.fiscal_year || '1405') + ')</div></div>' +
+          '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px;"><div style="font-size:0.95rem; font-weight:800; color:#1d4ed8;">' + fmtMillionToman(fin.allocated_credit) + '</div><div class="muted" style="font-size:0.72rem;">تخصیص اعتبار (' + toFa(fin.allocation_pct || 0) + '٪)</div></div>' +
+          '<div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:8px; padding:8px 10px;"><div style="font-size:0.95rem; font-weight:800; color:#6d28d9;">' + fmtMillionToman(fin.paid_amount) + '</div><div class="muted" style="font-size:0.72rem;">پرداخت‌شده (' + toFa(fin.financial_progress_pct || 0) + '٪)</div></div>' +
+          '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px;"><div style="font-size:0.95rem; font-weight:800; color:#0f172a;">' + fmtMillionToman(fin.remaining_allocated) + '</div><div class="muted" style="font-size:0.72rem;">مانده اعتبار تخصیص‌یافته</div></div>';
+
+        const barRow = (lbl, pct, col) =>
+          '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:0.79rem;">' +
+            '<span style="width:130px; font-weight:700; color:#334155;">' + lbl + '</span>' +
+            '<div style="flex:1; height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden;"><div style="height:100%; width:' + Math.min(100, Math.max(0, Number(pct) || 0)) + '%; background:' + col + '; border-radius:99px;"></div></div>' +
+            '<strong style="width:42px; text-align:left;">' + toFa(pct || 0) + '٪</strong>' +
+          '</div>';
+        $('pfBarsBox').innerHTML =
+          barRow('پیشرفت فیزیکی', phys, '#0f766e') +
+          barRow('تخصیص از مصوب', fin.allocation_pct || 0, '#1d4ed8') +
+          barRow('پیشرفت مالی از قرارداد', fin.financial_progress_pct || 0, '#6d28d9') +
+          '<div class="muted" style="font-size:0.74rem; margin-top:4px;">ردیف اعتباری: <strong dir="ltr">' + esc(fin.credit_row_code || '—') + '</strong> | محل اعتبار: <strong>' + esc(fin.credit_source || '—') + '</strong> | کسری نسبت به قرارداد: <strong>' + fmtMillionToman(fin.credit_gap) + '</strong></div>';
+
+        const ro = $('pfReadOnlyCard');
+        if (ro) {
+          ro.classList.toggle('hidden', canEditFin);
+          if (!canEditFin) {
+            ro.innerHTML =
+              '<div style="font-weight:800; color:#0f766e; margin-bottom:6px;">📋 شناسنامه مالی ثبت‌شده توسط امور مالی</div>' +
+              '<div>شماره قرارداد: <strong dir="ltr">' + esc(fin.contract_no || '—') + '</strong> | تاریخ: <strong>' + toFa(esc(fin.contract_date_jalali || '—')) + '</strong> | وضعیت: <strong>' + esc(fin.finance_status || 'تکمیل‌نشده') + '</strong></div>' +
+              '<div style="margin-top:4px;">صورت‌وضعیت در جریان: <strong>' + fmtMillionToman(fin.pending_invoice_amount) + '</strong> | ش.سند: <strong dir="ltr">' + esc(fin.invoice_no || '—') + '</strong> | پیگیری بعدی: <strong>' + toFa(esc(fin.finance_followup_jalali || '—')) + '</strong></div>' +
+              (fin.last_finance_request ? '<div style="margin-top:6px; background:#eff6ff; padding:6px 8px; border-radius:6px;"><strong>آخرین درخواست شما:</strong> ' + esc(fin.last_finance_request) + '</div>' : '') +
+              (fin.last_finance_reply ? '<div style="margin-top:6px; background:#f0fdf4; padding:6px 8px; border-radius:6px;"><strong>آخرین پاسخ امور مالی:</strong> ' + esc(fin.last_finance_reply) + '</div>' : '') +
+              '<div class="muted" style="font-size:0.73rem; margin-top:6px;">آخرین به‌روزرسانی: ' + toFa(esc(fin.updated_jalali || '—')) + ' (' + esc(fin.updated_by_name || '—') + ')</div>';
+          }
+        }
+
+        const editForm = $('pfEditForm');
+        if (editForm) {
+          editForm.classList.toggle('hidden', !canEditFin);
+          if (canEditFin) {
+            $('pfContractNo').value = fin.contract_no || '';
+            $('pfContractDate').value = fin.contract_date_jalali || '';
+            $('pfContractAmt').value = fin.contract_amount || '';
+            $('pfSuppAmt').value = fin.supplement_amount || '';
+            $('pfCreditRow').value = fin.credit_row_code || '';
+            if (fin.credit_source) $('pfCreditSource').value = fin.credit_source;
+            $('pfFiscalYear').value = fin.fiscal_year || '1405';
+            $('pfApproved').value = fin.approved_credit || '';
+            $('pfAllocated').value = fin.allocated_credit || '';
+            $('pfPaid').value = fin.paid_amount || '';
+            $('pfPendingInv').value = fin.pending_invoice_amount || '';
+            $('pfInvoiceNo').value = fin.invoice_no || '';
+            if (fin.finance_status && Array.from($('pfStatus').options).some((o) => o.value === fin.finance_status)) $('pfStatus').value = fin.finance_status;
+            $('pfFollowupDate').value = fin.finance_followup_jalali || '';
+            $('pfReply').value = '';
+            ['pfContractAmt', 'pfSuppAmt', 'pfApproved', 'pfAllocated', 'pfPaid'].forEach((id) => $(id)?.dispatchEvent(new Event('input')));
+            const lr = $('pfLastReqAlert');
+            if (lr) {
+              lr.classList.toggle('hidden', !fin.last_finance_request);
+              if (fin.last_finance_request) {
+                lr.innerHTML = '<strong>آخرین درخواست ناظر:</strong> ' + esc(fin.last_finance_request) +
+                  (fin.last_finance_reply ? '<div style="margin-top:4px; color:#166534;"><strong>آخرین پاسخ ثبت‌شده:</strong> ' + esc(fin.last_finance_reply) + '</div>' : '');
+              }
+            }
+          }
+        }
+
+        const reqForm = $('pfRequestForm');
+        if (reqForm) {
+          reqForm.classList.toggle('hidden', !canReqFin);
+          if (canReqFin) {
+            $('pfReqInvNo').value = '';
+            $('pfReqAmount').value = '';
+            $('pfReqDate').value = '';
+            $('pfReqMsg').value = '';
+          }
+        }
+      }
+
+      async function loadProjectFinanceTimeline(pid) {
+        const box = $('pfTimeline');
+        if (!box) return;
+        if (!state.live) { box.innerHTML = '<div class="muted" style="font-size:0.8rem;">در پیش‌نمایش آفلاین تاریخچه زنده در دسترس نیست.</div>'; return; }
+        box.innerHTML = '<div class="muted" style="font-size:0.8rem;">در حال دریافت تعامل‌های مالی...</div>';
+        try {
+          const rows = (await apiCall('admin_getActionTimeline', { ref_type: 'project', ref_id: pid })) || [];
+          const finRows = rows.filter((r) => /اعتبار|تخصیص|مالی|صورت.?وضعیت|کمیته/.test((r.action_type || '') + ' ' + (r.summary || '') + ' ' + (r.external_agency || '')));
+          if (!finRows.length) {
+            box.innerHTML = '<div class="muted" style="font-size:0.8rem; padding:8px; border:1px dashed var(--line); border-radius:8px;">هنوز پیگیری یا پاسخی در خصوص اعتبار و وضعیت مالی این پروژه ثبت نشده است.</div>';
+            return;
+          }
+          box.innerHTML = finRows.slice(0, 15).map((r) => {
+            const isFinReply = /مالی|STF-05/.test(String(r.origin || '') + ' ' + String(r.staff_id || ''));
+            return '<div style="border:1px solid #e2e8f0; border-right:4px solid ' + (isFinReply ? '#065f46' : '#1d4ed8') + '; border-radius:8px; padding:8px 10px; margin-bottom:6px; background:#fff; font-size:0.8rem;">' +
+              '<div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;"><strong>' + esc(r.origin || r.action_type || 'پیگیری مالی') + ' — ' + esc(r.staff_name || '') + '</strong><span class="muted">' + toFa(esc(r.created_jalali || '')) + '</span></div>' +
+              '<div style="margin-top:3px;">' + esc(r.summary || '') + '</div>' +
+            '</div>';
+          }).join('');
+        } catch (err) {
+          box.innerHTML = '<div class="muted" style="font-size:0.8rem;">' + esc(err.message) + '</div>';
+        }
+      }
+
+      window.__openProjectFinance = async (pid) => {
+        currentFinanceProjectId = pid;
+        const p = (state.data.Projects || []).find((x) => x.project_id === pid) || { project_id: pid };
+        const fin = p.finance || { project_id: pid };
+        renderFinanceModalView(p, fin);
+        $('projectFinanceModal')?.classList.remove('hidden');
+        if (state.live) {
+          try {
+            const fresh = await apiCall('admin_listProjectFinance', { project_id: pid });
+            if (fresh && fresh.project_id) {
+              p.finance = fresh;
+              renderFinanceModalView(p, fresh);
+            }
+          } catch (e) {}
+        }
+        loadProjectFinanceTimeline(pid);
+      };
+
+      $('btnClosePfModal')?.addEventListener('click', () => $('projectFinanceModal')?.classList.add('hidden'));
+      $('btnPfOpenBank')?.addEventListener('click', () => {
+        $('projectFinanceModal')?.classList.add('hidden');
+        if (currentFinanceProjectId) window.__openProjectBank(currentFinanceProjectId);
+      });
+
+      $('pfEditForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentFinanceProjectId) return;
+        const payload = {
+          project_id: currentFinanceProjectId,
+          contract_no: $('pfContractNo').value.trim(),
+          contract_date_jalali: $('pfContractDate').value.trim(),
+          contract_amount: Number($('pfContractAmt').value) || 0,
+          supplement_amount: Number($('pfSuppAmt').value) || 0,
+          credit_row_code: $('pfCreditRow').value.trim(),
+          credit_source: $('pfCreditSource').value,
+          fiscal_year: $('pfFiscalYear').value.trim() || '1405',
+          approved_credit: Number($('pfApproved').value) || 0,
+          allocated_credit: Number($('pfAllocated').value) || 0,
+          paid_amount: Number($('pfPaid').value) || 0,
+          pending_invoice_amount: Number($('pfPendingInv').value) || 0,
+          invoice_no: $('pfInvoiceNo').value.trim(),
+          finance_status: $('pfStatus').value,
+          finance_followup_jalali: $('pfFollowupDate').value.trim(),
+          last_finance_reply: $('pfReply').value.trim(),
+        };
+        const btn = $('btnPfSave');
+        btn.disabled = true;
+        try {
+          if (!state.live) {
+            const p = (state.data.Projects || []).find((x) => x.project_id === currentFinanceProjectId);
+            if (p) {
+              const eff = payload.contract_amount + payload.supplement_amount;
+              p.finance = { ...payload, effective_contract_amount: eff, allocation_pct: payload.approved_credit > 0 ? Math.round(payload.allocated_credit / payload.approved_credit * 100) : 0, financial_progress_pct: eff > 0 ? Math.round(payload.paid_amount / eff * 100) : 0, remaining_allocated: Math.max(0, payload.allocated_credit - payload.paid_amount), credit_gap: Math.max(0, eff - payload.approved_credit), has_data: true, needs_finance_action: false };
+              renderFinanceModalView(p, p.finance);
+              renderAll();
+            }
+            return alert('✅ وضعیت مالی در حالت پیش‌نمایش آزمایشی ذخیره شد.');
+          }
+          const updated = await apiCall('admin_upsertProjectFinance', payload);
+          state.data.Projects = (await apiCall('admin_listProjects')) || state.data.Projects || [];
+          const p = (state.data.Projects || []).find((x) => x.project_id === currentFinanceProjectId) || { project_id: currentFinanceProjectId };
+          renderFinanceModalView(p, updated);
+          renderAll();
+          await loadProjectFinanceTimeline(currentFinanceProjectId);
+          alert('✅ وضعیت مالی پروژه ذخیره شد' + (payload.last_finance_reply ? ' و پاسخ به ناظر ارسال گردید.' : '.'));
+        } catch (err) {
+          alert('خطا: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('pfRequestForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentFinanceProjectId) return;
+        const msg = $('pfReqMsg').value.trim();
+        if (!msg) return alert('شرح درخواست الزامی است.');
+        const payload = {
+          project_id: currentFinanceProjectId,
+          request_type: $('pfReqType').value,
+          invoice_no: $('pfReqInvNo').value.trim(),
+          requested_amount: Number($('pfReqAmount').value) || 0,
+          finance_followup_jalali: $('pfReqDate').value.trim(),
+          message: msg,
+        };
+        const btn = $('btnPfSendReq');
+        btn.disabled = true;
+        try {
+          if (!state.live) {
+            return alert('⚠️ ثبت درخواست مالی نیاز به اتصال آنلاین دارد تا به کارشناس امور مالی (STF-05) ارسال شود.');
+          }
+          const updated = await apiCall('admin_requestProjectFinanceAction', payload);
+          state.data.Projects = (await apiCall('admin_listProjects')) || state.data.Projects || [];
+          const p = (state.data.Projects || []).find((x) => x.project_id === currentFinanceProjectId) || { project_id: currentFinanceProjectId };
+          renderFinanceModalView(p, updated);
+          renderAll();
+          await loadProjectFinanceTimeline(currentFinanceProjectId);
+          alert('✅ درخواست مالی به کارشناس امور مالی و کمیته برنامه‌ریزی (STF-05) ارسال و در بله اطلاع‌رسانی شد.');
+        } catch (err) {
+          alert('خطا: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
       $('pbAddForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -9082,7 +9556,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v143</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v144</span>
   </footer>
 </body>
 </html>
