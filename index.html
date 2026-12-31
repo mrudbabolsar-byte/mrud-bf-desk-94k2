@@ -1319,11 +1319,73 @@
 
     <!-- ۲.۲ بایگانی و مختومه‌ها (امور به سرانجام رسیده) -->
     <section class="panel" id="panel-archive">
-      <div class="card">
+      <!-- نوار ۴ زیربخش ساده و حرفه‌ای بایگانی (ISO 15489) -->
+      <div class="card" style="padding:12px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="arcSubTabs">
+          <button type="button" class="btn btn-primary" data-arc-tab="register" style="padding:6px 12px; font-size:0.82rem;">🗂 پرونده‌ها و کلاسه</button>
+          <button type="button" class="btn btn-outline" data-arc-tab="deeds" style="padding:6px 12px; font-size:0.82rem;">📜 اسناد دولتی</button>
+          <button type="button" class="btn btn-outline" data-arc-tab="loans" style="padding:6px 12px; font-size:0.82rem;">📤 امانت‌داری</button>
+          <button type="button" class="btn btn-outline" data-arc-tab="done" style="padding:6px 12px; font-size:0.82rem;">✅ مختومه‌های سامانه</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary hidden" id="btnArcNewRecord" style="padding:6px 12px; font-size:0.81rem; background:#0f2f4f;">+ ثبت پرونده / کلاسه جدید</button>
+          <button type="button" class="btn btn-outline hidden" id="btnArcNewDeed" style="padding:6px 11px; font-size:0.81rem;">📜 ثبت سند دولتی</button>
+          <button type="button" class="btn btn-outline hidden" id="btnArcImportCsv" style="padding:6px 11px; font-size:0.81rem;">📥 ورود گروهی ادوار گذشته</button>
+          <button type="button" class="btn btn-outline" id="btnArcRefresh" style="padding:6px 10px; font-size:0.81rem;">🔄</button>
+        </div>
+      </div>
+
+      <!-- زیربخش ۱ تا ۳: دفتر رسمی بایگانی، پرونده‌های ادوار گذشته، اسناد دولتی و امانت‌داری -->
+      <div class="card" id="arcRegisterCard">
+        <div id="arcKpiStrip" class="prj-kpi-grid" style="margin-bottom:12px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+          <input id="arcSearch" type="search" placeholder="جست‌وجو با شماره کلاسه جدید، کلاسه قدیمی، پلاک ثبتی، سریال سند، عنوان، مالک یا قفسه..." style="flex:1; min-width:240px;" />
+          <select id="arcEraFilter" style="width:auto; min-width:135px;">
+            <option value="">همه ادوار</option>
+            <option value="ادوار گذشته">ادوار گذشته</option>
+            <option value="جدید">پرونده جدید</option>
+          </select>
+          <select id="arcSubjectFilter" style="width:auto; min-width:155px;">
+            <option value="">همه موضوعات</option>
+            <option value="AMK">املاک و اراضی (AMK)</option>
+            <option value="MSK">مسکن و متقاضیان (MSK)</option>
+            <option value="SHR">شهرسازی و طرح‌ها (SHR)</option>
+            <option value="RAH">راه و ساخت (RAH)</option>
+            <option value="HGH">حقوقی و دعاوی (HGH)</option>
+            <option value="MFL">مالی و قراردادها (MFL)</option>
+            <option value="EDR">اداری و پرسنلی (EDR)</option>
+            <option value="SND">اسناد دولتی (SND)</option>
+            <option value="OTR">سایر موضوعات (OTR)</option>
+          </select>
+          <select id="arcCityFilter" style="width:auto; min-width:115px;">
+            <option value="">همه شهرها</option>
+            <option value="بابلسر">بابلسر</option>
+            <option value="فریدونکنار">فریدونکنار</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:155px;">شماره کلاسه (جدید / قدیمی)</th>
+                <th style="min-width:190px;">عنوان / موضوع / پلاک</th>
+                <th style="min-width:130px;">نوع / نگهداری</th>
+                <th style="min-width:140px;">محل فیزیکی</th>
+                <th style="min-width:125px;">وضعیت / امانت</th>
+                <th style="width:155px; text-align:center;">عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="arcRegisterBody"><tr><td colspan="6" class="muted" style="text-align:center; padding:18px;">هنوز پرونده یا سندی در دفتر بایگانی ثبت نشده است.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- زیربخش ۴: مختومه‌های خودکار سامانه (قبلی — بدون تغییر) -->
+      <div class="card hidden" id="arcDoneCard">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <div>
-            <h2 style="margin:0;">✅ بایگانی و امور به سرانجام رسیده</h2>
-            <p class="muted" style="margin:4px 0 0;">تمام درخواست‌ها، دستورکارها، پروژه‌ها، وقت‌های دفترخانه و مواردی که انجام، تایید، بایگانی یا لغو شده‌اند به‌طور خودکار از صف امور باز به این بخش منتقل می‌شوند.</p>
+            <h2 style="margin:0;">✅ امور مختومه و به سرانجام رسیده سامانه</h2>
+            <p class="muted" style="margin:4px 0 0;">تمام درخواست‌ها، دستورکارها، پروژه‌ها، وقت‌های دفترخانه و مواردی که انجام، تایید، بایگانی یا لغو شده‌اند به‌طور خودکار در این بخش نمایش داده می‌شوند.</p>
           </div>
           <span class="pill pill-ok" id="archiveCountBadge">۰ مورد</span>
         </div>
@@ -1350,6 +1412,190 @@
         </div>
       </div>
     </section>
+
+    <!-- Modal ثبت / ویرایش پرونده یا سند دولتی (کلاسه‌گذاری دوکلیدی) -->
+    <div id="archiveRecordModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:118; overflow-y:auto;">
+      <div class="card" style="max-width:760px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:12px;">
+          <h2 id="arcModalTitle" style="margin:0; font-size:1.03rem; color:#0f2f4f;">🗂 ثبت پرونده / سند در بایگانی</h2>
+          <button type="button" class="btn btn-outline" id="btnCloseArcModal" style="padding:5px 11px; font-size:0.8rem;">بستن</button>
+        </div>
+        <form id="arcRecordForm" class="form-grid">
+          <input type="hidden" id="arcId" />
+          <div class="field">
+            <label for="arcEra">دوره پرونده *</label>
+            <select id="arcEra">
+              <option value="جدید">پرونده جدید (کلاسه‌دهی خودکار)</option>
+              <option value="ادوار گذشته">پرونده ادوار گذشته (حفظ کلاسه اصلی)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="arcKind">نوع مدرک *</label>
+            <select id="arcKind">
+              <option value="پرونده">پرونده موضوعی</option>
+              <option value="سند دولتی">📜 سند دولتی (نگهداری دائمی)</option>
+              <option value="مکاتبات/دفتر">دفتر / زونکن مکاتبات</option>
+              <option value="نقشه/طرح">نقشه / طرح / کاداستر</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="arcSubject">موضوع اصلی *</label>
+            <select id="arcSubject">
+              <option value="AMK">املاک و اراضی (AMK)</option>
+              <option value="MSK">مسکن و متقاضیان (MSK)</option>
+              <option value="SHR">شهرسازی و طرح‌ها (SHR)</option>
+              <option value="RAH">راه و ساخت (RAH)</option>
+              <option value="HGH">حقوقی و دعاوی (HGH)</option>
+              <option value="MFL">مالی و قراردادها (MFL)</option>
+              <option value="EDR">اداری و پرسنلی (EDR)</option>
+              <option value="SND">اسناد دولتی و مالکیت (SND)</option>
+              <option value="OTR">سایر موضوعات (OTR)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="arcCity">شهرستان *</label>
+            <select id="arcCity">
+              <option value="بابلسر">بابلسر (BB)</option>
+              <option value="فریدونکنار">فریدونکنار (FK)</option>
+              <option value="هر دو">هر دو / مشترک (BF)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="arcYear">سال پرونده (شمسی)</label>
+            <input id="arcYear" dir="ltr" placeholder="مثال: 1389 یا 1405" />
+          </div>
+          <div class="field">
+            <label for="arcLegacyNo">شماره کلاسه ادوار گذشته / کاغذی</label>
+            <input id="arcLegacyNo" placeholder="مثال: ۷۴/۱۲۵/الف (دقیقاً مطابق عطف پوشه)" />
+          </div>
+          <div class="field">
+            <label for="arcClasseCode">شماره کلاسه رسمی سامانه</label>
+            <input id="arcClasseCode" dir="ltr" placeholder="خالی = تولید خودکار (مثل BB-AMK-1405-0001)" />
+          </div>
+          <div class="field">
+            <label for="arcConf">سطح محرمانگی</label>
+            <select id="arcConf">
+              <option value="عادی">عادی</option>
+              <option value="محرمانه">محرمانه</option>
+              <option value="ویژه رئیس" id="arcConfDirOpt">ویژه رئیس اداره</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="arcTitle">عنوان کامل پرونده / سند *</label>
+            <input id="arcTitle" required placeholder="مثال: واگذاری پلاک ۱۲۵ فرعی واقع در ... یا سند مالکیت اراضی ..." />
+          </div>
+          <div class="field">
+            <label for="arcOwner">مالک / ذینفع / دستگاه</label>
+            <input id="arcOwner" placeholder="نام شخص یا دستگاه مرتبط" />
+          </div>
+          <div class="field">
+            <label for="arcPlaque">پلاک ثبتی (اصلی/فرعی)</label>
+            <input id="arcPlaque" dir="ltr" placeholder="مثال: 125/45 اصلی" />
+          </div>
+
+          <!-- بخش اختصاصی اسناد دولتی -->
+          <div class="field full hidden" id="arcDeedExtraBox" style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 12px;">
+            <strong style="color:#92400e; font-size:0.84rem; display:block; margin-bottom:8px;">📜 مشخصات اختصاصی سند دولتی (حفاظت دائمی)</strong>
+            <div class="pf-grid-2">
+              <div class="pf-field">
+                <label for="arcDocSubtype">نوع سند</label>
+                <select id="arcDocSubtype">
+                  <option value="">انتخاب کنید...</option>
+                  <option value="سند مالکیت تک‌برگ">سند مالکیت تک‌برگ</option>
+                  <option value="سند دفترچه‌ای">سند دفترچه‌ای</option>
+                  <option value="صورتجلسه تملک/تحویل">صورتجلسه تملک / تحویل</option>
+                  <option value="قرارداد واگذاری">قرارداد واگذاری</option>
+                  <option value="نقشه ثبتی/کاداستر">نقشه ثبتی / کاداستر</option>
+                  <option value="سند اراضی ملی/موات">سند اراضی ملی / موات</option>
+                  <option value="سایر اسناد رسمی">سایر اسناد رسمی</option>
+                </select>
+              </div>
+              <div class="pf-field">
+                <label for="arcDeedSerial">شماره سریال / شناسه یکتا / دفترخانه</label>
+                <input id="arcDeedSerial" dir="ltr" placeholder="مثال: 1405-987654" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="arcRetention">مدت نگهداری</label>
+            <select id="arcRetention">
+              <option value="دائمی (سند دولتی)">دائمی (سند دولتی — غیرقابل حذف)</option>
+              <option value="۱۰ ساله" selected>۱۰ ساله</option>
+              <option value="۵ ساله">۵ ساله</option>
+              <option value="۳ ساله">۳ ساله</option>
+              <option value="قابل امحا با مجوز">قابل امحا با مجوز</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="arcDigitalUrl">لینک اسکن / پوشه دیجیتال داخلی (اختیاری)</label>
+            <input id="arcDigitalUrl" dir="ltr" placeholder="https://..." />
+          </div>
+
+          <div class="field full" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
+            <strong style="font-size:0.82rem; color:#334155; display:block; margin-bottom:6px;">📍 آدرس فیزیکی در بایگانی:</strong>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px;">
+              <input id="arcRoom" placeholder="اتاق / کمد" />
+              <input id="arcShelf" placeholder="قفسه" />
+              <input id="arcRow" placeholder="ردیف" />
+              <input id="arcBinder" placeholder="زونکن / جعبه" />
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="arcNotes">توضیحات / خلاصه محتویات پرونده</label>
+            <input id="arcNotes" placeholder="شماره نامه‌های کلیدی، وضعیت اسکن یا یادداشت..." />
+          </div>
+          <div class="field full" style="display:flex; gap:8px; justify-content:flex-end; align-items:center;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.79rem; margin-left:auto; cursor:pointer;">
+              <input type="checkbox" id="arcAutoClasse" style="width:auto;" /> تولید کلاسه رسمی جدید برای این رکورد
+            </label>
+            <button type="submit" class="btn btn-primary" id="btnSaveArcRecord" style="background:#0f2f4f;">💾 ذخیره در بایگانی</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal امانت‌سپاری پرونده -->
+    <div id="archiveLoanModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; padding:18px; z-index:119;">
+      <div class="card" style="max-width:440px; width:100%; margin:0; padding:18px;">
+        <h3 style="margin:0 0 8px;">📤 ثبت امانت پرونده</h3>
+        <div id="arcLoanTitle" class="muted" style="font-size:0.82rem; margin-bottom:10px;"></div>
+        <form id="arcLoanForm" class="form-grid">
+          <input type="hidden" id="arcLoanId" />
+          <div class="field full">
+            <label for="arcLoanStaff">تحویل به همکار *</label>
+            <select id="arcLoanStaff" required></select>
+          </div>
+          <div class="field full">
+            <label for="arcLoanDue">مهلت برگشت (شمسی)</label>
+            <input id="arcLoanDue" dir="ltr" placeholder="خالی = ۷ روز آینده" />
+          </div>
+          <div class="field full" style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline" id="btnCloseArcLoan">انصراف</button>
+            <button type="submit" class="btn btn-primary" style="background:#0f766e;">✅ ثبت امانت</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal ورود گروهی پرونده‌های ادوار گذشته (CSV ساده) -->
+    <div id="archiveImportModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; padding:18px; z-index:119;">
+      <div class="card" style="max-width:680px; width:100%; max-height:92vh; overflow-y:auto; margin:0; padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">📥 ورود گروهی پرونده‌های ادوار گذشته</h3>
+          <button type="button" class="btn btn-outline" id="btnCloseArcImport" style="padding:4px 10px;">بستن</button>
+        </div>
+        <p class="muted" style="font-size:0.8rem; line-height:1.7; margin:0 0 8px;">
+          هر خط یک پرونده به فرمت ویرگولی (حداکثر ۲۰۰ خط در هر نوبت):<br />
+          <code dir="ltr">شماره کلاسه قدیمی,عنوان,کد موضوع(AMK/MSK/SHR/RAH/HGH/MFL/EDR/SND/OTR),شهر,سال,پلاک ثبتی,قفسه,نوع(پرونده/سند دولتی)</code>
+        </p>
+        <textarea id="arcImportText" rows="8" style="width:100%; box-sizing:border-box; font-size:0.81rem; border:1px solid #cbd5e1; border-radius:9px; padding:8px;" placeholder="74/125/الف,واگذاری اراضی پلاک ۱۲۵,AMK,بابلسر,1374,125/45,اتاق۱-قفسه۲-ردیف۳,پرونده&#10;س-88-14,سند مالکیت تک‌برگ اراضی ملی,SND,فریدونکنار,1388,88/1,گاوصندوق۱,سند دولتی"></textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+          <button type="button" class="btn btn-primary" id="btnRunArcImport" style="background:#0f2f4f;">📥 ثبت گروهی در بایگانی</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ۲.۵ مرخصی و مأموریت (درخواست پرسنل ← تایید جانشین ← تایید نهایی رئیس/جانشین + سقف ۱/۲ پرسنل) -->
     <section class="panel" id="panel-leave">
@@ -7505,6 +7751,284 @@
         return out;
       }
 
+      let arcActiveTab = 'register';
+      let arcLoadedOnce = false;
+      function canWriteArchiveUi() {
+        const sid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        return isCurrentDirector() || sid === 'STF-06' || sid === 'STF-03' || sid === 'STF-08';
+      }
+      function setArcSubTab(tab) {
+        arcActiveTab = tab || 'register';
+        $('arcSubTabs')?.querySelectorAll('[data-arc-tab]').forEach((b) => {
+          const on = b.dataset.arcTab === arcActiveTab;
+          b.className = 'btn ' + (on ? 'btn-primary' : 'btn-outline');
+        });
+        $('arcRegisterCard')?.classList.toggle('hidden', arcActiveTab === 'done');
+        $('arcDoneCard')?.classList.toggle('hidden', arcActiveTab !== 'done');
+        if (arcActiveTab === 'done') renderArchive();
+        else renderArchiveRegister();
+      }
+      $('arcSubTabs')?.querySelectorAll('[data-arc-tab]').forEach((b) => {
+        b.addEventListener('click', () => setArcSubTab(b.dataset.arcTab));
+      });
+      async function refreshArchiveRegister(force) {
+        if (!state.live) { renderArchiveRegister(); return; }
+        if (arcLoadedOnce && !force) { renderArchiveRegister(); return; }
+        try {
+          state.data.Archive_Register = (await apiCall('admin_listArchiveRecords')) || [];
+          arcLoadedOnce = true;
+        } catch (e) { console.warn('archive load:', e.message); }
+        renderArchiveRegister();
+      }
+      function printArchiveLabel(rec) {
+        const w = window.open('', '_blank', 'width=520,height=640');
+        if (!w) return alert('لطفاً اجازه باز شدن پنجره چاپ را بدهید.');
+        w.document.write(
+          '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>برچسب کلاسه</title>' +
+          '<style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;direction:rtl} .box{border:3px solid #0f2f4f;border-radius:12px;padding:16px} ' +
+          '.hdr{text-align:center;border-bottom:2px solid #0f2f4f;padding-bottom:8px;margin-bottom:12px;font-weight:bold} ' +
+          '.code{font-size:22px;font-weight:900;text-align:center;background:#f1f5f9;padding:8px;border-radius:8px;margin:8px 0;letter-spacing:.5px} ' +
+          '.row{margin:6px 0;font-size:13px;line-height:1.6} .badge{display:inline-block;padding:2px 8px;border:1px solid #0f2f4f;border-radius:99px;font-size:11px;font-weight:bold}</style></head><body>' +
+          '<div class="box"><div class="hdr">اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار<br><span style="font-size:12px;font-weight:normal;">شناسنامه و برچسب عطف بایگانی</span></div>' +
+          (rec.classe_code ? '<div class="code" dir="ltr">' + esc(rec.classe_code) + '</div>' : '') +
+          (rec.legacy_classe_no ? '<div class="row" style="text-align:center;"><strong>کلاسه ادوار گذشته:</strong> ' + esc(rec.legacy_classe_no) + '</div>' : '') +
+          '<div class="row"><strong>عنوان:</strong> ' + esc(rec.title) + '</div>' +
+          '<div class="row"><strong>موضوع:</strong> ' + esc(rec.subject_label || rec.subject_code) + ' | <strong>شهر:</strong> ' + esc(rec.city) + ' | <strong>سال:</strong> ' + toFa(esc(rec.file_year || '')) + '</div>' +
+          (rec.owner_party ? '<div class="row"><strong>مالک/طرف:</strong> ' + esc(rec.owner_party) + '</div>' : '') +
+          (rec.reg_plaque ? '<div class="row"><strong>پلاک ثبتی:</strong> ' + esc(rec.reg_plaque) + '</div>' : '') +
+          (rec.deed_serial ? '<div class="row"><strong>سریال سند:</strong> ' + esc(rec.deed_serial) + '</div>' : '') +
+          '<div class="row"><strong>محل فیزیکی:</strong> ' + esc(rec.shelf_location || 'تعیین نشده') + '</div>' +
+          '<div class="row"><span class="badge">' + esc(rec.record_kind) + '</span> <span class="badge">' + esc(rec.retention_policy) + '</span> <span class="badge">' + esc(rec.confidentiality) + '</span></div>' +
+          '</div><script>setTimeout(()=>window.print(),250)<\/script></body></html>'
+        );
+        w.document.close();
+      }
+      window.__arcEdit = (id) => {
+        const rec = (state.data.Archive_Register || []).find((x) => x.archive_id === id);
+        if (!rec) return;
+        $('arcModalTitle').textContent = '✏️ ویرایش پرونده / سند (' + rec.archive_id + ')';
+        $('arcId').value = rec.archive_id;
+        $('arcEra').value = rec.record_era || 'جدید';
+        $('arcKind').value = rec.record_kind || 'پرونده';
+        $('arcSubject').value = rec.subject_code || 'OTR';
+        $('arcCity').value = rec.city || 'بابلسر';
+        $('arcYear').value = rec.file_year || '';
+        $('arcLegacyNo').value = rec.legacy_classe_no || '';
+        $('arcClasseCode').value = rec.classe_code || '';
+        $('arcConf').value = rec.confidentiality || 'عادی';
+        $('arcTitle').value = rec.title || '';
+        $('arcOwner').value = rec.owner_party || '';
+        $('arcPlaque').value = rec.reg_plaque || '';
+        $('arcDocSubtype').value = rec.doc_subtype || '';
+        $('arcDeedSerial').value = rec.deed_serial || '';
+        $('arcRetention').value = rec.retention_policy || '۱۰ ساله';
+        $('arcDigitalUrl').value = rec.digital_url || '';
+        $('arcRoom').value = rec.room_code || '';
+        $('arcShelf').value = rec.shelf_code || '';
+        $('arcRow').value = rec.row_code || '';
+        $('arcBinder').value = rec.binder_code || '';
+        $('arcNotes').value = rec.notes || '';
+        $('arcAutoClasse').checked = false;
+        $('arcDeedExtraBox')?.classList.toggle('hidden', $('arcKind').value !== 'سند دولتی');
+        $('archiveRecordModal')?.classList.remove('hidden');
+      };
+      window.__arcPrint = (id) => {
+        const rec = (state.data.Archive_Register || []).find((x) => x.archive_id === id);
+        if (rec) printArchiveLabel(rec);
+      };
+      window.__arcLoanOpen = (id) => {
+        const rec = (state.data.Archive_Register || []).find((x) => x.archive_id === id);
+        if (!rec) return;
+        $('arcLoanId').value = rec.archive_id;
+        $('arcLoanTitle').textContent = (rec.classe_code || rec.legacy_classe_no || rec.archive_id) + ' — ' + (rec.title || '');
+        const staffOpts = (staffContactsCache.length ? staffContactsCache : []).map((s) => '<option value="' + esc(s.staff_id) + '">' + esc(s.full_name || s.staff_id) + '</option>').join('');
+        $('arcLoanStaff').innerHTML = staffOpts || '<option value="STF-01">کارشناس حقوقی</option><option value="STF-02">کارشناس نظارت</option>';
+        $('arcLoanDue').value = '';
+        $('archiveLoanModal')?.classList.remove('hidden');
+      };
+      window.__arcReturn = async (id) => {
+        if (!confirm('آیا بازگشت این پرونده به بایگانی تایید می‌شود؟')) return;
+        try {
+          await apiCall('admin_returnArchiveRecord', { archive_id: id });
+          await refreshArchiveRegister(true);
+        } catch (e) { alert('خطا: ' + e.message); }
+      };
+      window.__arcDelete = async (id) => {
+        const rec = (state.data.Archive_Register || []).find((x) => x.archive_id === id);
+        if (!rec) return;
+        const isPerm = String(rec.retention_policy || '').includes('دائمی');
+        const msg = isPerm ? '⚠️ این رکورد «سند دولتی دائمی» است! آیا کاملاً مطمئنید حذف شود؟' : 'آیا از حذف این رکورد از بایگانی مطمئن هستید؟';
+        if (!confirm(msg)) return;
+        try {
+          await apiCall('admin_deleteArchiveRecord', { archive_id: id, force_permanent: isPerm });
+          await refreshArchiveRegister(true);
+        } catch (e) { alert('خطا: ' + e.message); }
+      };
+
+      function openNewArcModal(isDeed) {
+        $('arcRecordForm')?.reset();
+        $('arcId').value = '';
+        $('arcModalTitle').textContent = isDeed ? '📜 ثبت سند دولتی جدید (نگهداری دائمی)' : '🗂 ثبت پرونده / کلاسه جدید';
+        $('arcKind').value = isDeed ? 'سند دولتی' : 'پرونده';
+        $('arcSubject').value = isDeed ? 'SND' : 'AMK';
+        $('arcRetention').value = isDeed ? 'دائمی (سند دولتی)' : '۱۰ ساله';
+        $('arcEra').value = isDeed ? 'ادوار گذشته' : 'جدید';
+        $('arcDeedExtraBox')?.classList.toggle('hidden', !isDeed);
+        if ($('arcConfDirOpt')) $('arcConfDirOpt').classList.toggle('hidden', !isCurrentDirector());
+        $('archiveRecordModal')?.classList.remove('hidden');
+      }
+      $('btnArcNewRecord')?.addEventListener('click', () => openNewArcModal(false));
+      $('btnArcNewDeed')?.addEventListener('click', () => openNewArcModal(true));
+      $('btnArcRefresh')?.addEventListener('click', () => refreshArchiveRegister(true));
+      $('btnCloseArcModal')?.addEventListener('click', () => $('archiveRecordModal')?.classList.add('hidden'));
+      $('arcKind')?.addEventListener('change', () => {
+        const isD = $('arcKind').value === 'سند دولتی';
+        $('arcDeedExtraBox')?.classList.toggle('hidden', !isD);
+        if (isD && !$('arcId').value) { $('arcRetention').value = 'دائمی (سند دولتی)'; $('arcSubject').value = 'SND'; }
+      });
+      $('arcRecordForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.live) return alert('ثبت بایگانی نیاز به اتصال آنلاین دارد.');
+        const payload = {
+          archive_id: $('arcId').value.trim(),
+          record_era: $('arcEra').value,
+          record_kind: $('arcKind').value,
+          subject_code: $('arcSubject').value,
+          city: $('arcCity').value,
+          file_year: $('arcYear').value.trim(),
+          legacy_classe_no: $('arcLegacyNo').value.trim(),
+          classe_code: $('arcClasseCode').value.trim(),
+          confidentiality: $('arcConf').value,
+          title: $('arcTitle').value.trim(),
+          owner_party: $('arcOwner').value.trim(),
+          reg_plaque: $('arcPlaque').value.trim(),
+          doc_subtype: $('arcDocSubtype').value,
+          deed_serial: $('arcDeedSerial').value.trim(),
+          retention_policy: $('arcRetention').value,
+          digital_url: $('arcDigitalUrl').value.trim(),
+          room_code: $('arcRoom').value.trim(),
+          shelf_code: $('arcShelf').value.trim(),
+          row_code: $('arcRow').value.trim(),
+          binder_code: $('arcBinder').value.trim(),
+          notes: $('arcNotes').value.trim(),
+          auto_classe: Boolean($('arcAutoClasse')?.checked),
+        };
+        const btn = $('btnSaveArcRecord');
+        if (btn) btn.disabled = true;
+        try {
+          const saved = await apiCall('admin_upsertArchiveRecord', payload);
+          $('archiveRecordModal')?.classList.add('hidden');
+          await refreshArchiveRegister(true);
+          alert('✅ ذخیره شد — کلاسه رسمی: ' + (saved.classe_code || '—') + (saved.legacy_classe_no ? (' | کلاسه قدیم: ' + saved.legacy_classe_no) : ''));
+        } catch (err) { alert('خطا: ' + err.message); }
+        finally { if (btn) btn.disabled = false; }
+      });
+      $('btnCloseArcLoan')?.addEventListener('click', () => $('archiveLoanModal')?.classList.add('hidden'));
+      $('arcLoanForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('admin_checkoutArchiveRecord', { archive_id: $('arcLoanId').value, borrower_staff_id: $('arcLoanStaff').value, return_due_jalali: $('arcLoanDue').value.trim() });
+          $('archiveLoanModal')?.classList.add('hidden');
+          await refreshArchiveRegister(true);
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      $('btnArcImportCsv')?.addEventListener('click', () => $('archiveImportModal')?.classList.remove('hidden'));
+      $('btnCloseArcImport')?.addEventListener('click', () => $('archiveImportModal')?.classList.add('hidden'));
+      $('btnRunArcImport')?.addEventListener('click', async () => {
+        const raw = ($('arcImportText')?.value || '').trim();
+        if (!raw) return alert('لطفاً حداقل یک سطر وارد کنید.');
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const items = lines.map((ln) => {
+          const p = ln.split(/,|،/).map((x) => x.trim());
+          return {
+            legacy_classe_no: p[0] || '',
+            title: p[1] || '',
+            subject_code: (p[2] || 'OTR').toUpperCase(),
+            city: p[3] || 'بابلسر',
+            file_year: p[4] || '',
+            reg_plaque: p[5] || '',
+            shelf_location: p[6] || '',
+            record_kind: p[7] || 'پرونده',
+            record_era: 'ادوار گذشته',
+          };
+        }).filter((x) => x.title);
+        if (!items.length) return alert('ردیف معتبری شناسایی نشد.');
+        try {
+          const res = await apiCall('admin_importArchiveRecords', { items });
+          $('archiveImportModal')?.classList.add('hidden');
+          $('arcImportText').value = '';
+          await refreshArchiveRegister(true);
+          alert('✅ ورود گروهی انجام شد: ' + toFa(res.added) + ' ردیف ثبت شد، ' + toFa(res.skipped) + ' ردیف تکراری/نامعتبر رد شد.');
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      ['arcSearch', 'arcEraFilter', 'arcSubjectFilter', 'arcCityFilter'].forEach((id) => {
+        $(id)?.addEventListener(id === 'arcSearch' ? 'input' : 'change', () => renderArchiveRegister());
+      });
+
+      function renderArchiveRegister() {
+        const body = $('arcRegisterBody');
+        if (!body) return;
+        const canW = canWriteArchiveUi();
+        $('btnArcNewRecord')?.classList.toggle('hidden', !canW);
+        $('btnArcNewDeed')?.classList.toggle('hidden', !canW);
+        $('btnArcImportCsv')?.classList.toggle('hidden', !canW);
+        const all = state.data.Archive_Register || [];
+        const legacyCnt = all.filter((r) => r.record_era === 'ادوار گذشته').length;
+        const deedCnt = all.filter((r) => r.record_kind === 'سند دولتی').length;
+        const loanCnt = all.filter((r) => r.file_status === 'در امانت').length;
+        const overdueCnt = all.filter((r) => r.is_overdue).length;
+        const strip = $('arcKpiStrip');
+        if (strip) {
+          strip.innerHTML =
+            '<div class="prj-kpi-card" style="border-top-color:#0f2f4f;"><strong>' + toFa(all.length) + ' مورد</strong><span>کل پرونده‌ها و اسناد</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:#7c3aed;"><strong>' + toFa(legacyCnt) + ' پرونده</strong><span>ادوار گذشته (کلاسه اصلی حفظ‌شده)</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:#d97706;"><strong>' + toFa(deedCnt) + ' سند</strong><span>اسناد دولتی و مالکیت (دائمی)</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:' + (overdueCnt > 0 ? '#dc2626' : '#0f766e') + ';"><strong>' + toFa(loanCnt) + ' در امانت</strong><span>' + (overdueCnt > 0 ? ('🔴 ' + toFa(overdueCnt) + ' تأخیر برگشت') : 'بدون تأخیر') + '</span></div>';
+        }
+        const q = String($('arcSearch')?.value || '').trim().toLowerCase();
+        const eraF = $('arcEraFilter')?.value || '';
+        const subF = $('arcSubjectFilter')?.value || '';
+        const cityF = $('arcCityFilter')?.value || '';
+        const rows = all.filter((r) => {
+          if (arcActiveTab === 'deeds' && r.record_kind !== 'سند دولتی') return false;
+          if (arcActiveTab === 'loans' && r.file_status !== 'در امانت') return false;
+          if (eraF && r.record_era !== eraF) return false;
+          if (subF && r.subject_code !== subF) return false;
+          if (cityF && r.city !== cityF) return false;
+          if (!q) return true;
+          return (String(r.archive_id || '') + ' ' + String(r.classe_code || '') + ' ' + String(r.legacy_classe_no || '') + ' ' + String(r.title || '') + ' ' + String(r.owner_party || '') + ' ' + String(r.reg_plaque || '') + ' ' + String(r.deed_serial || '') + ' ' + String(r.shelf_location || '') + ' ' + String(r.borrower_staff_name || '')).toLowerCase().includes(q);
+        });
+        body.innerHTML = rows.length
+          ? rows.map((r) => {
+              const stCls = r.is_overdue ? 'pill-danger' : (r.file_status === 'در امانت' ? 'pill-warn' : 'pill-ok');
+              const confCls = r.confidentiality === 'ویژه رئیس' ? 'pill-danger' : (r.confidentiality === 'محرمانه' ? 'pill-warn' : 'pill-info');
+              return '<tr>' +
+                '<td>' +
+                  (r.classe_code ? '<div dir="ltr" style="font-weight:800;color:#0f2f4f;font-size:.82rem;">' + esc(r.classe_code) + '</div>' : '') +
+                  (r.legacy_classe_no ? '<div style="font-size:.74rem;color:#6d28d9;font-weight:700;">قدیم: ' + esc(r.legacy_classe_no) + '</div>' : '') +
+                  '<div class="muted" style="font-size:.69rem;">' + esc(r.record_era || '') + (r.file_year ? (' • ' + toFa(esc(r.file_year))) : '') + '</div>' +
+                '</td>' +
+                '<td>' +
+                  '<div style="font-weight:700;color:#0f172a;line-height:1.4;">' + esc(r.title) + '</div>' +
+                  '<div class="muted" style="font-size:.72rem;">' + esc(r.subject_label || r.subject_code) + ' • ' + esc(r.city || '') + (r.owner_party ? (' • ' + esc(r.owner_party)) : '') + (r.reg_plaque ? (' • پلاک ' + esc(r.reg_plaque)) : '') + '</div>' +
+                '</td>' +
+                '<td>' +
+                  '<div>' + esc(r.record_kind) + (r.doc_subtype ? ('<div class="muted" style="font-size:.69rem;">' + esc(r.doc_subtype) + '</div>') : '') + '</div>' +
+                  '<div style="margin-top:3px;display:flex;gap:3px;flex-wrap:wrap;"><span class="pill ' + (String(r.retention_policy || '').includes('دائمی') ? 'pill-warn' : 'pill-info') + '" style="font-size:.64rem;padding:1px 6px;">' + esc(r.retention_policy || '') + '</span><span class="pill ' + confCls + '" style="font-size:.64rem;padding:1px 6px;">' + esc(r.confidentiality || 'عادی') + '</span></div>' +
+                '</td>' +
+                '<td style="font-size:.78rem;">' + esc(r.shelf_location || '—') + (r.digital_url ? ('<div><a href="' + esc(r.digital_url) + '" target="_blank" rel="noopener noreferrer" style="font-size:.71rem;">📎 اسکن داخلی</a></div>') : '') + '</td>' +
+                '<td><span class="pill ' + stCls + '" style="font-size:.72rem;">' + (r.is_overdue ? ('🔴 تأخیر ' + toFa(r.days_overdue) + ' روز') : esc(r.file_status || 'موجود در بایگانی')) + '</span>' + (r.borrower_staff_name ? ('<div class="muted" style="font-size:.7rem;margin-top:2px;">نزد: ' + esc(r.borrower_staff_name) + (r.return_due_jalali ? (' (تا ' + toFa(esc(r.return_due_jalali)) + ')') : '') + '</div>') : '') + '</td>' +
+                '<td style="text-align:center;white-space:nowrap;">' +
+                  '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.72rem;" title="چاپ برچسب عطف" onclick="window.__arcPrint(\'' + esc(r.archive_id) + '\')">🖨</button> ' +
+                  (canW ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.72rem;" title="ویرایش" onclick="window.__arcEdit(\'' + esc(r.archive_id) + '\')">✏️</button> ' : '') +
+                  (canW && r.file_status !== 'در امانت' ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.72rem;" title="امانت" onclick="window.__arcLoanOpen(\'' + esc(r.archive_id) + '\')">📤</button> ' : '') +
+                  (canW && r.file_status === 'در امانت' ? '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.72rem;background:#0f766e;" title="برگشت به بایگانی" onclick="window.__arcReturn(\'' + esc(r.archive_id) + '\')">↩</button> ' : '') +
+                  (isCurrentDirector() ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.72rem;color:#b91c1c;" title="حذف" onclick="window.__arcDelete(\'' + esc(r.archive_id) + '\')">🗑</button>' : '') +
+                '</td></tr>';
+            }).join('')
+          : '<tr><td colspan="6" class="muted" style="text-align:center; padding:22px;">موردی در این بخش ثبت نشده است.</td></tr>';
+      }
+
       function renderArchive() {
         const body = $('archiveBody');
         if (!body) return;
@@ -7714,6 +8238,8 @@
           : '<tr><td colspan="7" class="muted">دستورکار بازی با این فیلتر وجود ندارد.</td></tr>';
 
         renderFollowup();
+        if (!arcLoadedOnce && state.live) refreshArchiveRegister(false);
+        else renderArchiveRegister();
         renderArchive();
         renderNewsMgmt();
         renderNotary();
@@ -11324,7 +11850,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v155</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v156</span>
   </footer>
 </body>
 </html>
