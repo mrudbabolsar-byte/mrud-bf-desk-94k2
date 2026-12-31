@@ -1349,6 +1349,14 @@
             <button type="button" class="btn btn-outline hidden" id="btnExportLeaveCsv" style="padding:5px 11px; font-size:0.8rem;">📥 خروجی CSV ماهانه</button>
           </div>
         </div>
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-right:4px solid #1d4ed8; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:0.8rem; line-height:1.8; color:#1e3a8a;">
+          <strong>📌 نکات الزامی پیش از ثبت مرخصی و مأموریت:</strong>
+          <ul style="margin:4px 0 0; padding-right:18px;">
+            <li><strong>هماهنگی با جانشین:</strong> پیش از ثبت درخواست، حتماً با جانشین تعیین‌شده (و در شرایط خاص با جانشین دوم) هماهنگی لازم را انجام دهید.</li>
+            <li><strong>سقف ۱/۲ پرسنل:</strong> به‌منظور حفظ تداوم خدمت‌رسانی به مراجعین، اگر در بازه انتخابی حداقل نیمی از همکاران غایب یا در صف باشند، ثبت <strong>مرخصی روزانه عادی</strong> بسته می‌شود (مگر در شرایط اضطراری با تیک «شرایط خاص» و تایید انحصاری رئیس اداره؛ برای مأموریت‌ها تذکر ظرفیت به رئیس ارسال می‌گردد).</li>
+            <li><strong>الزام ثبت در سامانه حضور و غیاب:</strong> ثبت مرخصی و مأموریت در این سامانه جایگزین ثبت در <strong>سامانه حضور و غیاب</strong> نیست و لازم است درخواست خود را در آن سامانه نیز ثبت کنید. در سامانه حضور و غیاب <strong>صرفاً مرخصی و مأموریت‌هایی تایید می‌شود که پیش‌تر در این سامانه به تایید نهایی رسیده باشند.</strong></li>
+          </ul>
+        </div>
         <div id="lvCapacityBar" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.83rem;"></div>
         <div id="lvApprovalQueue" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-right:4px solid #d97706; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
         <form id="leaveForm" class="form-grid">
@@ -5904,7 +5912,7 @@
           });
           const pct = Math.round(((cap.absent_count || 0) / Math.max(1, cap.total_active || 1)) * 100);
           const col = cap.is_full ? '#b91c1c' : (pct >= 35 ? '#d97706' : '#15803d');
-          const lbl = cap.is_full ? '🔴 سقف ۱/۲ تکمیل — ثبت مرخصی روزانه عادی بسته است' : (pct >= 35 ? '🟡 نزدیک به سقف ۱/۲ پرسنل' : '🟢 ظرفیت آزاد');
+          const lbl = cap.is_full ? '🔴 سقف ۱/۲ تکمیل — به دلیل رعایت حداقل حضور ۵۰٪ همکاران، ثبت مرخصی روزانه عادی بسته است' : (pct >= 35 ? '🟡 نزدیک به سقف ۱/۲ پرسنل' : '🟢 ظرفیت آزاد');
           bar.innerHTML =
             '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:5px;">' +
               '<strong style="color:' + col + ';">' + lbl + '</strong>' +
@@ -5973,7 +5981,7 @@
         if (state.live) {
           try {
             const res = await apiCall('admin_setStaffAbsence', payload);
-            alert('✅ ثبت شد: ' + res.record_id + ' | وضعیت: ' + res.status + (res.cap_warning_sent ? '\n⚠️ تذکر ظرفیت ۱/۲ به رئیس اداره ارسال شد.' : ''));
+            alert('✅ درخواست ثبت شد: ' + res.record_id + ' | وضعیت: ' + res.status + (res.cap_warning_sent ? '\n⚠️ تذکر ظرفیت ۱/۲ به رئیس اداره ارسال شد.' : '') + '\n\n🤝 لطفاً از هماهنگی قبلی با جانشین خود اطمینان حاصل فرمایید.\n⚠️ توجه: ثبت در این سامانه جایگزین ثبت در «سامانه حضور و غیاب» نیست؛ درخواست باید در سامانه حضور و غیاب نیز ثبت شود و صرفاً موارد تاییدشده در این سامانه، آنجا تایید می‌گردند.');
             state.data.Leave_Mission = (await apiCall('admin_listStaffAbsences')) || [];
             if (isDir) state.data.Staff_KPI = (await apiCall('admin_getKpiReport')).staff || state.data.Staff_KPI || [];
             await refreshLeaveCapacity();
@@ -10889,7 +10897,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v151</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v152</span>
   </footer>
 </body>
 </html>
