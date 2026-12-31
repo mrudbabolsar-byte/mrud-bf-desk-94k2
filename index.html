@@ -1608,12 +1608,15 @@
             <p class="muted" style="margin:3px 0 0; font-size:0.8rem;">تایید دومرحله‌ای (مدیر توسعه منابع استان ← رئیس اداره)، ارسال خودکار لوکیشن فقط پس از تایید نهایی، مهمان مدیرکل رایگان و مدیریت کامل هزینه‌ها.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="btnGhNewBooking" style="background:#0f766e; border-color:#0f766e; padding:6px 12px; font-size:0.81rem;">+ ثبت رزرو جدید</button>
+            <button type="button" class="btn btn-primary" id="btnGhQuickDg" style="background:#6d28d9; border-color:#6d28d9; padding:6px 12px; font-size:0.81rem;">⭐ رزرو مستقیم مدیرکل</button>
+            <button type="button" class="btn btn-primary" id="btnGhNewBooking" style="background:#0f766e; border-color:#0f766e; padding:6px 12px; font-size:0.81rem;">+ رزرو جدید</button>
+            <button type="button" class="btn btn-outline" id="btnGhExportCsv" style="padding:6px 11px; font-size:0.8rem;">📥 CSV مستقل مهمانسرا</button>
             <button type="button" class="btn btn-outline" id="btnGhRefresh" style="padding:6px 10px; font-size:0.81rem;">🔄</button>
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;" id="ghSubTabs">
           <button type="button" class="btn btn-primary" data-gh-tab="bookings" style="padding:5px 11px; font-size:0.8rem;">📅 تقویم و رزروها</button>
+          <button type="button" class="btn btn-outline" data-gh-tab="dgblocks" style="padding:5px 11px; font-size:0.8rem;">⭐ رزرو دائم / ایام خاص مدیرکل</button>
           <button type="button" class="btn btn-outline" data-gh-tab="expenses" style="padding:5px 11px; font-size:0.8rem;">💰 هزینه‌ها و تراز مالی</button>
           <button type="button" class="btn btn-outline" data-gh-tab="settings" style="padding:5px 11px; font-size:0.8rem;">⚙️ لوکیشن و کانال بله</button>
         </div>
@@ -1639,6 +1642,38 @@
                 </tr>
               </thead>
               <tbody id="ghBookingsBody"><tr><td colspan="6" class="muted" style="text-align:center; padding:18px;">رزروی ثبت نشده است.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- نما ۱.۵: رزرو دائم روزهای هفته و ایام خاص برای مدیرکل -->
+        <div id="ghDgBlocksView" class="hidden">
+          <form id="ghBlockForm" class="card" style="margin:0 0 14px; background:#f5f3ff; border:1px solid #c4b5fd; border-right:4px solid #6d28d9; padding:14px;">
+            <strong style="display:block; margin-bottom:8px; color:#4c1d95;">⭐ ثبت رزرو دائم هفتگی یا ایام خاص در اختیار مدیرکل</strong>
+            <div class="pf-grid-3">
+              <div class="pf-field"><label for="ghBlkType">نوع قانون</label><select id="ghBlkType"><option value="هفتگی">هفتگی (همیشه در روزهای انتخابی)</option><option value="ایام خاص">ایام خاص (بازه تاریخ مشخص)</option></select></div>
+              <div class="pf-field"><label for="ghBlkUnit">محدوده واحد</label><select id="ghBlkUnit"><option value="هر دو">هر دو واحد (۲ و ۵)</option><option value="2">فقط واحد ۲</option><option value="5">فقط واحد ۵</option></select></div>
+              <div class="pf-field"><label for="ghBlkTitle">عنوان</label><input id="ghBlkTitle" placeholder="مثال: آخر هفته‌ها / ایام نوروز مدیرکل" /></div>
+            </div>
+            <div id="ghBlkWeekdaysWrap" style="margin-top:9px; display:flex; gap:10px; flex-wrap:wrap; font-size:0.82rem; font-weight:700; color:#4c1d95;">
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" value="6" class="gh-wd" style="width:auto;" /> شنبه</label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" value="0" class="gh-wd" style="width:auto;" /> یکشنبه</label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" value="1" class="gh-wd" style="width:auto;" /> دوشنبه</label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" value="2" class="gh-wd" style="width:auto;" /> سه‌شنبه</label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" value="3" class="gh-wd" style="width:auto;" /> چهارشنبه</label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" value="4" class="gh-wd" style="width:auto;" checked /> پنج‌شنبه</label>
+              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" value="5" class="gh-wd" style="width:auto;" checked /> جمعه</label>
+            </div>
+            <div class="pf-grid-2" style="margin-top:9px;">
+              <div class="pf-field"><label for="ghBlkStart">از تاریخ (برای هفتگی اختیاری = همیشه)</label><input id="ghBlkStart" dir="ltr" placeholder="مثال: 1406/01/01" /></div>
+              <div class="pf-field"><label for="ghBlkEnd">تا تاریخ (برای هفتگی اختیاری = همیشه)</label><input id="ghBlkEnd" dir="ltr" placeholder="مثال: 1406/01/15" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:10px; background:#6d28d9; border-color:#6d28d9;">💾 ثبت رزرو دائم مدیرکل</button>
+          </form>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>کد</th><th>نوع</th><th>واحد</th><th>زمان‌بندی</th><th>عنوان</th><th>حذف</th></tr></thead>
+              <tbody id="ghBlocksBody"><tr><td colspan="6" class="muted" style="text-align:center;">قانون رزرو دائمی ثبت نشده است.</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -8202,6 +8237,7 @@
         ghActiveSub = t || 'bookings';
         $('ghSubTabs')?.querySelectorAll('[data-gh-tab]').forEach((b) => { b.className = 'btn ' + (b.dataset.ghTab === ghActiveSub ? 'btn-primary' : 'btn-outline'); });
         $('ghBookingsView')?.classList.toggle('hidden', ghActiveSub !== 'bookings');
+        $('ghDgBlocksView')?.classList.toggle('hidden', ghActiveSub !== 'dgblocks');
         $('ghExpensesView')?.classList.toggle('hidden', ghActiveSub !== 'expenses');
         $('ghSettingsView')?.classList.toggle('hidden', ghActiveSub !== 'settings');
       }
@@ -8227,7 +8263,7 @@
         }
         const calEl = $('ghCalendarGrid');
         if (calEl) {
-          const badge = (st) => st === 'booked' ? '<span style="color:#b91c1c;font-weight:800;">🔴 رزرو</span>' : (st === 'pending' ? '<span style="color:#b45309;font-weight:700;">🟡 انتظار</span>' : '<span style="color:#15803d;">🟢 آزاد</span>');
+          const badge = (st) => st === 'booked' ? '<span style="color:#b91c1c;font-weight:800;">🔴 رزرو</span>' : (st === 'dg_hold' ? '<span style="color:#6d28d9;font-weight:800;">⭐ مدیرکل</span>' : (st === 'pending' ? '<span style="color:#b45309;font-weight:700;">🟡 انتظار</span>' : '<span style="color:#15803d;">🟢 آزاد</span>'));
           calEl.innerHTML = (ghCache.calendar || []).map((d) =>
             '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:.71rem;line-height:1.6;">' +
             '<div dir="ltr" style="font-weight:800;color:#0f2f4f;text-align:center;border-bottom:1px dashed #e2e8f0;margin-bottom:3px;">' + toFa(esc(d.date_jalali.slice(5))) + '</div>' +
@@ -8268,6 +8304,12 @@
           ).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;">هزینه‌ای ثبت نشده است.</td></tr>';
         }
         const st = ghCache.settings || {};
+        if ($('ghBlocksBody')) {
+          const blks = ghCache.standing_blocks || [];
+          $('ghBlocksBody').innerHTML = blks.length ? blks.map((rl) =>
+            '<tr><td dir="ltr">' + esc(rl.rule_id) + '</td><td><span class="pill pill-info">' + esc(rl.rule_type) + '</span></td><td>' + esc(rl.unit_scope === 'هر دو' ? 'هر دو واحد' : ('واحد ' + rl.unit_scope)) + '</td><td style="font-size:.78rem;">' + esc(rl.rule_type === 'هفتگی' ? (rl.weekdays_label || rl.weekdays) : '') + ((rl.start_jalali || rl.end_jalali) ? (' (' + toFa(esc(rl.start_jalali || '…')) + ' تا ' + toFa(esc(rl.end_jalali || '…')) + ')') : (rl.rule_type === 'هفتگی' ? ' (همیشه)' : '')) + '</td><td><strong>' + esc(rl.title || '—') + '</strong></td><td><button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;color:#b91c1c;" onclick="window.__ghDelBlock(\'' + esc(rl.rule_id) + '\')">🗑</button></td></tr>'
+          ).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;">قانون رزرو دائمی ثبت نشده است.</td></tr>';
+        }
         if ($('ghSetBotUser')) $('ghSetBotUser').value = st.bot_username || 'Guesthouse_bot';
         const bBan = $('ghBotStatusBanner');
         if (bBan) {
@@ -8304,6 +8346,55 @@
         catch (e) { alert('خطا: ' + e.message); }
       };
       $('btnGhRefresh')?.addEventListener('click', refreshGuesthouse);
+      window.__ghDelBlock = async (id) => {
+        if (!confirm('این قانون رزرو دائم مدیرکل حذف شود؟')) return;
+        try { await apiCall('admin_deleteGuesthouseStandingBlock', { rule_id: id }); await refreshGuesthouse(); }
+        catch (e) { alert('خطا: ' + e.message); }
+      };
+      $('ghBlkType')?.addEventListener('change', () => {
+        $('ghBlkWeekdaysWrap')?.classList.toggle('hidden', $('ghBlkType').value !== 'هفتگی');
+      });
+      $('ghBlockForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rType = $('ghBlkType').value;
+        const wds = [...document.querySelectorAll('.gh-wd:checked')].map((x) => x.value);
+        try {
+          await apiCall('admin_addGuesthouseStandingBlock', {
+            rule_type: rType,
+            unit_scope: $('ghBlkUnit').value,
+            title: $('ghBlkTitle').value.trim(),
+            weekdays: rType === 'هفتگی' ? wds : [],
+            start_jalali: $('ghBlkStart').value.trim(),
+            end_jalali: $('ghBlkEnd').value.trim(),
+          });
+          $('ghBlockForm').reset();
+          $('ghBlkWeekdaysWrap')?.classList.remove('hidden');
+          await refreshGuesthouse();
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      $('btnGhQuickDg')?.addEventListener('click', () => {
+        $('ghBookingForm')?.reset();
+        $('ghBkId').value = '';
+        if ($('ghBkIsDg')) $('ghBkIsDg').checked = true;
+        if ($('ghBkInstant')) $('ghBkInstant').checked = true;
+        if ($('ghBkRate')) { $('ghBkRate').value = '0'; $('ghBkRate').disabled = true; }
+        if ($('ghBkTotal')) { $('ghBkTotal').value = '0'; $('ghBkTotal').disabled = true; }
+        if ($('ghBkPay')) $('ghBkPay').value = 'رایگان (مهمان مدیرکل)';
+        if ($('ghBkName')) $('ghBkName').value = 'مهمان مدیرکل';
+        $('ghBookingModal')?.classList.remove('hidden');
+      });
+      $('btnGhExportCsv')?.addEventListener('click', async () => {
+        if (!state.live) return alert('خروجی CSV نیاز به اتصال آنلاین دارد.');
+        try {
+          const r = await apiCall('admin_exportGuesthouseCsv');
+          const blob = new Blob([r.csv_text || ''], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = r.filename || 'mrud_guesthouse.csv';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) { alert('خطا در خروجی CSV: ' + err.message); }
+      });
       $('btnGhNewBooking')?.addEventListener('click', () => {
         $('ghBookingForm')?.reset();
         $('ghBkId').value = '';
@@ -12304,7 +12395,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v161</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v162</span>
   </footer>
 </body>
 </html>
