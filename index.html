@@ -856,9 +856,82 @@
             <label for="dirCycle">دوره پیگیری خودکار (روز)</label>
             <input id="dirCycle" type="number" min="1" value="2" />
           </div>
-          <div class="field">
+          <div class="field" id="dirLinkedRefWrap">
             <label for="dirLinkedRef">کد پروژه یا پرونده مرتبط (اختیاری)</label>
             <input id="dirLinkedRef" dir="ltr" placeholder="PRJ-1405-01 یا LEG-..." />
+          </div>
+          <div class="field full" style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:10px;">
+            <label for="dirSpawnType" style="font-weight:700; color:#0f2f4f;">ایجاد همزمان پروژه یا پرونده حقوقی جدید از دل این دستورکار (اختیاری)</label>
+            <select id="dirSpawnType" style="margin-top:4px;">
+              <option value="">فقط صدور دستورکار (بدون ایجاد پروژه یا پرونده جدید)</option>
+              <option value="project">🏗 ایجاد همزمان پروژه جدید (PRJ-) و اتصال به دستورکار</option>
+              <option value="legal">⚖️ ایجاد همزمان پرونده حقوقی جدید (LEG-) و اتصال به دستورکار</option>
+            </select>
+            <div id="dirSpawnProjectFields" class="hidden" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-top:8px;">
+              <div>
+                <label for="dirSpawnPrjCat" style="font-size:0.78rem;">زیرمجموعه پروژه</label>
+                <select id="dirSpawnPrjCat">
+                  <option value="راه">راه</option>
+                  <option value="مسکن">نهضت ملی مسکن / جوانی جمعیت</option>
+                  <option value="اجرایی">اجرایی (ساختمان و مجتمع‌ها)</option>
+                </select>
+              </div>
+              <div>
+                <label for="dirSpawnPrjCity" style="font-size:0.78rem;">شهر</label>
+                <select id="dirSpawnPrjCity">
+                  <option value="بابلسر">بابلسر</option>
+                  <option value="فریدونکنار">فریدونکنار</option>
+                  <option value="هر دو">هر دو شهرستان</option>
+                </select>
+              </div>
+              <div>
+                <label for="dirSpawnPrjContractor" style="font-size:0.78rem;">پیمانکار / دستگاه مجری (اختیاری)</label>
+                <input id="dirSpawnPrjContractor" placeholder="مثال: اداره کل / پیمانکار..." />
+              </div>
+            </div>
+            <div id="dirSpawnLegalFields" class="hidden" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-top:8px;">
+              <div>
+                <label for="dirSpawnLegClaim" style="font-size:0.78rem;">نوع دعوی</label>
+                <select id="dirSpawnLegClaim">
+                  <option value="خلع ید / رفع تصرف">خلع ید / رفع تصرف</option>
+                  <option value="ابطال / اصلاح سند">ابطال / اصلاح سند</option>
+                  <option value="الزام به تنظیم سند">الزام به تنظیم سند</option>
+                  <option value="اعتراض به تصمیم / دیوان عدالت">اعتراض به تصمیم / دیوان عدالت</option>
+                  <option value="مطالبه خسارت / مالی">مطالبه خسارت / مالی</option>
+                  <option value="ملکی و ثبتی">ملکی و ثبتی</option>
+                  <option value="سایر دعاوی">سایر دعاوی</option>
+                </select>
+              </div>
+              <div>
+                <label for="dirSpawnLegRole" style="font-size:0.78rem;">سمت اداره</label>
+                <select id="dirSpawnLegRole">
+                  <option value="خوانده (اداره)">خوانده (اداره)</option>
+                  <option value="خواهان (اداره)">خواهان (اداره)</option>
+                  <option value="مطلع / ثالث">مطلع / ثالث</option>
+                </select>
+              </div>
+              <div>
+                <label for="dirSpawnLegCity" style="font-size:0.78rem;">شهر / مرجع</label>
+                <select id="dirSpawnLegCity">
+                  <option value="بابلسر">بابلسر</option>
+                  <option value="فریدونکنار">فریدونکنار</option>
+                  <option value="ساری / دیوان">ساری / دیوان</option>
+                  <option value="سایر">سایر</option>
+                </select>
+              </div>
+              <div>
+                <label for="dirSpawnLegCourt" style="font-size:0.78rem;">شعبه / مرجع (اختیاری)</label>
+                <input id="dirSpawnLegCourt" placeholder="مثال: شعبه ۲ حقوقی بابلسر" />
+              </div>
+              <div>
+                <label for="dirSpawnLegCounterparty" style="font-size:0.78rem;">طرف دعوی (اختیاری)</label>
+                <input id="dirSpawnLegCounterparty" placeholder="نام شخص / نهاد مقابل" />
+              </div>
+              <div>
+                <label for="dirSpawnLegCaseNo" style="font-size:0.78rem;">شماره کلاسه (اختیاری)</label>
+                <input id="dirSpawnLegCaseNo" dir="ltr" placeholder="140500001234" />
+              </div>
+            </div>
           </div>
           <div class="field full">
             <label for="dirDesc">شرح و خروجی مورد انتظار</label>
@@ -1091,6 +1164,7 @@
           </label>
         </div>
 
+        <div id="pendingLegalBanner" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-right:4px solid #d97706; border-radius:12px; padding:12px 14px; margin-bottom:12px;"></div>
         <div id="legalCardsBox"></div>
         <div style="overflow-x:auto; display:none;">
           <table>
@@ -1423,11 +1497,13 @@
             <p class="muted" style="margin:3px 0 0; font-size:0.84rem;">فقط ۴ داده برای هر پروژه: درصد پیشرفت، چراغ وضعیت، یک گلوگاه اصلی و آخرین بازدید/گزارش (هشدار سکوت ۱۴ روزه).</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnNewProject">+ تعریف پروژه جدید</button>
             <button type="button" class="btn btn-director hidden" id="btnAiProjectAdvisor">مشاور هوش مصنوعی</button>
             <button type="button" class="btn btn-director" id="btnOpenCompReport">📊 گزارش جامع هوشمند (AI)</button>
             <button type="button" class="btn btn-primary" id="btnOpenProjectsReport" style="background:#0f766e;">گزارش جلسه (چاپ/PDF)</button>
           </div>
         </div>
+        <div id="pendingProjectsBanner" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-right:4px solid #d97706; border-radius:12px; padding:12px 14px; margin-bottom:12px;"></div>
         <div id="aiProjectAdvisorBox" class="hidden" style="background:#f8fafc; border:1px solid var(--line); border-right:4px solid var(--director); border-radius:12px; padding:12px 14px; margin-bottom:12px; line-height:1.9; white-space:pre-line; font-size:0.89rem;"></div>
         <div style="overflow-x:auto;">
           <table>
@@ -1439,6 +1515,65 @@
         </div>
       </div>
     </section>
+
+    <!-- Modal تعریف / پیشنهاد پروژه جدید (تایید رئیس برای پیشنهادهای کارشناسان) -->
+    <div id="newProjectModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:113; overflow-y:auto;">
+      <div class="card" style="max-width:640px; width:100%; max-height:92vh; overflow-y:auto; margin:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <h2 id="npModalTitle" style="margin:0; font-size:1.05rem;">🏗 تعریف پروژه جدید</h2>
+          <button type="button" class="btn btn-outline" id="btnCloseNpModal" style="padding:4px 10px;">بستن</button>
+        </div>
+        <div id="npApprovalHint" class="hidden" style="background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:0.82rem;">
+          ⏳ پروژه‌های پیشنهادی کارشناسان با وضعیت <strong>«در انتظار تایید رئیس»</strong> ثبت شده و پس از تایید رئیس اداره فعال می‌شوند.
+        </div>
+        <form id="newProjectForm" class="form-grid">
+          <div class="field full">
+            <label for="npTitle">عنوان پروژه *</label>
+            <input id="npTitle" required placeholder="مثال: تعریض محور ... یا نهضت ملی مسکن ..." />
+          </div>
+          <div class="field">
+            <label for="npCategory">زیرمجموعه پروژه</label>
+            <select id="npCategory">
+              <option value="راه">راه</option>
+              <option value="مسکن">پروژه‌های نهضت ملی مسکن / جوانی جمعیت</option>
+              <option value="اجرایی">اجرایی (ساختمان و مجتمع‌ها)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="npCity">شهر</label>
+            <select id="npCity">
+              <option value="بابلسر">بابلسر</option>
+              <option value="فریدونکنار">فریدونکنار</option>
+              <option value="هر دو">هر دو شهرستان</option>
+            </select>
+          </div>
+          <div class="field" id="npStaffWrap">
+            <label for="npStaff">ناظر / مسئول پروژه</label>
+            <select id="npStaff"></select>
+          </div>
+          <div class="field">
+            <label for="npContractor">پیمانکار / دستگاه مجری</label>
+            <input id="npContractor" placeholder="مثال: پیمانکار یا اداره کل" />
+          </div>
+          <div class="field">
+            <label for="npPhase">فاز فعلی</label>
+            <input id="npPhase" value="شروع / مطالعه" placeholder="مطالعه / مناقصه / اجرا" />
+          </div>
+          <div class="field">
+            <label for="npTargetEnd">زمان‌بندی پایان هدف (شمسی)</label>
+            <input id="npTargetEnd" dir="ltr" placeholder="1405/12/29" />
+          </div>
+          <div class="field full">
+            <label for="npNote">توضیح / توجیه تعریف پروژه</label>
+            <textarea id="npNote" rows="2" placeholder="خلاصه ضرورت، برآورد اولیه یا مشخصات..."></textarea>
+          </div>
+          <div class="field full" style="display:flex; gap:8px; flex-direction:row;">
+            <button type="submit" class="btn btn-primary" id="btnSaveNewProject">ثبت پروژه</button>
+            <button type="button" class="btn btn-outline" id="btnCancelNpModal">انصراف</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- Modal بانک اطلاعات اختصاصی هر پروژه (قرارداد، مشخصات، نامه، بازدید، معارض، فایل) -->
     <div id="projectBankModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; padding:18px; z-index:112; overflow-y:auto;">
@@ -3265,9 +3400,11 @@
 
         const openReqs = (state.data.Requests || []).filter((r) => !isClosedStatus('request', r.status));
         const openDirs = (state.data.Directives || []).filter((d) => !isClosedStatus('directive', d.status));
-        const openProjs = (state.data.Projects || []).filter((p) => !isClosedStatus('project', p.status));
+        const openProjs = (state.data.Projects || []).filter((p) => !isClosedStatus('project', p.status) && String(p.status || '').trim() !== 'در انتظار تایید رئیس');
         const pendingNotary = (state.data.Notary_Appointments || []).filter((n) => n.status === 'در انتظار تایید رئیس');
         const pendingNews = (state.data.News_Guide || []).filter((n) => String(n.status || '').includes('انتظار'));
+        const pendingProjs = (state.data.Projects || []).filter((p) => String(p.status || '').trim() === 'در انتظار تایید رئیس');
+        const pendingLegal = (state.data.Legal_Cases || []).filter((c) => String(c.status || '').trim() === 'در انتظار تایید رئیس');
         const isDir = isCurrentDirector();
 
         const allOpen = [
@@ -3281,7 +3418,7 @@
         }).length;
 
         if (isDir) {
-          const pendingApprovals = pendingNotary.length + pendingNews.length;
+          const pendingApprovals = pendingNotary.length + pendingNews.length + pendingProjs.length + pendingLegal.length;
           const busyStaff = (state.data.Staff_KPI || []).filter((s) => s.staff_id !== 'STF-00' && (Number(s.utilization_pct) >= 85 || String(s.on_leave) === 'true' || s.on_leave === true)).length;
           sub.innerHTML = `<div class="focus-header"><h2>تصمیم امروز</h2><p>فقط موارد نیازمند تایید و گلوگاه‌های مهم — سایر ابزارها در «همه ابزارها» بالای صفحه</p></div>`;
           statsEl.innerHTML = `
@@ -3300,6 +3437,32 @@
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="window.__notaryAction('${esc(n.notary_id)}','تایید شده')">تایید</button>
                   <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem; color:var(--danger);" onclick="window.__notaryAction('${esc(n.notary_id)}','لغو شده')">لغو</button>
+                </div>
+              </div>`;
+          });
+          pendingProjs.forEach((pr) => {
+            cards += `
+              <div class="focus-card" style="border-right:4px solid #b45309;">
+                <div>
+                  <div class="focus-card-title">🏗 پیشنهاد پروژه جدید: ${esc(pr.title)}</div>
+                  <div class="focus-card-meta">${esc(pr.project_id)} | ${esc(pr.category || '')} — ${esc(pr.city || '')} | مسئول: ${esc(pr.assigned_staff_name || pr.assigned_staff_id || '—')}</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem; background:#15803d;" onclick="window.__decideProposal('project','${esc(pr.project_id)}','approve')">✅ تایید</button>
+                  <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem; color:var(--danger);" onclick="window.__decideProposal('project','${esc(pr.project_id)}','reject')">❌ رد</button>
+                </div>
+              </div>`;
+          });
+          pendingLegal.forEach((lg) => {
+            cards += `
+              <div class="focus-card" style="border-right:4px solid #7c2d12;">
+                <div>
+                  <div class="focus-card-title">⚖️ پیشنهاد پرونده حقوقی جدید: ${esc(lg.subject)}</div>
+                  <div class="focus-card-meta">${esc(lg.case_id)} | ${esc(lg.claim_type || '')} — ${esc(lg.city || '')} | اولویت: ${esc(lg.priority || 'مهم')}</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem; background:#15803d;" onclick="window.__decideProposal('legal','${esc(lg.case_id)}','approve')">✅ تایید</button>
+                  <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem; color:var(--danger);" onclick="window.__decideProposal('legal','${esc(lg.case_id)}','reject')">❌ رد</button>
                 </div>
               </div>`;
           });
@@ -3882,10 +4045,35 @@
         connectDirectorLive(false);
       });
 
+      function syncDirSpawnUi() {
+        const sp = ($('dirSpawnType')?.value || '');
+        const pBox = $('dirSpawnProjectFields');
+        const lBox = $('dirSpawnLegalFields');
+        const refWrap = $('dirLinkedRefWrap');
+        if (pBox) { pBox.classList.toggle('hidden', sp !== 'project'); pBox.style.display = sp === 'project' ? 'grid' : 'none'; }
+        if (lBox) { lBox.classList.toggle('hidden', sp !== 'legal'); lBox.style.display = sp === 'legal' ? 'grid' : 'none'; }
+        if (refWrap) refWrap.classList.toggle('hidden', sp === 'project' || sp === 'legal');
+      }
+      $('dirSpawnType')?.addEventListener('change', syncDirSpawnUi);
+      syncDirSpawnUi();
+
       $('directiveForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const staffId = $('dirStaff').value;
         const staffObj = (state.data.Staff_KPI || []).find((s) => s.staff_id === staffId);
+        const spawnType = ($('dirSpawnType')?.value || '').trim();
+        const spawnMeta = spawnType === 'project' ? {
+          category: $('dirSpawnPrjCat')?.value || 'راه',
+          city: $('dirSpawnPrjCity')?.value || 'بابلسر',
+          contractor_or_agency: ($('dirSpawnPrjContractor')?.value || '').trim(),
+        } : (spawnType === 'legal' ? {
+          claim_type: $('dirSpawnLegClaim')?.value || 'خلع ید / رفع تصرف',
+          party_role: $('dirSpawnLegRole')?.value || 'خوانده (اداره)',
+          city: $('dirSpawnLegCity')?.value || 'بابلسر',
+          court_branch: ($('dirSpawnLegCourt')?.value || '').trim(),
+          counterparty: ($('dirSpawnLegCounterparty')?.value || '').trim(),
+          case_no: ($('dirSpawnLegCaseNo')?.value || '').trim(),
+        } : null);
         const payload = {
           title: $('dirTitle').value.trim(),
           assigned_staff_id: staffId,
@@ -3894,7 +4082,9 @@
           priority: $('dirPriority').value,
           deadline_jalali: $('dirDeadline').value.trim(),
           followup_cycle_days: Number($('dirCycle').value) || 2,
-          linked_ref_id: ($('dirLinkedRef')?.value || '').trim().toUpperCase(),
+          linked_ref_id: spawnType ? '' : ($('dirLinkedRef')?.value || '').trim().toUpperCase(),
+          spawn_type: spawnType,
+          spawn_meta: spawnMeta,
           description: $('dirDesc').value.trim(),
         };
         if (!payload.title) return;
@@ -3902,13 +4092,31 @@
         if (state.live) {
           try {
             const res = await apiCall('admin_addDirective', payload);
-            alert('دستورکار ' + res.directive_id + ' ثبت و ابلاغ شد.');
+            let msg = 'دستورکار ' + res.directive_id + ' ثبت و ابلاغ شد.';
+            if (res.spawned_ref_id) {
+              msg += (res.spawned_type === 'legal' ? '\n⚖️ پرونده حقوقی جدید ایجاد و متصل شد: ' : '\n🏗 پروژه جدید ایجاد و متصل شد: ') + res.spawned_ref_id;
+              if (res.spawned_type === 'project') {
+                state.data.Projects = (await apiCall('admin_listProjects')) || state.data.Projects || [];
+              } else if (res.spawned_type === 'legal') {
+                state.data.Legal_Cases = (await apiCall('admin_listLegalCases', { include_closed: true })) || state.data.Legal_Cases || [];
+              }
+            }
+            alert(msg);
             state.data.Directives = await apiCall('admin_listDirectives');
           } catch (err) {
             return alert('خطا: ' + err.message);
           }
         } else {
           const id = 'DIR-LOCAL-' + Math.floor(1000 + Math.random() * 9000);
+          if (spawnType === 'project') {
+            const pid = 'PRJ-DEMO-' + Math.floor(100 + Math.random() * 899);
+            state.data.Projects = state.data.Projects || [];
+            state.data.Projects.unshift({ project_id: pid, title: payload.title, category: spawnMeta.category, city: spawnMeta.city, assigned_staff_id: staffId, assigned_staff_name: payload.assigned_staff_name, contractor_or_agency: spawnMeta.contractor_or_agency, progress_pct: 0, status: 'برنامه‌ریزی', last_followup_jalali: 'امروز', next_followup_jalali: payload.deadline_jalali });
+          } else if (spawnType === 'legal') {
+            const lid = 'LEG-DEMO-' + Math.floor(100 + Math.random() * 899);
+            state.data.Legal_Cases = state.data.Legal_Cases || [];
+            state.data.Legal_Cases.unshift({ case_id: lid, subject: payload.title, ...spawnMeta, stage: 'جمع‌آوری مستندات', status: 'جاری', priority: payload.priority === 'بحرانی' ? 'فوری' : payload.priority, next_deadline_jalali: payload.deadline_jalali, alert_level: 'normal' });
+          }
           state.data.Directives.unshift({
             directive_id: id,
             ...payload,
@@ -3918,7 +4126,105 @@
           alert('دستورکار در حالت آفلاین ذخیره شد (برای نگهداری دکمه «خروجی پشتیبان JSON محلی» را بزنید).');
         }
         $('directiveForm').reset();
+        syncDirSpawnUi();
         renderAll();
+      });
+
+      window.__decideProposal = async (refType, refId, decision) => {
+        const isApprove = decision === 'approve';
+        const kindLbl = refType === 'legal' ? 'پرونده حقوقی' : 'پروژه';
+        let note = '';
+        if (isApprove) {
+          if (!confirm(`آیا پیشنهاد ${kindLbl} (${refId}) را تایید و فعال می‌کنید؟`)) return;
+        } else {
+          const inp = prompt(`دلیل رد پیشنهاد ${kindLbl} (${refId}) — اختیاری:`, '');
+          if (inp === null) return;
+          note = String(inp || '').trim();
+        }
+        if (!state.live) {
+          if (refType === 'project') {
+            const p = (state.data.Projects || []).find((x) => x.project_id === refId);
+            if (p) p.status = isApprove ? 'برنامه‌ریزی' : 'رد شده';
+          } else {
+            const c = (state.data.Legal_Cases || []).find((x) => x.case_id === refId);
+            if (c) c.status = isApprove ? 'جاری' : 'رد شده';
+          }
+          renderAll();
+          return alert('✅ تصمیم در حالت پیش‌نمایش آزمایشی اعمال شد.');
+        }
+        try {
+          await apiCall('admin_decideProposal', { ref_type: refType, ref_id: refId, decision, note });
+          if (refType === 'project') {
+            state.data.Projects = (await apiCall('admin_listProjects')) || [];
+          } else {
+            state.data.Legal_Cases = (await apiCall('admin_listLegalCases', { include_closed: true })) || [];
+          }
+          renderAll();
+          alert(isApprove ? `✅ پیشنهاد ${kindLbl} ${refId} تایید و فعال شد.` : `❌ پیشنهاد ${kindLbl} ${refId} رد شد.`);
+        } catch (err) { alert(err.message); }
+      };
+
+      function openNewProjectModal() {
+        const isDir = isCurrentDirector();
+        const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        $('npModalTitle').textContent = isDir ? '🏗 تعریف پروژه جدید' : '🏗 پیشنهاد تعریف پروژه جدید (با تایید رئیس)';
+        $('btnSaveNewProject').textContent = isDir ? 'ثبت و فعال‌سازی پروژه' : 'ارسال برای تایید رئیس';
+        $('npApprovalHint')?.classList.toggle('hidden', isDir);
+        const sel = $('npStaff');
+        if (sel) {
+          const list = (state.data.Staff_KPI || []).filter((s) => s.staff_id && s.staff_id !== 'STF-00');
+          sel.innerHTML = list.map((s) => `<option value="${esc(s.staff_id)}" ${s.staff_id === mySid ? 'selected' : ''}>${esc(s.full_name)} (${esc(s.staff_id)})</option>`).join('')
+            || `<option value="${esc(mySid)}">${esc((state.actor && state.actor.full_name) || 'ناظر پروژه')}</option>`;
+        }
+        $('npStaffWrap')?.classList.toggle('hidden', !isDir && mySid !== 'STF-06');
+        $('newProjectForm')?.reset();
+        $('npPhase').value = 'شروع / مطالعه';
+        if (sel && !isDir && mySid && mySid !== 'STF-06') sel.value = mySid;
+        $('newProjectModal')?.classList.remove('hidden');
+      }
+      $('btnNewProject')?.addEventListener('click', openNewProjectModal);
+      $('btnCloseNpModal')?.addEventListener('click', () => $('newProjectModal')?.classList.add('hidden'));
+      $('btnCancelNpModal')?.addEventListener('click', () => $('newProjectModal')?.classList.add('hidden'));
+      $('newProjectForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isDir = isCurrentDirector();
+        const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const payload = {
+          title: $('npTitle').value.trim(),
+          category: $('npCategory').value,
+          city: $('npCity').value,
+          assigned_staff_id: (!isDir && mySid !== 'STF-06') ? mySid : ($('npStaff').value || ''),
+          contractor_or_agency: $('npContractor').value.trim(),
+          phase: $('npPhase').value.trim() || 'شروع / مطالعه',
+          target_end_jalali: $('npTargetEnd').value.trim(),
+          internal_note: $('npNote').value.trim(),
+          progress_pct: 0,
+          status: isDir ? 'برنامه‌ریزی' : 'در انتظار تایید رئیس',
+        };
+        if (!payload.title) return alert('عنوان پروژه الزامی است.');
+        const btn = $('btnSaveNewProject');
+        btn.disabled = true;
+        try {
+          if (!state.live) {
+            state.data.Projects = state.data.Projects || [];
+            const pid = 'PRJ-DEMO-' + Math.floor(100 + Math.random() * 899);
+            state.data.Projects.unshift({ ...payload, project_id: pid, assigned_staff_name: (state.actor && state.actor.full_name) || payload.assigned_staff_id, last_followup_jalali: 'امروز', next_followup_jalali: payload.target_end_jalali });
+            $('newProjectModal')?.classList.add('hidden');
+            renderAll();
+            return alert(isDir ? ('✅ پروژه جدید (' + pid + ') در حالت آزمایشی ثبت شد.') : ('⏳ پیشنهاد پروژه (' + pid + ') در حالت آزمایشی با وضعیت در انتظار تایید رئیس ثبت شد.'));
+          }
+          const res = await apiCall('admin_upsertProject', payload);
+          state.data.Projects = (await apiCall('admin_listProjects')) || [];
+          $('newProjectModal')?.classList.add('hidden');
+          renderAll();
+          alert(res.pending_approval
+            ? ('⏳ پیشنهاد پروژه (' + res.project_id + ') ثبت شد و برای تایید به رئیس اداره ارسال گردید.')
+            : ('✅ پروژه جدید (' + res.project_id + ') با موفقیت تعریف و فعال شد.'));
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          btn.disabled = false;
+        }
       });
 
       $('btnExportLocal').addEventListener('click', () => {
@@ -4834,13 +5140,13 @@
         const s = String(status || '').trim();
         if (kind === 'request') return ['تکمیل شده', 'لغو شده', 'مختومه', 'انجام شده', 'انجام شد'].includes(s);
         if (kind === 'directive') return ['انجام شده', 'انجام شد', 'تکمیل شده', 'لغو شده', 'مختومه'].includes(s);
-        if (kind === 'project') return ['تکمیل شده', 'انجام شده', 'لغو شده', 'مختومه'].includes(s);
+        if (kind === 'project') return ['تکمیل شده', 'انجام شده', 'لغو شده', 'مختومه', 'رد شده'].includes(s);
         if (kind === 'letter') return ['پاسخ داده شد', 'جهت اطلاع / بایگانی', 'بایگانی شده', 'مختومه'].includes(s);
         if (kind === 'notary') return ['تایید شده', 'لغو شده', 'انجام شده'].includes(s);
         if (kind === 'leave') return ['پایان‌یافته', 'پایان یافته', 'لغو شده'].includes(s);
         if (kind === 'feedback') return ['رسیدگی شد', 'مختومه'].includes(s);
         if (kind === 'civic') return ['رسیدگی شد', 'موردی احراز نشد', 'بایگانی شده', 'مختومه'].includes(s);
-        if (kind === 'legal') return ['رای قطعی و اجرا شده', 'مختومه'].includes(s);
+        if (kind === 'legal') return ['رای قطعی و اجرا شده', 'مختومه', 'رد شده'].includes(s);
         return false;
       }
 
@@ -4899,7 +5205,28 @@
         const box = $('legalCardsBox');
         if (!box) return;
         const rows = Array.isArray(allRows) ? allRows : [];
-        const open = rows.filter((c) => !isClosedStatus('legal', c.status) && c.stage !== 'مختومه');
+        const isDirLg = isCurrentDirector();
+        const tgLgBtn = $('btnToggleLegalForm');
+        if (tgLgBtn) tgLgBtn.textContent = isDirLg ? '+ ثبت پرونده جدید' : '+ پیشنهاد پرونده جدید';
+        const svLgBtn = $('btnSaveLegal');
+        if (svLgBtn) svLgBtn.textContent = ($('lgCaseId')?.value || isDirLg) ? 'ذخیره پرونده حقوقی' : 'ارسال برای تایید رئیس';
+        const pendingLg = rows.filter((c) => String(c.status || '').trim() === 'در انتظار تایید رئیس');
+        const plBanner = $('pendingLegalBanner');
+        if (plBanner) {
+          plBanner.classList.toggle('hidden', !pendingLg.length);
+          if (pendingLg.length) {
+            plBanner.innerHTML = '<div style="font-weight:800; color:#92400e; margin-bottom:8px;">⏳ پرونده‌های حقوقی در انتظار تایید رئیس (' + toFa(pendingLg.length) + ')</div>' +
+              pendingLg.map((c) =>
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; border:1px solid #fde68a; border-radius:8px; padding:8px 10px; margin-bottom:6px;">' +
+                  '<div><strong>' + esc(c.subject) + '</strong> <span class="muted" style="font-size:0.78rem;">(' + esc(c.case_id) + ' | ' + esc(c.claim_type || '') + ' | ' + esc(c.city || '') + ' | اولویت: ' + esc(c.priority || 'مهم') + ')</span></div>' +
+                  (isDirLg
+                    ? '<div style="display:flex; gap:6px;"><button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.78rem; background:#15803d;" onclick="window.__decideProposal(\'legal\',\'' + esc(c.case_id) + '\',\'approve\')">✅ تایید و فعال‌سازی</button><button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; color:#b91c1c;" onclick="window.__decideProposal(\'legal\',\'' + esc(c.case_id) + '\',\'reject\')">❌ رد</button></div>'
+                    : '<span class="pill pill-warn">⏳ در انتظار تایید رئیس</span>') +
+                '</div>'
+              ).join('');
+          }
+        }
+        const open = rows.filter((c) => !isClosedStatus('legal', c.status) && c.stage !== 'مختومه' && String(c.status || '').trim() !== 'در انتظار تایید رئیس');
         const closed = rows.filter((c) => isClosedStatus('legal', c.status) || c.stage === 'مختومه');
         const urgentCnt = open.filter((c) => c.alert_level === 'overdue' || c.alert_level === 'd1').length;
         const d5Cnt = open.filter((c) => c.alert_level === 'd5').length;
@@ -4935,6 +5262,7 @@
         const filtered = rows.filter((c) => {
           const isCl = isClosedStatus('legal', c.status) || c.stage === 'مختومه';
           if (__legalQuickFilter === 'closed') return isCl;
+          if (String(c.status || '').trim() === 'در انتظار تایید رئیس') return false;
           if (!showClosed && isCl) return false;
           if (__legalQuickFilter === 'urgent' && !(c.alert_level === 'overdue' || c.alert_level === 'd1')) return false;
           if (__legalQuickFilter === 'd5' && c.alert_level !== 'd5') return false;
@@ -5106,7 +5434,8 @@
         if (!payload.subject) return alert('موضوع پرونده حقوقی الزامی است.');
         if (!state.live) {
           state.data.Legal_Cases = state.data.Legal_Cases || [];
-          state.data.Legal_Cases.push({ ...payload, case_id: payload.case_id || ('LEG-DEMO-' + (state.data.Legal_Cases.length + 1)), alert_level: 'd5', days_until_deadline: 3 });
+          const demoStatus = (!payload.case_id && !isCurrentDirector()) ? 'در انتظار تایید رئیس' : payload.status;
+          state.data.Legal_Cases.push({ ...payload, status: demoStatus, case_id: payload.case_id || ('LEG-DEMO-' + (state.data.Legal_Cases.length + 1)), alert_level: demoStatus === 'در انتظار تایید رئیس' ? 'normal' : 'd5', days_until_deadline: 3 });
           renderLegalTable(state.data.Legal_Cases);
           $('lgCaseId').value = '';
           $('legalCaseForm').reset();
@@ -5116,12 +5445,14 @@
         const btn = $('btnSaveLegal');
         btn.disabled = true;
         try {
-          await apiCall('admin_upsertLegalCase', { ...payload, ai_measure: consumeAiMeasure('legal_case') });
+          const lgRes = await apiCall('admin_upsertLegalCase', { ...payload, ai_measure: consumeAiMeasure('legal_case') });
           $('lgCaseId').value = '';
           $('legalCaseForm').reset();
           $('legalCaseForm').classList.add('hidden');
           await loadLegalCases();
-          alert('✅ پرونده حقوقی با موفقیت ذخیره شد.');
+          alert(lgRes && lgRes.pending_approval
+            ? ('⏳ پیشنهاد پرونده حقوقی (' + lgRes.case_id + ') ثبت و برای تایید رئیس اداره ارسال شد.')
+            : '✅ پرونده حقوقی با موفقیت ذخیره شد.');
         } catch (err) { alert(err.message); }
         finally { btn.disabled = false; }
       });
@@ -5988,7 +6319,7 @@
         const openFbs = (state.data.Feedback || []).filter((f) => !isClosedStatus('feedback', f.status));
         const openLeaves = (state.data.Leave_Mission || []).filter((l) => !isClosedStatus('leave', l.status));
 
-        const routineCnt = openProjs.length + openReqs.filter((r) => (r.work_track || 'امورات جاری') === 'امورات جاری').length + openDirs.filter((d) => d.work_track === 'امورات جاری').length;
+        const routineCnt = openProjs.filter((p) => String(p.status || '').trim() !== 'در انتظار تایید رئیس').length + openReqs.filter((r) => (r.work_track || 'امورات جاری') === 'امورات جاری').length + openDirs.filter((d) => d.work_track === 'امورات جاری').length;
         const appCnt = openReqs.filter((r) => r.work_track === 'امورات متقاضی محور').length + openDirs.filter((d) => d.work_track === 'امورات متقاضی محور').length;
         const respCnt = openFbs.length + openReqs.filter((r) => r.work_track === 'پاسخگویی').length + openDirs.filter((d) => d.work_track === 'پاسخگویی').length;
         const urgentDirs = openDirs.filter((d) => ['عقب‌افتاده','بحرانی','فوری'].includes(d.status) || ['فوری','بحرانی'].includes(d.priority)).length;
@@ -6065,10 +6396,35 @@
             }).join('')
           : '<tr><td colspan="8" class="muted">داده‌ای موجود نیست.</td></tr>';
 
-        // Projects (فقط ۴ داده کلیدی + اقدام سریع + تشخیص سکوت ۱۴ روزه + فیلتر زیرسربرگ)
-        syncProjectSubTabCounts(openProjs);
+        // Projects (تفکیک صف تایید رئیس از پروژه‌های فعال + فیلتر زیرسربرگ)
+        const pendingProjsList = openProjs.filter((p) => String(p.status || '').trim() === 'در انتظار تایید رئیس');
+        const activeOpenProjs = openProjs.filter((p) => String(p.status || '').trim() !== 'در انتظار تایید رئیس');
+        const isDirRole = isCurrentDirector();
+        const myRoleSid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const npBtn = $('btnNewProject');
+        if (npBtn) {
+          const canCreateProj = isDirRole || ['STF-06', 'STF-02', 'STF-09'].includes(myRoleSid);
+          npBtn.classList.toggle('hidden', !canCreateProj);
+          npBtn.textContent = isDirRole ? '+ تعریف پروژه جدید' : '+ پیشنهاد پروژه جدید (با تایید رئیس)';
+        }
+        const ppBanner = $('pendingProjectsBanner');
+        if (ppBanner) {
+          ppBanner.classList.toggle('hidden', !pendingProjsList.length);
+          if (pendingProjsList.length) {
+            ppBanner.innerHTML = '<div style="font-weight:800; color:#92400e; margin-bottom:8px;">⏳ پروژه‌های در انتظار تایید رئیس (' + toFa(pendingProjsList.length) + ')</div>' +
+              pendingProjsList.map((pr) =>
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; border:1px solid #fde68a; border-radius:8px; padding:8px 10px; margin-bottom:6px;">' +
+                  '<div><strong>' + esc(pr.title) + '</strong> <span class="muted" style="font-size:0.78rem;">(' + esc(pr.project_id) + ' | ' + esc(pr.category || '') + ' | ' + esc(pr.city || '') + ' | ناظر: ' + esc(pr.assigned_staff_name || pr.assigned_staff_id || '—') + ')</span></div>' +
+                  (isDirRole
+                    ? '<div style="display:flex; gap:6px;"><button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.78rem; background:#15803d;" onclick="window.__decideProposal(\'project\',\'' + esc(pr.project_id) + '\',\'approve\')">✅ تایید و فعال‌سازی</button><button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; color:#b91c1c;" onclick="window.__decideProposal(\'project\',\'' + esc(pr.project_id) + '\',\'reject\')">❌ رد</button></div>'
+                    : '<span class="pill pill-warn">⏳ در انتظار تایید رئیس</span>') +
+                '</div>'
+              ).join('');
+          }
+        }
+        syncProjectSubTabCounts(activeOpenProjs);
         const activeProjCat = window.__projSubTab || 'all';
-        const visibleProjs = activeProjCat === 'all' ? openProjs : openProjs.filter((p) => classifyProjectSubTab(p) === activeProjCat);
+        const visibleProjs = activeProjCat === 'all' ? activeOpenProjs : activeOpenProjs.filter((p) => classifyProjectSubTab(p) === activeProjCat);
         const pHead = $('projPanelHeading');
         if (pHead) pHead.textContent = (window.__projSubTabLabels[activeProjCat] || 'پروژه‌ها') + ' — ' + toFa(visibleProjs.length) + ' پروژه فعال';
         $('projectsBody').innerHTML = visibleProjs.length
@@ -8726,7 +9082,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v142</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v143</span>
   </footer>
 </body>
 </html>
