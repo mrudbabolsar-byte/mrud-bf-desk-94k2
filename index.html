@@ -1740,6 +1740,151 @@
           </div>
         </form>
 
+        <!-- بخش اختصاصی پروژه‌های نهضت ملی مسکن (آورده متمرکز/مستقیم، تسهیلات نهضت ملی و سازمان ملی، قرارداد بانک، قیف ۶ مرحله‌ای متقاضیان) -->
+        <div id="pfNhmSection" class="hidden">
+          <div id="pfNhmAlerts" class="hidden" style="background:#fef2f2; border:1px solid #fecaca; border-right:4px solid #dc2626; border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.8rem; color:#991b1b;"></div>
+          <div id="pfNhmKpiGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(148px, 1fr)); gap:8px; margin-bottom:12px;"></div>
+          <div id="pfNhmFunnelBox" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px;"></div>
+
+          <div id="pfNhmReadOnlyCard" class="hidden" style="background:#fff; border:1px solid #cbd5e1; border-right:4px solid #1e3a8a; border-radius:10px; padding:12px; margin-bottom:14px; font-size:0.83rem;"></div>
+
+          <form id="pfNhmFinanceForm" class="form-grid hidden" style="background:#eff6ff; border:1px solid #bfdbfe; border-right:4px solid #1e3a8a; border-radius:12px; padding:13px; margin-bottom:14px;">
+            <div class="field full" style="display:flex; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="color:#1e3a8a; font-size:0.9rem;">🏘 ثبت آورده متقاضیان، تسهیلات و قرارداد بانک (امور مالی — STF-05)</strong>
+              <span class="pill" style="background:#dbeafe; color:#1e40af; font-size:0.72rem;">واحد مبالغ: میلیون تومان</span>
+            </div>
+            <div id="pfNhmLastReqAlert" class="field full hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:8px 10px; font-size:0.82rem; color:#92400e;"></div>
+
+            <div class="field full" style="font-size:0.8rem; font-weight:800; color:#0f2f4f; border-bottom:1px dashed #93c5fd; padding-bottom:4px;">۱) آورده متقاضیان</div>
+            <div class="field">
+              <label for="nhmEqExp">برآورد/تعهد کل آورده (میلیون تومان)</label>
+              <input id="nhmEqExp" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmEqCentral">واریزشده به حساب متمرکز</label>
+              <input id="nhmEqCentral" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmEqDirect">پرداخت مستقیم متقاضیان</label>
+              <input id="nhmEqDirect" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+
+            <div class="field full" style="font-size:0.8rem; font-weight:800; color:#0f2f4f; border-bottom:1px dashed #93c5fd; padding-bottom:4px; margin-top:4px;">۲) قرارداد با بانک و تسهیلات نهضت ملی مسکن</div>
+            <div class="field">
+              <label for="nhmBankName">نام بانک عامل</label>
+              <input id="nhmBankName" placeholder="مثال: بانک مسکن شعبه بابلسر" />
+            </div>
+            <div class="field">
+              <label for="nhmBankStatus">وضعیت قرارداد با بانک</label>
+              <select id="nhmBankStatus">
+                <option value="شروع نشده">شروع نشده</option>
+                <option value="در حال تشکیل پرونده">در حال تشکیل پرونده</option>
+                <option value="قرارداد منعقد شده">قرارداد منعقد شده</option>
+                <option value="تکمیل و آزادسازی شده">تکمیل و آزادسازی شده</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="nhmBankUnits">تعداد واحد دارای قرارداد بانک</label>
+              <input id="nhmBankUnits" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmLoanTotal">سقف کل تسهیلات نهضت ملی</label>
+              <input id="nhmLoanTotal" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmLoanCentral">دریافتی نهضت ملی — حساب متمرکز</label>
+              <input id="nhmLoanCentral" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmLoanDirect">دریافتی نهضت ملی — پرداخت مستقیم</label>
+              <input id="nhmLoanDirect" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+
+            <div class="field full" style="font-size:0.8rem; font-weight:800; color:#0f2f4f; border-bottom:1px dashed #93c5fd; padding-bottom:4px; margin-top:4px;">۳) تسهیلات سازمان ملی زمین و مسکن (س.م.ز.م)</div>
+            <div class="field">
+              <label for="nhmNlhoTotal">مبلغ مصوب تسهیلات سازمان ملی</label>
+              <input id="nhmNlhoTotal" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmNlhoCentral">دریافتی سازمان ملی — حساب متمرکز</label>
+              <input id="nhmNlhoCentral" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmNlhoDirect">دریافتی سازمان ملی — پرداخت مستقیم</label>
+              <input id="nhmNlhoDirect" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+
+            <div class="field">
+              <label for="nhmContractBase">مبلغ پایه قرارداد پیمان (اختیاری)</label>
+              <input id="nhmContractBase" type="number" step="0.01" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmFinStatus">وضعیت مالی کلی</label>
+              <select id="nhmFinStatus">
+                <option value="بدون مشکل">بدون مشکل</option>
+                <option value="نیازمند آزادسازی تسهیلات">نیازمند آزادسازی تسهیلات</option>
+                <option value="در حال انعقاد قرارداد بانک">در حال انعقاد قرارداد بانک</option>
+                <option value="کمبود آورده متقاضیان">کمبود آورده متقاضیان</option>
+                <option value="صورت‌وضعیت در جریان">صورت‌وضعیت در جریان</option>
+                <option value="تسویه شده">تسویه شده</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="nhmReply">پاسخ / نتیجه اقدام امور مالی (به ناظر اطلاع‌رسانی می‌شود)</label>
+              <textarea id="nhmReply" rows="2" placeholder="مثال: مرحله دوم تسهیلات نهضت ملی به حساب متمرکز واریز شد..."></textarea>
+            </div>
+            <div class="field full" style="display:flex; gap:8px; flex-direction:row;">
+              <button type="submit" class="btn btn-primary" id="btnNhmFinSave" style="background:#1e3a8a;">💾 ذخیره آورده و تسهیلات نهضت ملی</button>
+            </div>
+          </form>
+
+          <form id="pfNhmUnitsForm" class="form-grid hidden" style="background:#f0fdf4; border:1px solid #bbf7d0; border-right:4px solid #15803d; border-radius:12px; padding:13px; margin-bottom:14px;">
+            <div class="field full" style="display:flex; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="color:#166534; font-size:0.9rem;">👥 به‌روزرسانی وضعیت ۶ مرحله‌ای متقاضیان (تعداد واحد)</strong>
+              <span id="nhmUnitsUpdatedLbl" class="muted" style="font-size:0.74rem;"></span>
+            </div>
+            <div class="field">
+              <label for="nhmTotalUnits">کل ظرفیت پروژه (واحد)</label>
+              <input id="nhmTotalUnits" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmUAccount">۱. افتتاح حساب</label>
+              <input id="nhmUAccount" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmUBlock">۲. تخصیص بلوک</label>
+              <input id="nhmUBlock" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmUUnit">۳. تخصیص واحد</label>
+              <input id="nhmUUnit" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmUContract">۴. قرارداد</label>
+              <input id="nhmUContract" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmUInstall">۵. تقسیط</label>
+              <input id="nhmUInstall" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmUDeliver">۶. تحویل</label>
+              <input id="nhmUDeliver" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="nhmUnitsBankCnt">دارای قرارداد بانک</label>
+              <input id="nhmUnitsBankCnt" type="number" min="0" dir="ltr" placeholder="0" />
+            </div>
+            <div class="field full">
+              <label for="nhmNote">یادداشت / گلوگاه متقاضیان</label>
+              <input id="nhmNote" placeholder="مثال: ۱۲ واحد به دلیل تکمیل‌نشدن واریز آورده در مرحله تخصیص واحد معطل هستند..." />
+            </div>
+            <div class="field full" style="display:flex; gap:8px; flex-direction:row;">
+              <button type="submit" class="btn btn-primary" id="btnNhmUnitsSave" style="background:#15803d;">💾 ذخیره وضعیت متقاضیان</button>
+            </div>
+          </form>
+        </div>
+
         <!-- فرم ۲: ارسال درخواست / پیگیری مالی از طرف ناظر به STF-05 -->
         <form id="pfRequestForm" class="form-grid hidden" style="background:#eff6ff; border:1px solid #bfdbfe; border-right:4px solid #1d4ed8; border-radius:12px; padding:13px; margin-bottom:14px;">
           <div class="field full">
@@ -6577,7 +6722,38 @@
           npBtn.textContent = isDirRole ? '+ تعریف پروژه جدید' : '+ پیشنهاد پروژه جدید (با تایید رئیس)';
         }
         const sumStrip = $('projFinanceSummaryStrip');
-        if (sumStrip) {
+        const activeSubForKpi = window.__projSubTab || 'all';
+        const nhmInActive = activeOpenProjs.filter((pr) => pr.is_nhm || /نهضت\s*ملی|واحدی/.test(String(pr.title || '').replace(/\u200c/g, ' ')));
+        if (sumStrip && activeSubForKpi === 'nhm' && nhmInActive.length) {
+          let totU = 0, eqTot = 0, eqC = 0, eqD = 0, lTot = 0, lNhm = 0, lNlho = 0, uCont = 0, uDel = 0, reqCnt = 0;
+          nhmInActive.forEach((pr) => {
+            const nm = pr.nhm || {};
+            const fn = pr.finance || {};
+            totU += Number(nm.total_units) || 0;
+            eqTot += Number(nm.equity_total_received) || 0;
+            eqC += Number(nm.equity_central) || 0;
+            eqD += Number(nm.equity_direct) || 0;
+            lNhm += Number(nm.loan_nhm_received) || 0;
+            lNlho += Number(nm.loan_nlho_received) || 0;
+            lTot += Number(nm.total_loans_received) || 0;
+            uCont += Number(nm.u_contracted) || 0;
+            uDel += Number(nm.u_delivered) || 0;
+            if (fn.needs_finance_action) reqCnt++;
+          });
+          const fmtB = (n) => {
+            const v = Number(n) || 0;
+            if (v === 0) return '۰';
+            if (v >= 1000) return toFa((Math.round(v / 10) / 100).toLocaleString('en-US')) + ' میلیارد ت';
+            return toFa(Math.round(v).toLocaleString('en-US')) + ' میلیون ت';
+          };
+          const onlyFinActive = Boolean(window.__projOnlyNeedsFinance);
+          sumStrip.innerHTML =
+            '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:8px 10px;"><div style="font-size:1.05rem; font-weight:800; color:#1e3a8a;">' + toFa(totU) + ' واحد</div><div class="muted" style="font-size:0.72rem;">ظرفیت نهضت ملی (' + toFa(nhmInActive.length) + ' پروژه)</div></div>' +
+            '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:8px 10px;"><div style="font-size:1.02rem; font-weight:800; color:#065f46;">' + fmtB(eqTot) + '</div><div class="muted" style="font-size:0.7rem;">آورده (متمرکز: ' + fmtB(eqC) + ' | مستقیم: ' + fmtB(eqD) + ')</div></div>' +
+            '<div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:8px 10px;"><div style="font-size:1.02rem; font-weight:800; color:#6d28d9;">' + fmtB(lTot) + '</div><div class="muted" style="font-size:0.7rem;">تسهیلات (نهضت ملی: ' + fmtB(lNhm) + ' | س.م.ز.م: ' + fmtB(lNlho) + ')</div></div>' +
+            '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px;"><div style="font-size:1.05rem; font-weight:800; color:#0f2f4f;">' + toFa(uCont) + ' / ' + toFa(uDel) + ' واحد</div><div class="muted" style="font-size:0.72rem;">قرارداد / تحویل متقاضیان</div></div>' +
+            '<button type="button" onclick="window.__toggleProjNeedsFinanceFilter()" style="text-align:right; cursor:pointer; font-family:inherit; background:' + (reqCnt > 0 ? '#fffbeb' : '#f8fafc') + '; border:' + (onlyFinActive ? '2px solid #d97706' : '1px solid ' + (reqCnt > 0 ? '#fcd34d' : '#e2e8f0')) + '; border-radius:10px; padding:8px 10px;"><div style="font-size:1.05rem; font-weight:800; color:' + (reqCnt > 0 ? '#b45309' : '#475569') + ';">' + toFa(reqCnt) + '</div><div class="muted" style="font-size:0.72rem;">' + (onlyFinActive ? '🔎 فیلتر فعال: منتظر مالی' : '🔔 منتظر اقدام امور مالی') + '</div></button>';
+        } else if (sumStrip) {
           let sumContract = 0, sumApproved = 0, sumAlloc = 0, sumPaid = 0, reqCnt = 0, warnCnt = 0;
           activeOpenProjs.forEach((pr) => {
             const fn = pr.finance || {};
@@ -6636,13 +6812,24 @@
               const light = /متوقف|گلوگاه/.test(st) ? '🔴 متوقف/گلوگاه' : (/کند|نیازمند/.test(st) ? '🟡 نیازمند پیگیری' : '🟢 در مسیر عادی');
               const pCls = /متوقف|گلوگاه/.test(st) ? 'pill-danger' : (/کند|نیازمند/.test(st) ? 'pill-warn' : 'pill-ok');
               const fn = p.finance || {};
-              const finBadge = fn.has_data
-                ? `<div style="font-size:0.74rem; line-height:1.45;">
-                    <div>تخصیص: <strong>${toFa(fn.allocation_pct || 0)}٪</strong> | مالی: <strong>${toFa(fn.financial_progress_pct || 0)}٪</strong></div>
-                    ${fn.needs_finance_action ? '<span class="pill pill-warn" style="font-size:0.68rem;">🔔 منتظر مالی</span> ' : ''}
-                    ${fn.warning_code === 'phys_ahead' ? '<span class="pill pill-danger" style="font-size:0.68rem;">⚠️ فیزیکی &gt; مالی</span>' : (fn.warning_code === 'fin_ahead' ? '<span class="pill pill-warn" style="font-size:0.68rem;">⚠️ مالی &gt; فیزیکی</span>' : (!fn.needs_finance_action ? `<span class="muted">${esc(fn.finance_status || '')}</span>` : ''))}
-                  </div>`
-                : '<span class="muted" style="font-size:0.74rem;">ثبت‌نشده</span>';
+              const isNhmRow = Boolean(p.is_nhm || /نهضت\s*ملی|واحدی/.test(String(p.title || '').replace(/\u200c/g, ' ')));
+              const nm = p.nhm || {};
+              const finBadge = isNhmRow
+                ? (nm.has_data || fn.needs_finance_action
+                  ? `<div style="font-size:0.73rem; line-height:1.45;">
+                      <div>آورده: <strong>${toFa(nm.equity_pct || 0)}٪</strong> | تسهیلات: <strong>${toFa(nm.total_loans_pct || 0)}٪</strong></div>
+                      <div>واحدها: <strong>${toFa(nm.u_contracted || 0)}</strong> قرارداد / <strong>${toFa(nm.u_delivered || 0)}</strong> تحویل</div>
+                      ${fn.needs_finance_action ? '<span class="pill pill-warn" style="font-size:0.66rem;">🔔 منتظر مالی</span> ' : ''}
+                      ${(nm.warnings && nm.warnings.length) ? '<span class="pill pill-danger" style="font-size:0.66rem;">⚠️ ' + toFa(nm.warnings.length) + ' هشدار</span>' : ''}
+                    </div>`
+                  : '<span class="muted" style="font-size:0.74rem;">نهضت ملی (تکمیل‌نشده)</span>')
+                : (fn.has_data
+                  ? `<div style="font-size:0.74rem; line-height:1.45;">
+                      <div>تخصیص: <strong>${toFa(fn.allocation_pct || 0)}٪</strong> | مالی: <strong>${toFa(fn.financial_progress_pct || 0)}٪</strong></div>
+                      ${fn.needs_finance_action ? '<span class="pill pill-warn" style="font-size:0.68rem;">🔔 منتظر مالی</span> ' : ''}
+                      ${fn.warning_code === 'phys_ahead' ? '<span class="pill pill-danger" style="font-size:0.68rem;">⚠️ فیزیکی &gt; مالی</span>' : (fn.warning_code === 'fin_ahead' ? '<span class="pill pill-warn" style="font-size:0.68rem;">⚠️ مالی &gt; فیزیکی</span>' : (!fn.needs_finance_action ? `<span class="muted">${esc(fn.finance_status || '')}</span>` : ''))}
+                    </div>`
+                  : '<span class="muted" style="font-size:0.74rem;">ثبت‌نشده</span>');
               return `
               <tr>
                 <td dir="ltr"><strong>${esc(p.project_id)}</strong></td>
@@ -6656,7 +6843,7 @@
                 <td>${toFa(esc(p.last_followup_jalali || '—'))}</td>
                 <td style="white-space:nowrap;">
                   ${!isFinanceRole && (Number(p.progress_pct) || 0) >= 100 ? `<button type="button" class="btn btn-primary" style="padding:3px 8px; font-size:0.75rem; background:#15803d;" onclick="window.__quickDone('project','${esc(p.project_id)}')">✅ تایید اتمام پروژه</button>` : ''}
-                  <button type="button" class="btn ${isFinanceRole || fn.needs_finance_action ? 'btn-primary' : 'btn-outline'}" style="padding:3px 8px; font-size:0.75rem;${isFinanceRole ? ' background:#065f46;' : ''}" onclick="window.__openProjectFinance('${esc(p.project_id)}')">💰 ${isFinanceRole ? 'ثبت/پاسخ مالی' : 'مالی'}</button>
+                  <button type="button" class="btn ${isFinanceRole || fn.needs_finance_action ? 'btn-primary' : 'btn-outline'}" style="padding:3px 8px; font-size:0.75rem;${isFinanceRole ? ' background:#065f46;' : ''}" onclick="window.__openProjectFinance('${esc(p.project_id)}')">${isNhmRow ? (isFinanceRole ? '🏘 آورده/تسهیلات' : '🏘 نهضت/مالی') : (isFinanceRole ? '💰 ثبت/پاسخ مالی' : '💰 مالی')}</button>
                   <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openItemOfficialReport('project','${esc(p.project_id)}')">📄 گزارش</button>
                   ${!isFinanceRole ? `<button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openProjectActions('${esc(p.project_id)}')">+ اقدام / 🎙 صوتی</button>` : ''}
                   ${!isFinanceRole ? `<button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="window.__openFieldVisits('project','${esc(p.project_id)}')">📍 بازدید</button>` : ''}
@@ -6973,15 +7160,154 @@
         window.__openFullTab('projects');
       };
 
+      function syncPfReqTypeOptions(isNhm) {
+        const sel = $('pfReqType');
+        if (!sel) return;
+        const opts = isNhm
+          ? ['پیگیری آزادسازی تسهیلات نهضت ملی', 'پیگیری تسهیلات سازمان ملی زمین و مسکن', 'پیگیری قرارداد با بانک عامل', 'پیگیری واریز آورده متقاضیان', 'اعلام صورت‌وضعیت / پرداخت مستقیم']
+          : ['درخواست تخصیص اعتبار', 'اعلام صورت‌وضعیت جدید', 'پیگیری پرداخت پیمانکار', 'درخواست طرح در کمیته برنامه‌ریزی', 'اصلاح ردیف اعتباری / الحاقیه'];
+        sel.innerHTML = opts.map((o) => '<option value="' + o + '">' + o + '</option>').join('');
+      }
+
+      function renderNhmSection(p, fin, nhm, canEditFin, canEditUnits) {
+        const totalU = Number(nhm.total_units) || 0;
+        const alertsEl = $('pfNhmAlerts');
+        if (alertsEl) {
+          const wList = Array.isArray(nhm.warnings) ? nhm.warnings : [];
+          alertsEl.classList.toggle('hidden', !wList.length);
+          if (wList.length) {
+            alertsEl.innerHTML = '<strong>⚠️ هشدارها و کنترل‌های منطقی نهضت ملی:</strong><ul style="margin:4px 0 0; padding-right:18px;">' + wList.map((w) => '<li>' + esc(w) + '</li>').join('') + '</ul>';
+          }
+        }
+        $('pfNhmKpiGrid').innerHTML =
+          '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px;"><div style="font-size:0.95rem; font-weight:800; color:#1e3a8a;">' + toFa(totalU) + ' واحد</div><div class="muted" style="font-size:0.71rem;">ظرفیت کل پروژه</div></div>' +
+          '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px;"><div style="font-size:0.9rem; font-weight:800; color:#065f46;">' + fmtMillionToman(nhm.equity_total_received) + '</div><div class="muted" style="font-size:0.69rem;">آورده (' + toFa(nhm.equity_pct || 0) + '٪) | متمرکز: ' + fmtMillionToman(nhm.equity_central) + ' | مستقیم: ' + fmtMillionToman(nhm.equity_direct) + '</div></div>' +
+          '<div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:8px; padding:8px 10px;"><div style="font-size:0.9rem; font-weight:800; color:#6d28d9;">' + fmtMillionToman(nhm.loan_nhm_received) + '</div><div class="muted" style="font-size:0.69rem;">تسهیلات نهضت ملی (' + toFa(nhm.loan_nhm_pct || 0) + '٪) | متمرکز: ' + fmtMillionToman(nhm.loan_nhm_central) + ' | مستقیم: ' + fmtMillionToman(nhm.loan_nhm_direct) + '</div></div>' +
+          '<div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px;"><div style="font-size:0.9rem; font-weight:800; color:#92400e;">' + fmtMillionToman(nhm.loan_nlho_received) + '</div><div class="muted" style="font-size:0.69rem;">تسهیلات سازمان ملی (' + toFa(nhm.loan_nlho_pct || 0) + '٪) | متمرکز: ' + fmtMillionToman(nhm.loan_nlho_central) + ' | مستقیم: ' + fmtMillionToman(nhm.loan_nlho_direct) + '</div></div>' +
+          '<div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px;"><div style="font-size:0.9rem; font-weight:800; color:#0f2f4f;">' + fmtMillionToman(nhm.total_resources_received) + '</div><div class="muted" style="font-size:0.69rem;">کل منابع دریافتی (' + toFa(nhm.funding_coverage_pct || 0) + '٪ از قرارداد)</div></div>';
+
+        const funnel = Array.isArray(nhm.funnel) ? nhm.funnel : [
+          { label: 'افتتاح حساب', count: Number(nhm.u_account_opened) || 0 },
+          { label: 'تخصیص بلوک', count: Number(nhm.u_block_assigned) || 0 },
+          { label: 'تخصیص واحد', count: Number(nhm.u_unit_assigned) || 0 },
+          { label: 'قرارداد', count: Number(nhm.u_contracted) || 0 },
+          { label: 'تقسیط', count: Number(nhm.u_installment) || 0 },
+          { label: 'تحویل', count: Number(nhm.u_delivered) || 0 },
+        ];
+        const maxU = Math.max(1, totalU, ...funnel.map((x) => Number(x.count) || 0));
+        const fCols = ['#1e3a8a', '#1d4ed8', '#0284c7', '#0f766e', '#15803d', '#047857'];
+        $('pfNhmFunnelBox').innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">' +
+            '<strong style="font-size:0.86rem; color:#0f2f4f;">📊 قیف ۶ مرحله‌ای وضعیت متقاضیان</strong>' +
+            (nhm.bottleneck_label ? '<span class="pill pill-warn" style="font-size:0.71rem;">' + esc(nhm.bottleneck_label) + '</span>' : '') +
+          '</div>' +
+          funnel.map((st, idx) => {
+            const c = Number(st.count) || 0;
+            const pct = Math.round((c / maxU) * 100);
+            return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:0.79rem;">' +
+              '<span style="width:110px; font-weight:700; color:#334155;">' + toFa(idx + 1) + '. ' + esc(st.label) + '</span>' +
+              '<div style="flex:1; height:12px; background:#e2e8f0; border-radius:99px; overflow:hidden;"><div style="height:100%; width:' + Math.min(100, pct) + '%; background:' + fCols[idx % fCols.length] + '; border-radius:99px;"></div></div>' +
+              '<strong style="width:78px; text-align:left;">' + toFa(c) + ' <span class="muted" style="font-weight:400;">(' + toFa(pct) + '٪)</span></strong>' +
+            '</div>';
+          }).join('') +
+          '<div class="muted" style="font-size:0.73rem; margin-top:6px;">بانک عامل: <strong>' + esc(nhm.bank_name || '—') + '</strong> | وضعیت قرارداد با بانک: <strong>' + esc(nhm.bank_contract_status || 'شروع نشده') + '</strong> | واحد دارای قرارداد بانک: <strong>' + toFa(nhm.bank_contract_units || 0) + '</strong></div>';
+
+        const nro = $('pfNhmReadOnlyCard');
+        if (nro) {
+          nro.classList.toggle('hidden', canEditFin);
+          if (!canEditFin) {
+            nro.innerHTML =
+              '<div style="font-weight:800; color:#1e3a8a; margin-bottom:5px;">📋 خلاصه مالی و بانکی ثبت‌شده توسط امور مالی</div>' +
+              '<div>آورده متقاضیان — تعهد کل: <strong>' + fmtMillionToman(nhm.equity_expected) + '</strong> | مانده: <strong>' + fmtMillionToman(nhm.equity_remaining) + '</strong></div>' +
+              '<div style="margin-top:3px;">تسهیلات نهضت ملی — سقف: <strong>' + fmtMillionToman(nhm.loan_nhm_total) + '</strong> | متمرکز: <strong>' + fmtMillionToman(nhm.loan_nhm_central) + '</strong> | مستقیم: <strong>' + fmtMillionToman(nhm.loan_nhm_direct) + '</strong></div>' +
+              '<div style="margin-top:3px;">تسهیلات سازمان ملی — مصوب: <strong>' + fmtMillionToman(nhm.loan_nlho_total) + '</strong> | متمرکز: <strong>' + fmtMillionToman(nhm.loan_nlho_central) + '</strong> | مستقیم: <strong>' + fmtMillionToman(nhm.loan_nlho_direct) + '</strong></div>' +
+              (fin.last_finance_reply ? '<div style="margin-top:6px; background:#f0fdf4; padding:6px 8px; border-radius:6px;"><strong>آخرین پاسخ امور مالی:</strong> ' + esc(fin.last_finance_reply) + '</div>' : '');
+          }
+        }
+
+        const nf = $('pfNhmFinanceForm');
+        if (nf) {
+          nf.classList.toggle('hidden', !canEditFin);
+          if (canEditFin) {
+            $('nhmEqExp').value = nhm.equity_expected || '';
+            $('nhmEqCentral').value = nhm.equity_central || '';
+            $('nhmEqDirect').value = nhm.equity_direct || '';
+            $('nhmBankName').value = nhm.bank_name || '';
+            if (nhm.bank_contract_status && Array.from($('nhmBankStatus').options).some((o) => o.value === nhm.bank_contract_status)) $('nhmBankStatus').value = nhm.bank_contract_status;
+            $('nhmBankUnits').value = nhm.bank_contract_units || '';
+            $('nhmLoanTotal').value = nhm.loan_nhm_total || '';
+            $('nhmLoanCentral').value = nhm.loan_nhm_central || '';
+            $('nhmLoanDirect').value = nhm.loan_nhm_direct || '';
+            $('nhmNlhoTotal').value = nhm.loan_nlho_total || '';
+            $('nhmNlhoCentral').value = nhm.loan_nlho_central || '';
+            $('nhmNlhoDirect').value = nhm.loan_nlho_direct || '';
+            $('nhmContractBase').value = fin.contract_amount || '';
+            if (fin.finance_status && Array.from($('nhmFinStatus').options).some((o) => o.value === fin.finance_status)) $('nhmFinStatus').value = fin.finance_status;
+            $('nhmReply').value = '';
+            const nlr = $('pfNhmLastReqAlert');
+            if (nlr) {
+              nlr.classList.toggle('hidden', !fin.last_finance_request);
+              if (fin.last_finance_request) {
+                nlr.innerHTML = '<strong>آخرین درخواست ناظر:</strong> ' + esc(fin.last_finance_request) +
+                  (fin.last_finance_reply ? '<div style="margin-top:4px; color:#166534;"><strong>آخرین پاسخ:</strong> ' + esc(fin.last_finance_reply) + '</div>' : '');
+              }
+            }
+          }
+        }
+
+        const uf = $('pfNhmUnitsForm');
+        if (uf) {
+          uf.classList.toggle('hidden', !canEditUnits);
+          if (canEditUnits) {
+            $('nhmTotalUnits').value = totalU || '';
+            $('nhmUAccount').value = nhm.u_account_opened || '';
+            $('nhmUBlock').value = nhm.u_block_assigned || '';
+            $('nhmUUnit').value = nhm.u_unit_assigned || '';
+            $('nhmUContract').value = nhm.u_contracted || '';
+            $('nhmUInstall').value = nhm.u_installment || '';
+            $('nhmUDeliver').value = nhm.u_delivered || '';
+            $('nhmUnitsBankCnt').value = nhm.bank_contract_units || '';
+            $('nhmNote').value = nhm.nhm_note || '';
+            $('nhmUnitsUpdatedLbl').textContent = nhm.units_updated_jalali ? ('آخرین ثبت: ' + toFa(nhm.units_updated_jalali)) : '';
+          }
+        }
+      }
+
       function renderFinanceModalView(p, fin) {
         const phys = Math.max(0, Math.min(100, Number(p.progress_pct) || 0));
         const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
         const isDir = isCurrentDirector();
         const canEditFin = isDir || mySid === 'STF-06' || mySid === 'STF-05';
         const canReqFin = isDir || mySid === 'STF-06' || mySid === 'STF-02' || mySid === 'STF-09';
+        const isNhm = Boolean(p.is_nhm || (fin && fin.is_nhm) || /نهضت\s*ملی|واحدی/.test(String(p.title || '').replace(/\u200c/g, ' ')));
+        const nhm = (fin && fin.nhm) || p.nhm || { project_id: p.project_id, total_units: Number((String(p.title || '').match(/(\d+)\s*واحدی/) || [])[1]) || 0 };
 
-        $('pfModalTitle').textContent = '💰 وضعیت مالی — ' + (p.title || fin.project_id);
+        $('pfModalTitle').textContent = (isNhm ? '🏘 وضعیت مالی و متقاضیان نهضت ملی — ' : '💰 وضعیت مالی — ') + (p.title || fin.project_id);
         $('pfModalSub').textContent = (p.project_id || '') + ' | ' + (p.city || '') + ' | ناظر: ' + (p.assigned_staff_name || p.assigned_staff_id || '—') + ' | پیشرفت فیزیکی: ' + toFa(phys) + '٪';
+        syncPfReqTypeOptions(isNhm);
+
+        $('pfNhmSection')?.classList.toggle('hidden', !isNhm);
+        $('pfKpiGrid')?.classList.toggle('hidden', isNhm);
+        $('pfBarsBox')?.classList.toggle('hidden', isNhm);
+        if (isNhm) {
+          $('pfReadOnlyCard')?.classList.add('hidden');
+          $('pfEditForm')?.classList.add('hidden');
+          renderNhmSection(p, fin, nhm, canEditFin, canEditFin || canReqFin);
+          const reqForm = $('pfRequestForm');
+          if (reqForm) {
+            reqForm.classList.toggle('hidden', !canReqFin);
+            if (canReqFin) { $('pfReqInvNo').value = ''; $('pfReqAmount').value = ''; $('pfReqDate').value = ''; $('pfReqMsg').value = ''; }
+          }
+          const wb = $('pfWarningBox');
+          if (wb) {
+            wb.classList.toggle('hidden', !fin.needs_finance_action);
+            if (fin.needs_finance_action) {
+              wb.style.cssText = 'border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:0.84rem; font-weight:700; background:#fffbeb; border:1px solid #fcd34d; color:#92400e;';
+              wb.textContent = '🔔 این پروژه دارای درخواست/پیگیری مالی فعال است که منتظر بررسی و پاسخ امور مالی (STF-05) است.';
+            }
+          }
+          return;
+        }
 
         const wb = $('pfWarningBox');
         if (wb) {
@@ -7200,6 +7526,78 @@
           renderAll();
           await loadProjectFinanceTimeline(currentFinanceProjectId);
           alert('✅ درخواست مالی به کارشناس امور مالی و کمیته برنامه‌ریزی (STF-05) ارسال و در بله اطلاع‌رسانی شد.');
+        } catch (err) {
+          alert('خطا: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('pfNhmFinanceForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentFinanceProjectId) return;
+        const payload = {
+          project_id: currentFinanceProjectId,
+          equity_expected: Number($('nhmEqExp').value) || 0,
+          equity_central: Number($('nhmEqCentral').value) || 0,
+          equity_direct: Number($('nhmEqDirect').value) || 0,
+          bank_name: $('nhmBankName').value.trim(),
+          bank_contract_status: $('nhmBankStatus').value,
+          bank_contract_units: Number($('nhmBankUnits').value) || 0,
+          loan_nhm_total: Number($('nhmLoanTotal').value) || 0,
+          loan_nhm_central: Number($('nhmLoanCentral').value) || 0,
+          loan_nhm_direct: Number($('nhmLoanDirect').value) || 0,
+          loan_nlho_total: Number($('nhmNlhoTotal').value) || 0,
+          loan_nlho_central: Number($('nhmNlhoCentral').value) || 0,
+          loan_nlho_direct: Number($('nhmNlhoDirect').value) || 0,
+          contract_amount: $('nhmContractBase').value !== '' ? (Number($('nhmContractBase').value) || 0) : undefined,
+          finance_status: $('nhmFinStatus').value,
+          last_finance_reply: $('nhmReply').value.trim(),
+        };
+        const btn = $('btnNhmFinSave');
+        btn.disabled = true;
+        try {
+          if (!state.live) return alert('⚠️ ثبت آورده و تسهیلات نیاز به اتصال آنلاین دارد.');
+          await apiCall('admin_upsertProjectNhmFinance', payload);
+          state.data.Projects = (await apiCall('admin_listProjects')) || state.data.Projects || [];
+          const p = (state.data.Projects || []).find((x) => x.project_id === currentFinanceProjectId) || { project_id: currentFinanceProjectId };
+          renderFinanceModalView(p, p.finance || { project_id: currentFinanceProjectId });
+          renderAll();
+          await loadProjectFinanceTimeline(currentFinanceProjectId);
+          alert('✅ آورده متقاضیان، تسهیلات و وضعیت قرارداد بانک ذخیره شد' + (payload.last_finance_reply ? ' و پاسخ به ناظر ارسال گردید.' : '.'));
+        } catch (err) {
+          alert('خطا: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('pfNhmUnitsForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentFinanceProjectId) return;
+        const payload = {
+          project_id: currentFinanceProjectId,
+          total_units: Number($('nhmTotalUnits').value) || 0,
+          u_account_opened: Number($('nhmUAccount').value) || 0,
+          u_block_assigned: Number($('nhmUBlock').value) || 0,
+          u_unit_assigned: Number($('nhmUUnit').value) || 0,
+          u_contracted: Number($('nhmUContract').value) || 0,
+          u_installment: Number($('nhmUInstall').value) || 0,
+          u_delivered: Number($('nhmUDeliver').value) || 0,
+          bank_contract_units: Number($('nhmUnitsBankCnt').value) || 0,
+          nhm_note: $('nhmNote').value.trim(),
+        };
+        const btn = $('btnNhmUnitsSave');
+        btn.disabled = true;
+        try {
+          if (!state.live) return alert('⚠️ ثبت وضعیت متقاضیان نیاز به اتصال آنلاین دارد.');
+          await apiCall('admin_upsertProjectNhmUnits', payload);
+          state.data.Projects = (await apiCall('admin_listProjects')) || state.data.Projects || [];
+          const p = (state.data.Projects || []).find((x) => x.project_id === currentFinanceProjectId) || { project_id: currentFinanceProjectId };
+          renderFinanceModalView(p, p.finance || { project_id: currentFinanceProjectId });
+          renderAll();
+          await loadProjectFinanceTimeline(currentFinanceProjectId);
+          alert('✅ وضعیت ۶ مرحله‌ای متقاضیان نهضت ملی ذخیره شد.');
         } catch (err) {
           alert('خطا: ' + err.message);
         } finally {
@@ -9556,7 +9954,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v144</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v145</span>
   </footer>
 </body>
 </html>
