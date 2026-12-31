@@ -65,6 +65,7 @@
     .nhm-mini-chip.is-ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
     .nhm-mini-chip.is-warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
     .nhm-mini-chip.is-bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+    .nhm-ai-filled{border-color:#10b981 !important;background:#ecfdf5 !important;box-shadow:0 0 0 2px rgba(16,185,129,.18) !important}
     @media (max-width:760px){.pf-grid-3,.pf-grid-2{grid-template-columns:1fr}.pf-field label{min-height:auto}}
 </style>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -2328,6 +2329,39 @@
           <div id="pfNhmFunnelBox" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px 14px; margin-bottom:14px;"></div>
 
           <div id="pfNhmReadOnlyCard" class="hidden" style="background:#fff; border:1px solid #cbd5e1; border-right:4px solid #1e3a8a; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:0.83rem; line-height:1.8;"></div>
+
+          <!-- بارگذاری اکسل خروجی سامانه نهضت ملی و تحلیل هوشمند (AI) برای پرکردن خودکار فیلدها -->
+          <div id="nhmExcelAiCard" class="pf-section-card" style="background:linear-gradient(135deg,#f0f9ff 0%,#ecfdf5 100%); border:1px solid #93c5fd; border-right:4px solid #0284c7;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <strong style="color:#0f2f4f; font-size:0.9rem;">📥 بارگذاری اکسل خروجی سامانه نهضت ملی و تحلیل هوشمند</strong>
+              <span class="pill pill-info" style="font-size:0.7rem;">بدون ذخیره فایل هویتی • بررسی قبل از ذخیره</span>
+            </div>
+            <div class="pf-grid-2">
+              <div class="pf-field">
+                <label for="nhmExcelFile">فایل خروجی سامانه (.xlsx / .csv / .xls HTML)</label>
+                <input id="nhmExcelFile" type="file" accept=".xlsx,.xls,.csv,.tsv,text/csv" style="padding:6px 8px; height:auto;" />
+              </div>
+              <div class="pf-field">
+                <label for="nhmExcelUnit">واحد مبالغ در فایل</label>
+                <select id="nhmExcelUnit">
+                  <option value="auto">تشخیص خودکار (ریال / تومان / میلیون)</option>
+                  <option value="rial">ریال (تبدیل به میلیون تومان)</option>
+                  <option value="toman">تومان (تبدیل به میلیون تومان)</option>
+                  <option value="million_toman">میلیون تومان</option>
+                  <option value="billion_toman">میلیارد تومان</option>
+                </select>
+              </div>
+            </div>
+            <details style="margin-top:8px;">
+              <summary style="cursor:pointer; font-size:0.78rem; font-weight:700; color:#0369a1;">یا ردیف‌های کپی‌شده از اکسل را اینجا بچسبانید</summary>
+              <textarea id="nhmExcelPaste" rows="3" style="width:100%; box-sizing:border-box; margin-top:6px; font-size:0.79rem; border:1px solid #cbd5e1; border-radius:8px; padding:7px;" placeholder="مثال: ردیف‌های جدول خروجی اکسل را مستقیم با Ctrl+C و Ctrl+V اینجا قرار دهید..."></textarea>
+            </details>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;">
+              <button type="button" class="btn btn-primary" id="btnAnalyzeNhmExcel" style="background:#0284c7; border-color:#0284c7;">🧠 تحلیل اکسل و پرکردن خودکار فیلدها</button>
+              <button type="button" class="btn btn-outline" id="btnClearNhmAiHighlight" style="font-size:0.78rem; padding:5px 10px;">پاک‌کردن فایل / هایلایت</button>
+            </div>
+            <div id="nhmExcelAiResult" class="hidden" style="margin-top:9px; background:#fff; border:1px solid #6ee7b7; border-radius:9px; padding:9px 11px; font-size:0.79rem; line-height:1.7; color:#065f46;"></div>
+          </div>
 
           <form id="pfNhmFinanceForm" class="pf-section-card hidden" style="background:#eff6ff; border:1px solid #bfdbfe; border-right:4px solid #1e3a8a;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
@@ -9325,6 +9359,104 @@
       $('btnNhmQuickSyncToday')?.addEventListener('click', () => saveNhmChecksRequest(true));
       $('nhmChecksForm')?.addEventListener('submit', (e) => { e.preventDefault(); saveNhmChecksRequest(false); });
 
+      const NHM_FIELD_TO_INPUT = {
+        equity_expected: 'nhmEqExp',
+        equity_central: 'nhmEqCentral',
+        equity_direct: 'nhmEqDirect',
+        bank_name: 'nhmBankName',
+        bank_contract_status: 'nhmBankStatus',
+        bank_contract_units: 'nhmBankUnits',
+        loan_nhm_total: 'nhmLoanTotal',
+        loan_nhm_central: 'nhmLoanCentral',
+        loan_nhm_direct: 'nhmLoanDirect',
+        loan_nlho_total: 'nhmNlhoTotal',
+        loan_nlho_central: 'nhmNlhoCentral',
+        loan_nlho_direct: 'nhmNlhoDirect',
+        total_units: 'nhmTotalUnits',
+        u_account_opened: 'nhmUAccount',
+        u_block_assigned: 'nhmUBlock',
+        u_unit_assigned: 'nhmUUnit',
+        u_contracted: 'nhmUContract',
+        u_installment: 'nhmUInstall',
+        u_delivered: 'nhmUDeliver',
+        nhm_note: 'nhmNote',
+      };
+      function clearNhmAiHighlights() {
+        Object.values(NHM_FIELD_TO_INPUT).forEach((id) => $(id)?.classList.remove('nhm-ai-filled'));
+        if ($('nhmUnitsBankCnt')) $('nhmUnitsBankCnt').classList.remove('nhm-ai-filled');
+      }
+      $('btnClearNhmAiHighlight')?.addEventListener('click', () => {
+        clearNhmAiHighlights();
+        if ($('nhmExcelFile')) $('nhmExcelFile').value = '';
+        if ($('nhmExcelPaste')) $('nhmExcelPaste').value = '';
+        $('nhmExcelAiResult')?.classList.add('hidden');
+      });
+      function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ''));
+          r.onerror = () => reject(new Error('خواندن فایل با خطا مواجه شد.'));
+          r.readAsDataURL(file);
+        });
+      }
+      $('btnAnalyzeNhmExcel')?.addEventListener('click', async () => {
+        if (!currentFinanceProjectId) return;
+        if (!state.live) return alert('⚠️ تحلیل اکسل نیاز به اتصال آنلاین دارد.');
+        const fileEl = $('nhmExcelFile');
+        const file = fileEl && fileEl.files && fileEl.files[0];
+        const pasteTxt = ($('nhmExcelPaste')?.value || '').trim();
+        if (!file && !pasteTxt) return alert('لطفاً فایل اکسل/CSV را انتخاب کنید یا ردیف‌ها را در کادر متن بچسبانید.');
+        if (file && file.size > 5 * 1024 * 1024) return alert('حجم فایل باید کمتر از ۵ مگابایت باشد.');
+
+        const btn = $('btnAnalyzeNhmExcel');
+        const outBox = $('nhmExcelAiResult');
+        const origTxt = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ در حال تحلیل و استخراج فیلدها...';
+        clearNhmAiHighlights();
+        try {
+          const payload = {
+            project_id: currentFinanceProjectId,
+            file_name: file ? file.name : 'pasted.tsv',
+            amount_unit_hint: $('nhmExcelUnit')?.value || 'auto',
+          };
+          if (file) payload.file_base64 = await readFileAsBase64(file);
+          else payload.raw_text = pasteTxt;
+
+          const res = await apiCall('admin_analyzeNhmExcel', payload);
+          const flds = (res && res.fields) || {};
+          let filledCount = 0;
+          Object.keys(NHM_FIELD_TO_INPUT).forEach((k) => {
+            if (flds[k] === undefined || flds[k] === null || flds[k] === '') return;
+            const el = $(NHM_FIELD_TO_INPUT[k]);
+            if (el && !el.disabled) {
+              el.value = String(flds[k]);
+              el.classList.add('nhm-ai-filled');
+              filledCount++;
+            }
+          });
+          if (flds.bank_contract_units !== undefined && $('nhmUnitsBankCnt') && !$('nhmUnitsBankCnt').disabled) {
+            $('nhmUnitsBankCnt').value = String(flds.bank_contract_units);
+            $('nhmUnitsBankCnt').classList.add('nhm-ai-filled');
+          }
+          if (outBox) {
+            outBox.classList.remove('hidden');
+            outBox.innerHTML =
+              '<strong>✅ ' + esc(res.engine_label || 'تحلیل انجام شد') + ' — ' + toFa(filledCount) + ' فیلد به‌صورت خودکار پر شد (رنگ سبز)</strong><br>' +
+              '<span>تعداد سطر داده‌: ' + toFa(res.row_count || 0) + ' | واحد مبلغ: <strong>' + esc(res.unit_label || '') + '</strong>' +
+              ((res.pii_columns_dropped || 0) > 0 ? (' | 🔒 ' + toFa(res.pii_columns_dropped) + ' ستون هویتی پیش از تحلیل حذف شد') : '') +
+              '</span><br>' +
+              '<span style="color:#0f172a;">' + esc(res.analysis_summary || '') + '</span><br>' +
+              '<span style="color:#92400e; font-weight:700;">لطفاً اعداد سبز‌شده را بررسی کرده و در انتها دکمه «ذخیره» فرم مربوطه را بزنید.</span>';
+          }
+        } catch (err) {
+          alert('خطا در تحلیل فایل: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origTxt;
+        }
+      });
+
       $('pfNhmUnitsForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!currentFinanceProjectId) return;
@@ -11850,7 +11982,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v156</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v157</span>
   </footer>
 </body>
 </html>
