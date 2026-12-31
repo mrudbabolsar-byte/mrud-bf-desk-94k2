@@ -53,6 +53,18 @@
     .pf-kpi-box{background:#fff;border:1px solid #e2e8f0;border-top:3px solid #0f2f4f;border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-height:68px}
     .pf-kpi-box strong{font-size:.94rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
     .pf-kpi-box span{font-size:.7rem;color:#64748b;line-height:1.35}
+    .nhm-chk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0 14px}
+    .nhm-chk-card{border:1px solid #cbd5e1;border-radius:11px;padding:10px 12px;background:#f8fafc;display:flex;flex-direction:column;gap:7px;transition:all .15s ease}
+    .nhm-chk-card.is-on{background:#f0fdf4;border-color:#22c55e}
+    .nhm-chk-card label.nhm-chk-top{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.86rem;font-weight:800;color:#0f172a;margin:0}
+    .nhm-chk-card input[type="checkbox"]{width:18px;height:18px;accent-color:#15803d;cursor:pointer;margin:0}
+    .nhm-chk-card input.nhm-chk-date{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px;font-size:.79rem;background:#fff;height:32px}
+    .nhm-mini-strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+    .nhm-mini-chip{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:99px;padding:2px 8px;font-size:.69rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .15s ease}
+    .nhm-mini-chip:hover{filter:brightness(.95)}
+    .nhm-mini-chip.is-ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
+    .nhm-mini-chip.is-warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+    .nhm-mini-chip.is-bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
     @media (max-width:760px){.pf-grid-3,.pf-grid-2{grid-template-columns:1fr}.pf-field label{min-height:auto}}
 </style>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -1751,6 +1763,89 @@
         </form>
 
         <div id="pbTimeline" style="max-height:42vh; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Modal سبک چک‌لیست مجوزها، انشعابات و به‌روزرسانی دوره‌ای سامانه نهضت ملی -->
+    <div id="projectNhmChecksModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:116; overflow-y:auto;">
+      <div class="card" style="max-width:720px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; border-bottom:1px solid var(--line); padding-bottom:10px;">
+          <div>
+            <h2 id="nhmChkTitle" style="margin:0; font-size:1.03rem; color:#0f2f4f;">☑️ مجوزها، انشعابات و سامانه نهضت ملی</h2>
+            <div id="nhmChkSub" class="muted" style="font-size:0.79rem; margin-top:3px;"></div>
+          </div>
+          <button type="button" class="btn btn-outline" id="btnCloseNhmChkModal" style="padding:5px 11px; font-size:0.8rem;">بستن</button>
+        </div>
+
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-right:4px solid #1e3a8a; border-radius:10px; padding:9px 12px; font-size:0.79rem; color:#1e3a8a; line-height:1.65; margin-bottom:12px;">
+          این بخش <strong>تکمیل‌کننده</strong> سامانه اصلی نهضت ملی مسکن است و هیچ اطلاعاتی را دوباره در دو سامانه وارد نمی‌کنید؛ صرفاً وضعیت <strong>تیک ۵ مجوز/انشعاب کلیدی</strong> و <strong>تاریخ آخرین به‌روزرسانی هفتگی/۱۰ روزه</strong> در سامانه را ثبت می‌کند تا گلوگاه‌ها و تأخیرها شفاف بماند.
+        </div>
+
+        <div id="nhmChkReadOnlyBanner" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-radius:9px; padding:8px 11px; font-size:0.79rem; color:#92400e; margin-bottom:10px;">
+          👁 نمای فقط‌خواندنی: ثبت یا ویرایش مجوزها، انشعابات و تاریخ سامانه توسط ناظر پروژه، جانشین یا رئیس اداره انجام می‌شود.
+        </div>
+
+        <form id="nhmChecksForm">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:0.89rem; color:#0f2f4f;">۱) چک‌لیست مجوزها و انشعابات پروژه</strong>
+            <span id="nhmChkProgressPill" class="pill pill-info" style="font-size:0.74rem;">۰ از ۵</span>
+          </div>
+          <div class="nhm-chk-grid">
+            <div class="nhm-chk-card" id="cardPermit">
+              <label class="nhm-chk-top"><input type="checkbox" id="chkPermit" /> پروانه ساختمانی</label>
+              <input type="text" id="chkPermitDate" class="nhm-chk-date" dir="ltr" placeholder="تاریخ دریافت (1405/..)" />
+            </div>
+            <div class="nhm-chk-card" id="cardCompletion">
+              <label class="nhm-chk-top"><input type="checkbox" id="chkCompletion" /> پایانکار</label>
+              <input type="text" id="chkCompletionDate" class="nhm-chk-date" dir="ltr" placeholder="تاریخ دریافت (1405/..)" />
+            </div>
+            <div class="nhm-chk-card" id="cardWater">
+              <label class="nhm-chk-top"><input type="checkbox" id="chkWater" /> انشعاب آب</label>
+              <input type="text" id="chkWaterDate" class="nhm-chk-date" dir="ltr" placeholder="تاریخ دریافت (1405/..)" />
+            </div>
+            <div class="nhm-chk-card" id="cardPower">
+              <label class="nhm-chk-top"><input type="checkbox" id="chkPower" /> انشعاب برق</label>
+              <input type="text" id="chkPowerDate" class="nhm-chk-date" dir="ltr" placeholder="تاریخ دریافت (1405/..)" />
+            </div>
+            <div class="nhm-chk-card" id="cardGas">
+              <label class="nhm-chk-top"><input type="checkbox" id="chkGas" /> انشعاب گاز</label>
+              <input type="text" id="chkGasDate" class="nhm-chk-date" dir="ltr" placeholder="تاریخ دریافت (1405/..)" />
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-right:4px solid #0f766e; border-radius:12px; padding:13px 14px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <strong style="font-size:0.89rem; color:#0f2f4f;">۲) ثبت به‌روزرسانی دوره‌ای در سامانه نهضت ملی مسکن</strong>
+              <span id="nhmSyncStatusPill" class="pill" style="font-size:0.74rem;">ثبت نشده</span>
+            </div>
+            <div class="pf-grid-2">
+              <div class="pf-field">
+                <label for="nhmSyncCycle">دوره تعهد به‌روزرسانی</label>
+                <select id="nhmSyncCycle">
+                  <option value="7">هفتگی (هر ۷ روز)</option>
+                  <option value="10">۱۰ روزه (هر ۱۰ روز)</option>
+                </select>
+              </div>
+              <div class="pf-field">
+                <label for="nhmSyncLastDate">تاریخ آخرین ثبت در سامانه (شمسی)</label>
+                <input id="nhmSyncLastDate" dir="ltr" placeholder="1405/10/10" />
+                <small id="nhmSyncNextHint" class="pf-hint"></small>
+              </div>
+            </div>
+            <div class="pf-field" style="margin-top:8px;">
+              <label for="nhmSyncNote" style="min-height:auto;">یادداشت کوتاه آخرین ثبت (اختیاری)</label>
+              <input id="nhmSyncNote" placeholder="مثال: درصد پیشرفت فیزیکی و تصاویر مرحله‌ای در سامانه بارگذاری شد" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:11px; align-items:center;">
+              <button type="button" class="btn btn-primary" id="btnNhmQuickSyncToday" style="background:#0f766e;">✅ همین امروز در سامانه ثبت شد</button>
+              <span id="nhmSyncByMeta" class="muted" style="font-size:0.75rem;"></span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary" id="btnSaveNhmChecks" style="background:#1e3a8a;">💾 ذخیره چک‌لیست و تنظیمات</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -7501,20 +7596,25 @@
         };
         const onlyFinActive = Boolean(window.__projOnlyNeedsFinance);
         if (sumStrip && activeSubForKpi === 'nhm' && nhmInActive.length) {
-          let totU = 0, eqTot = 0, eqC = 0, eqD = 0, lTot = 0, lNhm = 0, lNlho = 0, uCont = 0, uDel = 0, reqCnt = 0;
+          let totU = 0, eqTot = 0, eqC = 0, eqD = 0, lTot = 0, lNhm = 0, lNlho = 0, uCont = 0, uDel = 0, reqCnt = 0, msDoneSum = 0, syncLateCnt = 0, syncNeverCnt = 0;
           nhmInActive.forEach((pr) => {
             const nm = pr.nhm || {}; const fn = pr.finance || {};
             totU += Number(nm.total_units) || 0;
             eqTot += Number(nm.equity_total_received) || 0; eqC += Number(nm.equity_central) || 0; eqD += Number(nm.equity_direct) || 0;
             lNhm += Number(nm.loan_nhm_received) || 0; lNlho += Number(nm.loan_nlho_received) || 0; lTot += Number(nm.total_loans_received) || 0;
             uCont += Number(nm.u_contracted) || 0; uDel += Number(nm.u_delivered) || 0;
+            msDoneSum += Number(nm.milestones_done_count) || 0;
+            if (nm.portal_sync_state === 'overdue' || nm.portal_sync_state === 'due') syncLateCnt++;
+            else if (!nm.portal_last_sync_jalali) syncNeverCnt++;
             if (fn.needs_finance_action) reqCnt++;
           });
+          const msAvgPct = Math.round((msDoneSum / (nhmInActive.length * 5)) * 100);
           sumStrip.innerHTML =
             '<div class="prj-kpi-card" style="border-top-color:#1e3a8a;"><strong>' + toFa(totU) + ' واحد</strong><span>ظرفیت نهضت ملی (' + toFa(nhmInActive.length) + ' پروژه)</span></div>' +
             '<div class="prj-kpi-card" style="border-top-color:#059669;"><strong>' + fmtBStrip(eqTot) + '</strong><span>آورده: متمرکز ' + fmtBStrip(eqC) + ' • مستقیم ' + fmtBStrip(eqD) + '</span></div>' +
             '<div class="prj-kpi-card" style="border-top-color:#6d28d9;"><strong>' + fmtBStrip(lTot) + '</strong><span>تسهیلات: نهضت ' + fmtBStrip(lNhm) + ' • س.م.ز.م ' + fmtBStrip(lNlho) + '</span></div>' +
             '<div class="prj-kpi-card" style="border-top-color:#0f766e;"><strong>' + toFa(uCont) + ' / ' + toFa(uDel) + ' واحد</strong><span>قرارداد / تحویل متقاضیان</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:' + (syncLateCnt > 0 ? '#dc2626' : (syncNeverCnt > 0 ? '#d97706' : '#15803d')) + ';"><strong>' + (syncLateCnt > 0 ? toFa(syncLateCnt) + ' موعد/تأخیر' : (syncNeverCnt > 0 ? toFa(syncNeverCnt) + ' ثبت‌نشده' : 'به‌روز ✅')) + '</strong><span>سامانه نهضت ملی • مجوز/انشعاب ' + toFa(msAvgPct) + '٪</span></div>' +
             '<button type="button" class="prj-kpi-card" onclick="window.__toggleProjNeedsFinanceFilter()" style="cursor:pointer;border-top-color:' + (reqCnt > 0 ? '#d97706' : '#94a3b8') + ';background:' + (onlyFinActive ? '#fffbeb' : '#fff') + ';border-color:' + (onlyFinActive ? '#d97706' : '#e2e8f0') + ';"><strong>' + toFa(reqCnt) + ' مورد</strong><span>' + (onlyFinActive ? '🔎 فیلتر فعال: منتظر مالی' : '🔔 منتظر اقدام امور مالی') + '</span></button>';
         } else if (sumStrip) {
           let sumContract = 0, sumApproved = 0, sumAlloc = 0, sumPaid = 0, reqCnt = 0, warnCnt = 0;
@@ -7607,6 +7707,17 @@
                 <td>
                   <div style="font-size:.79rem; color:#334155; line-height:1.45;">${esc(p.bottleneck_note || '—')}</div>
                   <div class="muted" style="font-size:.69rem; margin-top:2px;">آخرین پیگیری: ${toFa(esc(p.last_followup_jalali || '—'))}</div>
+                  ${isNhmRow ? (() => {
+                    const msDone = Number(nm.milestones_done_count) || 0;
+                    const msTip = 'پروانه: ' + (nm.permit_done ? '✅' : '⬜') + ' | پایانکار: ' + (nm.completion_cert_done ? '✅' : '⬜') + ' | آب: ' + (nm.util_water_done ? '✅' : '⬜') + ' | برق: ' + (nm.util_power_done ? '✅' : '⬜') + ' | گاز: ' + (nm.util_gas_done ? '✅' : '⬜');
+                    const sSt = nm.portal_sync_state || 'never';
+                    const sCls = sSt === 'ok' ? 'is-ok' : (sSt === 'due_soon' || sSt === 'due' ? 'is-warn' : (sSt === 'overdue' ? 'is-bad' : ''));
+                    const sTxt = sSt === 'ok' ? ('✅ ' + toFa(nm.portal_sync_label || 'به‌روز')) : (sSt === 'due' ? '⚠️ امروز' : (sSt === 'due_soon' ? ('⏳ ' + toFa(nm.portal_sync_label)) : (sSt === 'overdue' ? ('🔴 ' + toFa(nm.portal_sync_label)) : '⬜ ثبت نشده')));
+                    return '<div class="nhm-mini-strip">' +
+                      '<button type="button" class="nhm-mini-chip ' + (msDone === 5 ? 'is-ok' : (msDone > 0 ? 'is-warn' : '')) + '" title="' + esc(msTip) + '" onclick="window.__openProjectNhmChecks(\'' + esc(p.project_id) + '\')">☑️ مجوز/انشعاب ' + toFa(msDone) + '/۵</button>' +
+                      '<button type="button" class="nhm-mini-chip ' + sCls + '" title="دوره هر ' + (Number(nm.portal_sync_cycle_days) === 10 ? '۱۰' : '۷') + ' روز در سامانه نهضت ملی — برای ثبت کلیک کنید" onclick="window.__openProjectNhmChecks(\'' + esc(p.project_id) + '\')">سامانه: ' + sTxt + '</button>' +
+                    '</div>';
+                  })() : ''}
                 </td>
                 <td style="text-align:center;">
                   <button type="button" class="prj-act-btn" onclick="window.__openProjMenu(event, '${esc(p.project_id)}')">⋯ عملیات ▾</button>
@@ -7942,6 +8053,7 @@
         }
         if (!isFin) items.push('<button type="button" class="is-primary" data-pm-act="wbs">🧩 ساختار شکست و پیشرفت (WBS)</button>');
         items.push('<button type="button" class="is-primary" data-pm-act="finance">' + (isNhm ? '🏘 آورده، تسهیلات و متقاضیان' : (isFin ? '💰 ثبت / پاسخ مالی' : '💰 وضعیت مالی پروژه')) + '</button>');
+        if (isNhm) items.push('<button type="button" class="is-primary" data-pm-act="nhm_checks">☑️ مجوزها، انشعابات و سامانه</button>');
         items.push('<button type="button" data-pm-act="report">📄 گزارش رسمی هوشمند</button>');
         if (isCurrentDirector()) items.push('<button type="button" data-pm-act="directive">📌 صدور دستورکار اقدام</button>');
         if (!isFin) {
@@ -7960,6 +8072,7 @@
             else if (act === 'wbs') window.__openProjectWbs(pid);
             else if (act === 'directive') window.__issueLinkedDirective('project', pid, p.title || '', p.assigned_staff_id || '');
             else if (act === 'finance') window.__openProjectFinance(pid);
+            else if (act === 'nhm_checks') window.__openProjectNhmChecks(pid);
             else if (act === 'report') window.__openItemOfficialReport('project', pid);
             else if (act === 'action') window.__openProjectActions(pid);
             else if (act === 'visit') window.__openFieldVisits('project', pid);
@@ -8401,6 +8514,124 @@
           btn.disabled = false;
         }
       });
+
+      let currentNhmChecksProjectId = '';
+      const NHM_CHK_MAP = [
+        { chk: 'chkPermit', date: 'chkPermitDate', card: 'cardPermit', doneKey: 'permit_done', dateKey: 'permit_date_jalali' },
+        { chk: 'chkCompletion', date: 'chkCompletionDate', card: 'cardCompletion', doneKey: 'completion_cert_done', dateKey: 'completion_cert_date_jalali' },
+        { chk: 'chkWater', date: 'chkWaterDate', card: 'cardWater', doneKey: 'util_water_done', dateKey: 'util_water_date_jalali' },
+        { chk: 'chkPower', date: 'chkPowerDate', card: 'cardPower', doneKey: 'util_power_done', dateKey: 'util_power_date_jalali' },
+        { chk: 'chkGas', date: 'chkGasDate', card: 'cardGas', doneKey: 'util_gas_done', dateKey: 'util_gas_date_jalali' },
+      ];
+      function refreshNhmChkVisuals() {
+        let done = 0;
+        NHM_CHK_MAP.forEach((m) => {
+          const on = Boolean($(m.chk)?.checked);
+          if (on) done++;
+          $(m.card)?.classList.toggle('is-on', on);
+        });
+        const pill = $('nhmChkProgressPill');
+        if (pill) {
+          pill.textContent = toFa(done) + ' از ۵ تکمیل';
+          pill.className = 'pill ' + (done === 5 ? 'pill-ok' : (done > 0 ? 'pill-warn' : 'pill-info'));
+        }
+      }
+      NHM_CHK_MAP.forEach((m) => {
+        $(m.chk)?.addEventListener('change', () => {
+          if ($(m.chk).checked && $(m.date) && !$(m.date).value.trim() && typeof todayJalaliStr === 'function') {
+            $(m.date).value = todayJalaliStr();
+          } else if (!$(m.chk).checked && $(m.date)) {
+            $(m.date).value = '';
+          }
+          refreshNhmChkVisuals();
+        });
+      });
+      $('btnCloseNhmChkModal')?.addEventListener('click', () => $('projectNhmChecksModal')?.classList.add('hidden'));
+      $('projectNhmChecksModal')?.addEventListener('click', (e) => {
+        if (e.target === $('projectNhmChecksModal')) $('projectNhmChecksModal').classList.add('hidden');
+      });
+
+      function renderNhmChecksModal(p) {
+        const nm = (p && p.nhm) || {};
+        const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
+        const isDir = isCurrentDirector();
+        const ownerId = String((p && p.assigned_staff_id) || '').toUpperCase();
+        const canEdit = isDir || mySid === 'STF-06' || (mySid !== 'STF-05' && (!ownerId || ownerId === mySid));
+        $('nhmChkTitle').textContent = '☑️ مجوزها، انشعابات و سامانه — ' + ((p && p.title) || (p && p.project_id) || '');
+        $('nhmChkSub').textContent = ((p && p.project_id) || '') + ' | ' + ((p && p.city) || '') + ' | ناظر: ' + ((p && (p.assigned_staff_name || p.assigned_staff_id)) || '—');
+        $('nhmChkReadOnlyBanner')?.classList.toggle('hidden', canEdit);
+        NHM_CHK_MAP.forEach((m) => {
+          if ($(m.chk)) { $(m.chk).checked = Boolean(nm[m.doneKey]); $(m.chk).disabled = !canEdit; }
+          if ($(m.date)) { $(m.date).value = nm[m.dateKey] || ''; $(m.date).disabled = !canEdit; }
+        });
+        if ($('nhmSyncCycle')) { $('nhmSyncCycle').value = String(Number(nm.portal_sync_cycle_days) === 10 ? 10 : 7); $('nhmSyncCycle').disabled = !canEdit; }
+        if ($('nhmSyncLastDate')) { $('nhmSyncLastDate').value = nm.portal_last_sync_jalali || ''; $('nhmSyncLastDate').disabled = !canEdit; }
+        if ($('nhmSyncNote')) { $('nhmSyncNote').value = nm.portal_sync_note || ''; $('nhmSyncNote').disabled = !canEdit; }
+        $('btnSaveNhmChecks')?.classList.toggle('hidden', !canEdit);
+        $('btnNhmQuickSyncToday')?.classList.toggle('hidden', !canEdit);
+        const sSt = nm.portal_sync_state || 'never';
+        const sPill = $('nhmSyncStatusPill');
+        if (sPill) {
+          sPill.textContent = sSt === 'ok' ? ('✅ ' + toFa(nm.portal_sync_label)) : (sSt === 'due' ? '⚠️ امروز موعد ثبت' : (sSt === 'due_soon' ? ('⏳ ' + toFa(nm.portal_sync_label)) : (sSt === 'overdue' ? ('🔴 ' + toFa(nm.portal_sync_label)) : '⬜ ثبت نشده')));
+          sPill.className = 'pill ' + (sSt === 'ok' ? 'pill-ok' : (sSt === 'overdue' ? 'pill-danger' : (sSt === 'due' || sSt === 'due_soon' ? 'pill-warn' : 'pill-info')));
+        }
+        if ($('nhmSyncNextHint')) $('nhmSyncNextHint').textContent = nm.portal_sync_next_jalali ? ('موعد بعدی ثبت: ' + toFa(nm.portal_sync_next_jalali)) : 'با زدن دکمه سبز زیر، تاریخ امروز و موعد بعدی خودکار تنظیم می‌شود.';
+        if ($('nhmSyncByMeta')) $('nhmSyncByMeta').textContent = nm.portal_sync_by_name ? ('آخرین ثبت: ' + nm.portal_sync_by_name + (nm.milestones_updated_jalali ? ' (' + toFa(nm.milestones_updated_jalali) + ')' : '')) : '';
+        refreshNhmChkVisuals();
+      }
+
+      window.__openProjectNhmChecks = (pid) => {
+        currentNhmChecksProjectId = pid;
+        const p = (state.data.Projects || []).find((x) => x.project_id === pid) || { project_id: pid };
+        renderNhmChecksModal(p);
+        $('projectNhmChecksModal')?.classList.remove('hidden');
+      };
+
+      async function saveNhmChecksRequest(quickToday) {
+        if (!currentNhmChecksProjectId) return;
+        if (!state.live) return alert('⚠️ ثبت مجوزها و وضعیت سامانه نیاز به اتصال آنلاین دارد.');
+        const payload = quickToday
+          ? {
+              project_id: currentNhmChecksProjectId,
+              quick_portal_sync: true,
+              portal_sync_cycle_days: Number($('nhmSyncCycle')?.value) === 10 ? 10 : 7,
+              portal_sync_note: ($('nhmSyncNote')?.value || '').trim(),
+            }
+          : {
+              project_id: currentNhmChecksProjectId,
+              permit_done: Boolean($('chkPermit')?.checked),
+              permit_date_jalali: ($('chkPermitDate')?.value || '').trim(),
+              completion_cert_done: Boolean($('chkCompletion')?.checked),
+              completion_cert_date_jalali: ($('chkCompletionDate')?.value || '').trim(),
+              util_water_done: Boolean($('chkWater')?.checked),
+              util_water_date_jalali: ($('chkWaterDate')?.value || '').trim(),
+              util_power_done: Boolean($('chkPower')?.checked),
+              util_power_date_jalali: ($('chkPowerDate')?.value || '').trim(),
+              util_gas_done: Boolean($('chkGas')?.checked),
+              util_gas_date_jalali: ($('chkGasDate')?.value || '').trim(),
+              portal_sync_cycle_days: Number($('nhmSyncCycle')?.value) === 10 ? 10 : 7,
+              portal_last_sync_jalali: ($('nhmSyncLastDate')?.value || '').trim(),
+              portal_sync_note: ($('nhmSyncNote')?.value || '').trim(),
+            };
+        const btnA = $('btnSaveNhmChecks'), btnB = $('btnNhmQuickSyncToday');
+        if (btnA) btnA.disabled = true;
+        if (btnB) btnB.disabled = true;
+        try {
+          await apiCall('admin_upsertProjectNhmMilestones', payload);
+          state.data.Projects = (await apiCall('admin_listProjects')) || state.data.Projects || [];
+          const p = (state.data.Projects || []).find((x) => x.project_id === currentNhmChecksProjectId) || { project_id: currentNhmChecksProjectId };
+          renderNhmChecksModal(p);
+          renderAll();
+          alert(quickToday ? '✅ به‌روزرسانی امروز در سامانه نهضت ملی ثبت و شمارنده دوره بازنشانی شد.' : '✅ چک‌لیست مجوزها، انشعابات و دوره سامانه ذخیره شد.');
+        } catch (err) {
+          alert('خطا: ' + err.message);
+        } finally {
+          if (btnA) btnA.disabled = false;
+          if (btnB) btnB.disabled = false;
+        }
+      }
+      $('btnNhmQuickSyncToday')?.addEventListener('click', () => saveNhmChecksRequest(true));
+      $('nhmChecksForm')?.addEventListener('submit', (e) => { e.preventDefault(); saveNhmChecksRequest(false); });
 
       $('pfNhmUnitsForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -10927,7 +11158,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v153</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v154</span>
   </footer>
 </body>
 </html>
