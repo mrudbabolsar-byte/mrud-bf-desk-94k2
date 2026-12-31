@@ -776,6 +776,7 @@
         <button type="button" class="tab-btn" data-ws="admin" data-tab="staff">کارکنان</button>
         <button type="button" class="tab-btn" data-ws="admin" data-tab="leave">مرخصی</button>
         <button type="button" class="tab-btn" data-ws="admin" data-tab="okr">اهداف (OKR)</button>
+        <button type="button" class="tab-btn" data-ws="admin" data-tab="audit">🔒 گزارش امنیتی</button>
 
         <button type="button" class="tab-btn" data-ws="archive" data-tab="archive">بایگانی</button>
       </div>
@@ -1070,6 +1071,63 @@
           <table>
             <thead><tr><th>کد</th></tr></thead>
             <tbody id="legalBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- گزارش امنیتی و دسترسی‌های محرمانه (Audit Log — مخصوص رئیس و جانشین) -->
+    <section class="panel" id="panel-audit">
+      <div class="card" style="border-right:4px solid #0f172a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;">🔒 گزارش امنیتی و تغییرات محرمانه (Audit Log)</h2>
+            <div class="muted" style="font-size:0.78rem; margin-top:2px;">ثبت غیرقابل‌تغییر (Append-Only — هم‌راستا با استاندارد ISO/IEC 27001). صرفاً رئیس و جانشین مجاز به مشاهده هستند.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="btnAuditCsv">📥 خروجی CSV</button>
+            <button type="button" class="btn btn-primary" id="btnRefreshAudit">🔄 تازه‌سازی</button>
+          </div>
+        </div>
+        <div id="auditKpiStrip" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-bottom:12px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+          <input id="audSearch" placeholder="🔍 جستجو در کد، نام همکار یا شرح رویداد..." style="flex:1; min-width:200px;" />
+          <select id="audType" style="width:auto;">
+            <option value="">همه منابع</option>
+            <option value="legal">حقوقی</option>
+            <option value="project">پروژه‌ها</option>
+            <option value="meeting">جلسات</option>
+            <option value="staff">کارکنان</option>
+            <option value="visit">بازدیدها</option>
+            <option value="request">پرونده‌های متقاضی</option>
+            <option value="system">سیستم / ورود</option>
+          </select>
+          <select id="audAction" style="width:auto;">
+            <option value="">همه عملیات</option>
+            <option value="view">مشاهده سند</option>
+            <option value="create">ایجاد</option>
+            <option value="update">ویرایش / ثبت</option>
+            <option value="delete">حذف</option>
+            <option value="export_report">دریافت گزارش</option>
+            <option value="send_doc">ارسال سند</option>
+            <option value="login">ورود</option>
+            <option value="auth_denied">تلاش غیرمجاز</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+            <thead>
+              <tr style="background:#f1f5f9; text-align:right;">
+                <th style="padding:8px;">زمان</th>
+                <th style="padding:8px;">کاربر</th>
+                <th style="padding:8px;">عملیات</th>
+                <th style="padding:8px;">منبع</th>
+                <th style="padding:8px;">کد</th>
+                <th style="padding:8px;">کانال</th>
+                <th style="padding:8px;">شرح رویداد</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody"><tr><td colspan="7" class="muted" style="padding:14px; text-align:center;">برای بارگذاری، روی «تازه‌سازی» بزنید.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -8284,10 +8342,104 @@
           finishStaffLogin(saved.actor, false, true);
         }
       })();
+
+      // --- دفتر ثبت رویدادهای امنیتی (Audit Log — مخصوص رئیس و جانشین) ---
+      let __auditCache = [];
+      const AUDIT_ACTION_BADGES = {
+        view: ['مشاهده سند', '#e0f2fe', '#075985'],
+        create: ['ایجاد', '#dcfce7', '#166534'],
+        update: ['ویرایش / ثبت', '#f1f5f9', '#334155'],
+        delete: ['حذف', '#fee2e2', '#991b1b'],
+        export_report: ['دریافت گزارش', '#ede9fe', '#5b21b6'],
+        send_doc: ['ارسال سند', '#fef3c7', '#92400e'],
+        login: ['ورود', '#ecfeff', '#155e75'],
+        auth_denied: ['تلاش غیرمجاز', '#fecaca', '#7f1d1d'],
+        ai_check: ['بررسی AI', '#f3e8ff', '#6b21a8'],
+      };
+      const AUDIT_TYPE_LABELS = {
+        legal: 'حقوقی', project: 'پروژه', directive: 'دستورکار', meeting: 'جلسات',
+        staff: 'کارکنان', visit: 'بازدید', request: 'پرونده متقاضی', system: 'سیستم',
+      };
+
+      async function loadAuditLogs() {
+        const tbody = $('auditBody');
+        const kpi = $('auditKpiStrip');
+        if (!tbody) return;
+        if (!state.live) {
+          tbody.innerHTML = '<tr><td colspan="7" class="muted" style="padding:14px; text-align:center;">گزارش امنیتی فقط در حالت اتصال آنلاین در دسترس است.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '<tr><td colspan="7" class="muted" style="padding:14px; text-align:center;">در حال بارگذاری گزارش امنیتی...</td></tr>';
+        try {
+          const res = await apiCall('admin_listAuditLogs', {
+            resource_type: $('audType')?.value || '',
+            action: $('audAction')?.value || '',
+            search: $('audSearch')?.value?.trim() || '',
+            limit: 180,
+          });
+          const s = (res && res.summary) || {};
+          if (kpi) {
+            kpi.innerHTML = [
+              ['کل رویدادها', s.total || 0, '#0f172a'],
+              ['امروز', s.today || 0, '#0369a1'],
+              ['مشاهده سند حقوقی', s.legal_views || 0, '#6d28d9'],
+              ['حذف‌ها', s.deletes || 0, '#b91c1c'],
+              ['تلاش‌های غیرمجاز', s.auth_denied || 0, '#991b1b'],
+            ].map(([lbl, val, col]) =>
+              '<div style="background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:8px 10px;">' +
+              '<div class="muted" style="font-size:0.74rem;">' + esc(lbl) + '</div>' +
+              '<div style="font-size:1.25rem; font-weight:800; color:' + col + ';">' + toFa(val) + '</div></div>'
+            ).join('');
+          }
+          __auditCache = (res && res.items) || [];
+          if (!__auditCache.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="muted" style="padding:14px; text-align:center;">رویدادی مطابق فیلتر انتخاب‌شده یافت نشد.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = __auditCache.map((r) => {
+            const b = AUDIT_ACTION_BADGES[r.action] || [r.action || '—', '#f1f5f9', '#334155'];
+            const tl = AUDIT_TYPE_LABELS[r.resource_type] || r.resource_type || '—';
+            const ch = r.channel === 'bale_bot' ? 'ربات بله' : 'پنل وب';
+            return '<tr style="border-bottom:1px solid #e2e8f0;">' +
+              '<td style="padding:7px 8px; white-space:nowrap;" dir="ltr">' + toFa(esc(r.jalali_datetime || '')) + '</td>' +
+              '<td style="padding:7px 8px;"><strong>' + esc(r.actor_name || r.actor_staff_id || '—') + '</strong> <span class="muted" style="font-size:0.72rem;" dir="ltr">' + esc(r.actor_staff_id || '') + '</span></td>' +
+              '<td style="padding:7px 8px;"><span style="display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.73rem; font-weight:700; background:' + b[1] + '; color:' + b[2] + ';">' + esc(b[0]) + '</span></td>' +
+              '<td style="padding:7px 8px;">' + esc(tl) + '</td>' +
+              '<td style="padding:7px 8px;" dir="ltr">' + esc(r.resource_id || '—') + '</td>' +
+              '<td style="padding:7px 8px;">' + esc(ch) + '</td>' +
+              '<td style="padding:7px 8px;">' + esc(r.summary || '') + '</td></tr>';
+          }).join('');
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="7" style="padding:14px; text-align:center; color:#b91c1c;">⚠️ ' + esc(err.message) + '</td></tr>';
+        }
+      }
+
+      document.querySelector('.tab-btn[data-tab="audit"]')?.addEventListener('click', loadAuditLogs);
+      $('btnRefreshAudit')?.addEventListener('click', loadAuditLogs);
+      $('audType')?.addEventListener('change', loadAuditLogs);
+      $('audAction')?.addEventListener('change', loadAuditLogs);
+      $('audSearch')?.addEventListener('input', () => {
+        clearTimeout(window.__audTimer);
+        window.__audTimer = setTimeout(loadAuditLogs, 350);
+      });
+      $('btnAuditCsv')?.addEventListener('click', () => {
+        if (!__auditCache.length) return alert('ابتدا گزارش امنیتی را بارگذاری کنید.');
+        const rows = [['کد لاگ', 'زمان', 'کد کاربر', 'نام کاربر', 'کانال', 'عملیات', 'منبع', 'کد منبع', 'شرح']];
+        __auditCache.forEach((r) => rows.push([r.log_id, r.jalali_datetime, r.actor_staff_id, r.actor_name, r.channel, r.action, r.resource_type, r.resource_id, r.summary]));
+        const csv = '\uFEFF' + rows.map((row) => row.map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const u = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = u;
+        a.download = 'audit_log.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 5000);
+      });
+
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v137</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v138</span>
   </footer>
 </body>
 </html>
