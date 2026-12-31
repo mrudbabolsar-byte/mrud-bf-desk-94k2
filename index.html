@@ -1689,7 +1689,7 @@
             <div class="pf-field" style="margin-top:8px;"><label for="ghSetNote" style="min-height:auto;">نکات تحویل کلید / ساعت ورود و خروج</label><input id="ghSetNote" placeholder="ساعت تحویل ۱۴:۰۰ — خروج ۱۲:۰۰" /></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
               <button type="submit" class="btn btn-primary" style="background:#0f2f4f;">💾 ذخیره تنظیمات</button>
-              <button type="button" class="btn btn-primary" id="btnGhPublishChannel" style="background:#0f766e; border-color:#0f766e;">📢 انتشار دکمه رزرو (@Guesthouse_bot) در کانال بله</button>
+              <button type="button" class="btn btn-primary" id="btnGhPublishChannel" style="background:#0f766e; border-color:#0f766e;">📢 انتشار دکمه ثبت درخواست رزرو (@Guesthouse_bot) در کانال</button>
             </div>
           </form>
         </div>
@@ -8238,14 +8238,14 @@
           $('ghBookingsBody').innerHTML = rows.length ? rows.map((b) => {
             const stCls = b.status === 'تایید نهایی' ? 'pill-ok' : (/رد|لغو/.test(b.status) ? 'pill-danger' : 'pill-warn');
             return '<tr>' +
-              '<td><div dir="ltr" style="font-weight:800;">' + esc(b.booking_id) + '</div><span class="pill pill-info" style="font-size:.68rem;">واحد ' + toFa(esc(b.unit_no)) + '</span></td>' +
+              '<td><div dir="ltr" style="font-weight:800;">' + esc(b.booking_id) + '</div><span class="pill ' + ((String(b.unit_no) === '2' || String(b.unit_no) === '5') ? 'pill-info' : 'pill-warn') + '" style="font-size:.68rem;">' + ((String(b.unit_no) === '2' || String(b.unit_no) === '5') ? ('واحد ' + toFa(esc(b.unit_no))) : 'واحد تعیین‌نشده') + '</span></td>' +
               '<td><strong>' + esc(b.guest_name) + '</strong>' + (b.is_dg_guest ? ' <span class="pill pill-ok" style="font-size:.65rem;">⭐ مهمان مدیرکل</span>' : '') + '<div class="muted" style="font-size:.72rem;">' + esc(b.guest_org_role || '') + (b.guest_mobile ? (' • ' + toFa(esc(b.guest_mobile))) : '') + '</div></td>' +
               '<td style="font-size:.78rem;">' + toFa(esc(b.checkin_jalali)) + ' تا ' + toFa(esc(b.checkout_jalali)) + '<div class="muted" style="font-size:.7rem;">' + toFa(b.nights || 1) + ' شب • ' + toFa(b.guest_count || 1) + ' نفر</div></td>' +
               '<td style="font-size:.78rem;">' + (b.is_dg_guest ? '<strong style="color:#15803d;">رایگان</strong>' : ('<strong>' + fmtToman(b.total_fee) + '</strong>')) + '<div class="muted" style="font-size:.69rem;">' + esc(b.payment_status || '') + '</div></td>' +
               '<td style="font-size:.73rem;"><span class="pill ' + stCls + '">' + esc(b.status) + '</span><div class="muted" style="margin-top:2px;">توسعه: ' + esc(b.hr_director_approved || 'در انتظار') + ' | رئیس: ' + esc(b.boss_approved || 'در انتظار') + '</div>' + (b.location_sent ? '<div style="color:#15803d;font-size:.68rem;">📍 لوکیشن ارسال شد</div>' : '') + '</td>' +
               '<td style="white-space:nowrap;">' +
                 (b.status === 'در انتظار تایید مدیر توسعه منابع' ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'hr\',\'approve\')">✅ توسعه</button> ' : '') +
-                ((b.status === 'در انتظار تایید رئیس' || b.status === 'در انتظار تایید مدیر توسعه منابع') ? '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.7rem;background:#0f766e;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'approve\')">✅ نهایی+لوکیشن</button> ' : '') +
+                ((b.status === 'در انتظار تایید رئیس' || b.status === 'در انتظار تایید مدیر توسعه منابع') ? ((String(b.unit_no) === '2' || String(b.unit_no) === '5') ? '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.7rem;background:#0f766e;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'approve\')">✅ نهایی+لوکیشن</button> ' : '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.68rem;background:#0f766e;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'approve\',\'2\')">✅ واحد۲</button> <button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.68rem;background:#0284c7;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'approve\',\'5\')">✅ واحد۵</button> ') : '') +
                 (b.status === 'تایید نهایی' && b.guest_bale_chat_id ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;" onclick="window.__ghSendLoc(\'' + esc(b.booking_id) + '\')">📍</button> ' : '') +
                 (b.status !== 'رد شده' && b.status !== 'لغو شده' && b.status !== 'تکمیل شده' ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;color:#b91c1c;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'reject\')">❌</button>' : '') +
               '</td></tr>';
@@ -8288,8 +8288,8 @@
         if ($('ghSetAddr')) $('ghSetAddr').value = st.address_text || '';
         if ($('ghSetNote')) $('ghSetNote').value = st.checkin_note || '';
       }
-      window.__ghDecide = async (id, stage, dec) => {
-        try { await apiCall('admin_decideGuesthouseBooking', { booking_id: id, stage, decision: dec }); await refreshGuesthouse(); }
+      window.__ghDecide = async (id, stage, dec, assignUnit) => {
+        try { await apiCall('admin_decideGuesthouseBooking', { booking_id: id, stage, decision: dec, assign_unit: assignUnit || '' }); await refreshGuesthouse(); }
         catch (e) { alert('خطا: ' + e.message); }
       };
       window.__ghSendLoc = async (id) => {
@@ -12301,7 +12301,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v159</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v160</span>
   </footer>
 </body>
 </html>
