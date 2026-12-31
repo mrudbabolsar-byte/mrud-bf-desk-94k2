@@ -782,7 +782,10 @@
         <button type="button" class="tab-btn" data-ws="work" data-tab="proxy">ثبت نیابتی</button>
         <button type="button" class="tab-btn" data-ws="work" data-tab="notary">وقت‌های دفترخانه</button>
 
-        <button type="button" class="tab-btn" data-ws="projects" data-tab="projects">پروژه‌ها</button>
+        <button type="button" class="tab-btn" data-ws="projects" data-tab="projects" data-proj-cat="nhm">پروژه‌های نهضت ملی مسکن</button>
+        <button type="button" class="tab-btn" data-ws="projects" data-tab="projects" data-proj-cat="road">راه</button>
+        <button type="button" class="tab-btn" data-ws="projects" data-tab="projects" data-proj-cat="exec">اجرایی</button>
+        <button type="button" class="tab-btn" data-ws="projects" data-tab="projects" data-proj-cat="all">همه</button>
 
         <button type="button" class="tab-btn" data-ws="secretariat" data-tab="letters">نامه‌های وارده</button>
         <button type="button" class="tab-btn" data-ws="secretariat" data-tab="meetings">جلسات</button>
@@ -1416,7 +1419,7 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <div>
-            <h2 style="margin:0;">پروژه‌های راه، اجرایی و نهضت ملی مسکن</h2>
+            <h2 id="projPanelHeading" style="margin:0;">همه پروژه‌ها (راه، اجرایی و نهضت ملی مسکن)</h2>
             <p class="muted" style="margin:3px 0 0; font-size:0.84rem;">فقط ۴ داده برای هر پروژه: درصد پیشرفت، چراغ وضعیت، یک گلوگاه اصلی و آخرین بازدید/گزارش (هشدار سکوت ۱۴ روزه).</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -2970,12 +2973,43 @@
       }
       window.__copyLetter = copyText;
 
+      window.__projSubTab = 'all';
+      function classifyProjectSubTab(p) {
+        const cat = String((p && p.category) || '').trim();
+        const title = String((p && p.title) || '').trim();
+        const text = (cat + ' ' + title).replace(/\u200c/g, ' ');
+        if (/راه|تعریض|کنارگذر|محور|جاده|پل|آسفالت/.test(text)) return 'road';
+        if (/نهضت\s*ملی|جوانی\s*جمعیت|آماده\s*سازی|واحدی/.test(text)) return 'nhm';
+        if (/اجرایی|مجتمع|ساختمان|فرهنگی|اداره|ثبت\s*احوال|درمانگاه|مدرسه|ورزش|سالن/.test(text)) return 'exec';
+        if (cat === 'مسکن') return 'nhm';
+        return 'exec';
+      }
+      window.__projSubTabLabels = {
+        nhm: 'پروژه‌های نهضت ملی مسکن',
+        road: 'پروژه‌های راه',
+        exec: 'پروژه‌های اجرایی',
+        all: 'همه پروژه‌ها (راه، اجرایی و نهضت ملی مسکن)',
+      };
+      function syncProjectSubTabCounts(allOpen) {
+        const counts = { nhm: 0, road: 0, exec: 0, all: allOpen.length };
+        allOpen.forEach((pr) => { const k = classifyProjectSubTab(pr); if (counts[k] !== undefined) counts[k]++; });
+        const baseLabels = { nhm: 'پروژه‌های نهضت ملی مسکن', road: 'راه', exec: 'اجرایی', all: 'همه' };
+        document.querySelectorAll('.tab-btn[data-proj-cat]').forEach((b) => {
+          const k = b.dataset.projCat;
+          b.textContent = baseLabels[k] + (counts[k] > 0 ? ' (' + toFa(counts[k]) + ')' : '');
+        });
+      }
+
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('is-active'));
           document.querySelectorAll('.panel').forEach((p) => p.classList.remove('is-active'));
           btn.classList.add('is-active');
           $('panel-' + btn.dataset.tab).classList.add('is-active');
+          if (btn.dataset.projCat) {
+            window.__projSubTab = btn.dataset.projCat;
+            if (typeof renderAll === 'function') renderAll();
+          }
         });
       });
 
@@ -3147,7 +3181,8 @@
           syncFocusToggleLabel();
           activeWs = key;
           syncWorkspaceTabs();
-          const first = document.querySelector(`.tab-btn[data-ws="${activeWs}"]:not(.role-hidden)`);
+          const first = (activeWs === 'projects' && document.querySelector(`.tab-btn[data-ws="projects"][data-proj-cat="${window.__projSubTab || 'all'}"]:not(.role-hidden)`))
+            || document.querySelector(`.tab-btn[data-ws="${activeWs}"]:not(.role-hidden)`);
           if (first) first.click();
         });
       });
@@ -3156,7 +3191,8 @@
       function openFullTab(tabName) {
         document.body.classList.remove('is-focus');
         syncFocusToggleLabel();
-        const btn = document.querySelector(`.tab-btn[data-tab="${tabName}"]:not(.role-hidden)`);
+        const btn = (tabName === 'projects' && document.querySelector(`.tab-btn[data-tab="projects"][data-proj-cat="${window.__projSubTab || 'all'}"]:not(.role-hidden)`))
+          || document.querySelector(`.tab-btn[data-tab="${tabName}"]:not(.role-hidden)`);
         if (btn) {
           activeWs = btn.dataset.ws || activeWs;
           syncWorkspaceTabs();
@@ -6029,9 +6065,14 @@
             }).join('')
           : '<tr><td colspan="8" class="muted">داده‌ای موجود نیست.</td></tr>';
 
-        // Projects (فقط ۴ داده کلیدی + اقدام سریع + تشخیص سکوت ۱۴ روزه)
-        $('projectsBody').innerHTML = openProjs.length
-          ? openProjs.map((p) => {
+        // Projects (فقط ۴ داده کلیدی + اقدام سریع + تشخیص سکوت ۱۴ روزه + فیلتر زیرسربرگ)
+        syncProjectSubTabCounts(openProjs);
+        const activeProjCat = window.__projSubTab || 'all';
+        const visibleProjs = activeProjCat === 'all' ? openProjs : openProjs.filter((p) => classifyProjectSubTab(p) === activeProjCat);
+        const pHead = $('projPanelHeading');
+        if (pHead) pHead.textContent = (window.__projSubTabLabels[activeProjCat] || 'پروژه‌ها') + ' — ' + toFa(visibleProjs.length) + ' پروژه فعال';
+        $('projectsBody').innerHTML = visibleProjs.length
+          ? visibleProjs.map((p) => {
               const st = String(p.status || 'در حال اجرا');
               const light = /متوقف|گلوگاه/.test(st) ? '🔴 متوقف/گلوگاه' : (/کند|نیازمند/.test(st) ? '🟡 نیازمند پیگیری' : '🟢 در مسیر عادی');
               const pCls = /متوقف|گلوگاه/.test(st) ? 'pill-danger' : (/کند|نیازمند/.test(st) ? 'pill-warn' : 'pill-ok');
@@ -6055,7 +6096,7 @@
                 </td>
               </tr>`;
             }).join('')
-          : '<tr><td colspan="9" class="muted">پروژه بازی ثبت نشده است (تکمیل‌شده‌ها در تب «بایگانی و مختومه‌ها» هستند).</td></tr>';
+          : '<tr><td colspan="9" class="muted">در این زیرمجموعه پروژه فعالی ثبت نشده است (تکمیل‌شده‌ها در تب «بایگانی و مختومه‌ها» هستند).</td></tr>';
 
         // SMS
         $('smsBody').innerHTML = (state.data.SMS_Log || []).length
@@ -6913,14 +6954,21 @@
 
       window.__openProjectsMeetingReport = openProjectsMeetingReport;
       $('btnOpenProjectsReport')?.addEventListener('click', openProjectsMeetingReport);
-      document.querySelector('.tab-btn[data-tab="projects"]')?.addEventListener('click', async () => {
-        if (!state.live) return;
-        try {
-          state.data.Projects = (await apiCall('admin_listProjects')) || [];
-          renderAll();
-        } catch (err) {
-          console.warn('projects tab refresh:', err.message);
-        }
+      window.__lastProjectsRefreshAt = 0;
+      document.querySelectorAll('.tab-btn[data-tab="projects"]').forEach((pBtn) => {
+        pBtn.addEventListener('click', async () => {
+          if (!state.live) return;
+          const nowTs = Date.now();
+          if (nowTs - window.__lastProjectsRefreshAt < 8000) return;
+          window.__lastProjectsRefreshAt = nowTs;
+          try {
+            state.data.Projects = (await apiCall('admin_listProjects')) || [];
+            renderAll();
+          } catch (err) {
+            window.__lastProjectsRefreshAt = 0;
+            console.warn('projects tab refresh:', err.message);
+          }
+        });
       });
       $('btnCloseProjectsReport')?.addEventListener('click', () => {
         document.body.classList.remove('print-projects');
@@ -8678,7 +8726,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v141</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v142</span>
   </footer>
 </body>
 </html>
