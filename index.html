@@ -11967,6 +11967,9 @@
               ${r.survey_verified === 'TRUE' ? `<div style="margin-top:5px;font-size:.78rem;color:#15803d;font-weight:600;">✅ موقعیت و مالکیت دولتی توسط نقشه‌بردار تایید شد${r.protection_report_status ? (' | یگان حفاظت: ' + esc(r.protection_report_status)) : ''}${r.linked_legal_case_id ? (' — پرونده حقوقی: <span dir="ltr">' + esc(r.linked_legal_case_id) + '</span>') : ''}</div>` : ''}
               ${r.legal_letter_no ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">مکاتبه با معاونت املاک و یگان حفاظت: ${esc(r.legal_letter_no)}</div>` : ''}
               ${r.protection_report_note ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">گزارش یگان حفاظت اراضی: ${esc(r.protection_report_note)}</div>` : ''}
+              ${r.construction_visit_note ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">گزارش بازدید شهرساز / ناظر مسکن: ${esc(r.construction_visit_note)}</div>` : ''}
+              ${r.construction_letter_no ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">مکاتبه با معاونت مسکن/شهرسازی استان: ${esc(r.construction_letter_no)}</div>` : ''}
+              ${r.construction_portal_ref ? `<div style="font-size:.76rem;margin-top:2px;color:#0f766e;font-weight:600;">🌐 کد رهگیری سامانه: <span dir="ltr">${esc(r.construction_portal_ref)}</span></div>` : ''}
               ${r.survey_verified === 'FALSE' ? '<div style="margin-top:5px;font-size:.78rem;color:#b45309;">ℹ️ خارج از اراضی دولتی تشخیص داده شد</div>' : ''}
               ${r.survey_note ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">یادداشت نقشه‌بردار: ${esc(r.survey_note)}</div>` : ''}
               ${r.address_text ? `<div style="margin-top:6px;"><strong>نشانی:</strong> ${esc(r.address_text)}</div>` : ''}
@@ -11974,11 +11977,16 @@
               ${r.map_url ? `<div style="margin-top:6px;"><a href="${esc(r.map_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;">📍 مشاهده موقعیت روی نقشه</a></div>` : ''}
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
                 <select id="cvSt_${esc(r.report_id)}" style="padding:5px 8px;">
-                  ${['در انتظار تایید موقعیت نقشه‌بردار','ارجاع به حقوقی جهت مکاتبه با معاونت املاک و یگان حفاظت اراضی','در انتظار گزارش یگان حفاظت اراضی','تشکیل پرونده حقوقی پس از گزارش یگان حفاظت','دریافت شده','در حال بررسی','اعزام کارشناس','ارجاع به مراجع قانونی','رسیدگی شد','موردی احراز نشد'].map((st) => `<option value="${st}" ${st === r.status ? 'selected' : ''}>${st}</option>`).join('')}
+                  ${['در انتظار بازدید و گزارش شهرساز / ناظر مسکن','بازدید و گزارش فنی ثبت شد','مکاتبه با معاونت مسکن / شهرسازی استان','رسیدگی و در سامانه ثبت شد','در انتظار تایید موقعیت نقشه‌بردار','ارجاع به حقوقی جهت مکاتبه با معاونت املاک و یگان حفاظت اراضی','در انتظار گزارش یگان حفاظت اراضی','تشکیل پرونده حقوقی پس از گزارش یگان حفاظت','دریافت شده','در حال بررسی','اعزام کارشناس','ارجاع به مراجع قانونی','رسیدگی شد','موردی احراز نشد'].map((st) => `<option value="${st}" ${st === r.status ? 'selected' : ''}>${st}</option>`).join('')}
                 </select>
                 <input id="cvRsp_${esc(r.report_id)}" value="${esc(r.public_response || '')}" placeholder="پاسخ نمایشی هنگام پیگیری با کد..." style="flex:1; min-width:200px; padding:5px 8px;" />
                 <button type="button" class="btn btn-primary" style="padding:5px 12px; font-size:0.8rem; background:#166534;" onclick="window.__saveCivic('${esc(r.report_id)}')">ذخیره</button>
-                ${(r.survey_verified !== 'TRUE' && r.survey_verified !== 'FALSE' && (isCurrentDirector() || ['STF-06','STF-10'].includes(String((state.actor && state.actor.staff_id) || '').toUpperCase()))) ? `
+                ${(String(r.category || '').includes('ساخت') && (isCurrentDirector() || ['STF-06','STF-02'].includes(String((state.actor && state.actor.staff_id) || '').toUpperCase()))) ? `
+                  <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.76rem;" onclick="window.__civicConstructionAction('${esc(r.report_id)}', 'visit_report')">🏗 ثبت بازدید و گزارش</button>
+                  <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.76rem;" onclick="window.__civicConstructionAction('${esc(r.report_id)}', 'deputy_letter')">✉️ مکاتبه با معاونت مسکن/شهرسازی</button>
+                  <button type="button" class="btn btn-primary" style="padding:5px 9px; font-size:0.76rem; background:#0f766e;" onclick="window.__civicConstructionAction('${esc(r.report_id)}', 'portal_done')">🌐 ثبت در سامانه و رسیدگی</button>
+                ` : ''}
+                ${(!String(r.category || '').includes('ساخت') && r.survey_verified !== 'TRUE' && r.survey_verified !== 'FALSE' && (isCurrentDirector() || ['STF-06','STF-10'].includes(String((state.actor && state.actor.staff_id) || '').toUpperCase()))) ? `
                   <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem; background:#0f766e;" onclick="window.__verifyCivicLand('${esc(r.report_id)}', true)">✅ تایید موقعیت و ارجاع به حقوقی (مکاتبه یگان حفاظت)</button>
                   <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="window.__verifyCivicLand('${esc(r.report_id)}', false)">❌ خارج از اراضی دولتی</button>
                 ` : ''}
@@ -12028,6 +12036,34 @@
             if (mode === 'letter_sent') window.__showToast('✉️ مکاتبه ثبت شد و منتظر گزارش یگان حفاظت اراضی است.');
             else if (mode === 'need_legal') window.__showToast('⚖️ پرونده حقوقی ' + (r.linked_legal_case_id || '') + ' بر اساس گزارش یگان حفاظت تشکیل شد.');
             else window.__showToast('✅ گزارش یگان حفاظت ثبت شد (عدم نیاز به اقدام حقوقی).');
+          }
+          await loadCivicReportsAdmin();
+        } catch (err) { alert('خطا: ' + err.message); }
+      };
+      window.__civicConstructionAction = async (id, mode) => {
+        const visitNote = mode === 'visit_report'
+          ? (prompt('خلاصه بازدید و گزارش فنی شهرساز / ناظر مسکن:', '') ?? null)
+          : '';
+        if (mode === 'visit_report' && visitNote === null) return;
+        const letterNo = mode === 'deputy_letter'
+          ? (prompt('شماره و تاریخ مکاتبه با معاونت مسکن و ساختمان / معاونت شهرسازی و معماری استان:', '') ?? null)
+          : '';
+        if (mode === 'deputy_letter' && letterNo === null) return;
+        const portalRef = mode === 'portal_done'
+          ? (prompt('کد رهگیری ثبت در سامانه (اختیاری):', '') ?? null)
+          : '';
+        if (mode === 'portal_done' && portalRef === null) return;
+        try {
+          await apiCall('admin_recordConstructionCivicAction', {
+            report_id: id, mode,
+            construction_visit_note: visitNote,
+            construction_letter_no: letterNo,
+            construction_portal_ref: portalRef,
+          });
+          if (window.__showToast) {
+            if (mode === 'visit_report') window.__showToast('🏗 گزارش بازدید فنی ثبت شد.');
+            else if (mode === 'deputy_letter') window.__showToast('✉️ مکاتبه با معاونت مسکن/شهرسازی استان ثبت شد.');
+            else window.__showToast('✅ گزارش در سامانه ثبت و رسیدگی شد.');
           }
           await loadCivicReportsAdmin();
         } catch (err) { alert('خطا: ' + err.message); }
@@ -13353,7 +13389,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v177</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v178</span>
   </footer>
 </body>
 </html>
