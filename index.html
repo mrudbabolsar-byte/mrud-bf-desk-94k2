@@ -11886,21 +11886,44 @@
                 <span class="pill pill-info">${esc(r.status)} | ${esc(r.city)}</span>
               </div>
               <div class="muted" style="margin-top:4px;">زمان: ${toFa(esc(r.created_jalali))} | کارشناس: ${esc(r.assigned_staff_id || '—')} | تصویر: ${toFa(r.photo_count || 0)} فایل</div>
+              ${r.survey_verified === 'TRUE' ? `<div style="margin-top:5px;font-size:.78rem;color:#15803d;font-weight:600;">✅ موقعیت و مالکیت دولتی توسط نقشه‌بردار تایید شد${r.linked_legal_case_id ? (' — پرونده حقوقی: <span dir="ltr">' + esc(r.linked_legal_case_id) + '</span>') : ''}</div>` : ''}
+              ${r.survey_verified === 'FALSE' ? '<div style="margin-top:5px;font-size:.78rem;color:#b45309;">ℹ️ خارج از اراضی دولتی تشخیص داده شد</div>' : ''}
+              ${r.survey_note ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">یادداشت نقشه‌بردار: ${esc(r.survey_note)}</div>` : ''}
               ${r.address_text ? `<div style="margin-top:6px;"><strong>نشانی:</strong> ${esc(r.address_text)}</div>` : ''}
               ${r.description ? `<div style="margin-top:4px;">${esc(r.description)}</div>` : ''}
               ${r.map_url ? `<div style="margin-top:6px;"><a href="${esc(r.map_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;">📍 مشاهده موقعیت روی نقشه</a></div>` : ''}
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
                 <select id="cvSt_${esc(r.report_id)}" style="padding:5px 8px;">
-                  ${['دریافت شده','در حال بررسی','اعزام کارشناس','ارجاع به مراجع قانونی','رسیدگی شد','موردی احراز نشد'].map((st) => `<option value="${st}" ${st === r.status ? 'selected' : ''}>${st}</option>`).join('')}
+                  ${['در انتظار تایید موقعیت نقشه‌بردار','دریافت شده','در حال بررسی','اعزام کارشناس','ارجاع به حقوقی جهت تشکیل پرونده قضایی','ارجاع به مراجع قانونی','رسیدگی شد','موردی احراز نشد'].map((st) => `<option value="${st}" ${st === r.status ? 'selected' : ''}>${st}</option>`).join('')}
                 </select>
                 <input id="cvRsp_${esc(r.report_id)}" value="${esc(r.public_response || '')}" placeholder="پاسخ نمایشی هنگام پیگیری با کد..." style="flex:1; min-width:200px; padding:5px 8px;" />
                 <button type="button" class="btn btn-primary" style="padding:5px 12px; font-size:0.8rem; background:#166534;" onclick="window.__saveCivic('${esc(r.report_id)}')">ذخیره</button>
+                ${(r.survey_verified !== 'TRUE' && r.survey_verified !== 'FALSE' && (isCurrentDirector() || ['STF-06','STF-10'].includes(String((state.actor && state.actor.staff_id) || '').toUpperCase()))) ? `
+                  <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem; background:#0f766e;" onclick="window.__verifyCivicLand('${esc(r.report_id)}', true)">✅ تایید موقعیت و ارجاع به حقوقی</button>
+                  <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="window.__verifyCivicLand('${esc(r.report_id)}', false)">❌ خارج از اراضی دولتی</button>
+                ` : ''}
               </div>
             </div>`).join('');
         } catch (err) {
           box.innerHTML = `<p style="color:var(--danger);">${esc(err.message)}</p>`;
         }
       }
+      window.__verifyCivicLand = async (id, approved) => {
+        const msg = approved
+          ? 'یادداشت نقشه‌برداری (پلاک ثبتی / حدود / UTM — اختیاری) جهت درج در پرونده حقوقی:'
+          : 'دلیل یا یادداشت کوتاه رد / خارج از اراضی دولتی (اختیاری):';
+        const note = prompt(msg, '');
+        if (note === null) return;
+        try {
+          const r = await apiCall('admin_surveyorVerifyCivicReport', { report_id: id, approved, survey_note: note });
+          if (window.__showToast) {
+            window.__showToast(approved
+              ? ('✅ تایید شد و پرونده حقوقی ' + (r.linked_legal_case_id || '') + ' برای پیگیری قضایی ایجاد شد.')
+              : 'ℹ️ بررسی نقشه‌برداری ثبت و به گزارش‌دهنده پیام تشکر ارسال شد.');
+          }
+          await loadCivicReportsAdmin();
+        } catch (err) { alert('خطا: ' + err.message); }
+      };
       window.__saveCivic = async (reportId) => {
         try {
           await apiCall('admin_updateCivicReport', {
@@ -13222,7 +13245,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v173</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v174</span>
   </footer>
 </body>
 </html>
