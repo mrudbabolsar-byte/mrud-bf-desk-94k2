@@ -6679,21 +6679,19 @@
         e.preventDefault();
         const isDir = isCurrentDirector();
         const mySid = String((state.actor && state.actor.staff_id) || '').toUpperCase();
-        const isPass = $('lvType').value === 'پاس ساعتی';
         const payload = {
           staff_id: (!isDir && mySid !== 'STF-06') ? mySid : $('lvStaff').value,
           type: $('lvType').value,
-          pass_slot: isPass ? ($('lvPassSlot')?.value || 'اول وقت') : '',
-          backup_staff_id: isPass ? '' : $('lvBackup1').value,
-          backup2_staff_id: (!isPass && $('lvSpecialCase')?.checked) ? $('lvBackup2').value : '',
-          is_special_case: Boolean(!isPass && $('lvSpecialCase')?.checked),
+          backup_staff_id: $('lvBackup1').value,
+          backup2_staff_id: $('lvSpecialCase')?.checked ? $('lvBackup2').value : '',
+          is_special_case: Boolean($('lvSpecialCase')?.checked),
           start_time: ($('lvStartTime')?.value || '').trim(),
           end_time: ($('lvEndTime')?.value || '').trim(),
           reason: $('lvReason').value.trim(),
           start_jalali: $('lvStart').value.trim(),
           end_jalali: $('lvEnd').value.trim(),
         };
-        if (!payload.staff_id || !payload.start_jalali || !payload.end_jalali || (!isPass && !payload.backup_staff_id)) return alert('فیلدهای ستاره‌دار (از جمله جانشین اول) الزامی است.');
+        if (!payload.staff_id || !payload.start_jalali || !payload.end_jalali || !payload.backup_staff_id) return alert('فیلدهای ستاره‌دار (از جمله جانشین اول) الزامی است.');
         if (state.live) {
           try {
             const res = await apiCall('admin_setStaffAbsence', payload);
@@ -12404,7 +12402,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v163</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v164</span>
   </footer>
 </body>
 </html>
