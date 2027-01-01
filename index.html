@@ -1855,6 +1855,15 @@
               <div class="pf-field"><label for="ghSetCheckoutTime">ساعت تحویل کلید (خروج مهمان)</label><input id="ghSetCheckoutTime" dir="ltr" placeholder="12:00" value="12:00" /></div>
             </div>
             <div class="pf-field" style="margin-top:8px;"><label for="ghSetNote" style="min-height:auto;">نکات تکمیلی تحویل کلید / اقامت</label><input id="ghSetNote" placeholder="همراه داشتن کارت شناسایی الزامی است" /></div>
+            <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:9px; padding:10px 12px; margin-top:10px;">
+              <strong style="color:#92400e; font-size:0.83rem; display:block; margin-bottom:6px;">🧾 پرداخت مستقیم هزینه خدمات مصرفی (نظافت، شارژ ساختمان و انرژی) توسط مهمان</strong>
+              <div style="font-size:0.74rem; color:#92400e; margin-bottom:6px;">اداره هیچ وجهی دریافت نمی‌کند؛ مهمان هزینه خدمات را مستقیم به مدیر ساختمان یا نیروی خدماتی پرداخت و تصویر فیش/رسید را در ربات بارگذاری می‌کند.</div>
+              <div class="pf-field"><label for="ghSetPayInfo" style="min-height:auto;">مشخصات پرداخت مستقیم به مدیر ساختمان / نیروی خدماتی</label><textarea id="ghSetPayInfo" rows="2" placeholder="نام مدیر ساختمان / نیروی خدماتی، شماره حساب/شبا یا توضیح پرداخت نظافت و شارژ..." style="min-height:52px;"></textarea></div>
+              <div class="pf-grid-2" style="margin-top:6px;">
+                <div class="pf-field"><label for="ghSetPayUrl">لینک پرداخت شارژ/خدمات (اختیاری)</label><input id="ghSetPayUrl" dir="ltr" placeholder="https://..." /></div>
+                <div class="pf-field"><label style="display:flex;align-items:center;gap:6px;margin-top:22px;cursor:pointer;font-size:0.8rem;"><input type="checkbox" id="ghSetReqPay" style="width:auto;" checked /> لوکیشن فقط بعد از تایید رسید پرداخت ارسال شود</label></div>
+              </div>
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
               <button type="submit" class="btn btn-primary" style="background:#0f2f4f;">💾 ذخیره تنظیمات</button>
               <button type="button" class="btn btn-primary" id="btnGhPublishChannel" style="background:#0f766e; border-color:#0f766e;">📢 انتشار دکمه ثبت درخواست رزرو (@Guesthouse_bot) در کانال</button>
@@ -8388,7 +8397,7 @@
           $('ghKpiStrip').innerHTML =
             '<div class="prj-kpi-card" style="border-top-color:#0f766e;"><strong>' + toFa(s.active_count || 0) + ' رزرو</strong><span>تایید نهایی • ' + toFa(s.dg_guest_count || 0) + ' مهمان مدیرکل</span></div>' +
             '<div class="prj-kpi-card" style="border-top-color:' + ((s.pending_approval || 0) > 0 ? '#d97706' : '#64748b') + ';"><strong>' + toFa(s.pending_approval || 0) + ' مورد</strong><span>در انتظار تایید</span></div>' +
-            '<div class="prj-kpi-card" style="border-top-color:#059669;"><strong>' + fmtToman(s.revenue_paid || 0) + '</strong><span>درآمد وصول‌شده • طلب: ' + fmtToman(s.revenue_pending || 0) + '</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:#059669;"><strong>' + fmtToman(s.revenue_paid || 0) + '</strong><span>سهم خدمات وصول‌شده • در انتظار: ' + fmtToman(s.revenue_pending || 0) + '</span></div>' +
             '<div class="prj-kpi-card" style="border-top-color:#dc2626;"><strong>' + fmtToman(s.total_expenses || 0) + '</strong><span>جمع هزینه‌های مهمانسرا</span></div>' +
             '<div class="prj-kpi-card" style="border-top-color:' + ((s.net_balance || 0) >= 0 ? '#0284c7' : '#b91c1c') + ';"><strong>' + fmtToman(s.net_balance || 0) + '</strong><span>تراز خالص (وصولی منهای هزینه)</span></div>';
         }
@@ -8414,6 +8423,7 @@
               '<td style="white-space:nowrap;">' +
                 (b.status === 'در انتظار تایید مدیر توسعه منابع' ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'hr\',\'approve\')">✅ توسعه</button> ' : '') +
                 ((b.status === 'در انتظار تایید رئیس' || b.status === 'در انتظار تایید مدیر توسعه منابع') ? ((String(b.unit_no) === '2' || String(b.unit_no) === '5') ? '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.7rem;background:#0f766e;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'approve\')">✅ نهایی+لوکیشن</button> ' : '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.68rem;background:#0f766e;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'approve\',\'2\')">✅ واحد۲</button> <button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.68rem;background:#0284c7;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'approve\',\'5\')">✅ واحد۵</button> ') : '') +
+                (b.status === 'در انتظار پرداخت سهم خدمات' ? '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.69rem;background:#059669;" onclick="window.__ghConfirmPay(\'' + esc(b.booking_id) + '\',\'approve\')">💳 تایید پرداخت+لوکیشن</button> ' : '') +
                 (b.status === 'تایید نهایی' && b.guest_bale_chat_id ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;" onclick="window.__ghSendLoc(\'' + esc(b.booking_id) + '\')">📍</button> ' : '') +
                 (b.status !== 'رد شده' && b.status !== 'لغو شده' && b.status !== 'تکمیل شده' ? '<button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;color:#b91c1c;" onclick="window.__ghDecide(\'' + esc(b.booking_id) + '\',\'boss\',\'reject\')">❌</button>' : '') +
               '</td></tr>';
@@ -8464,9 +8474,16 @@
         if ($('ghSetCheckinTime')) $('ghSetCheckinTime').value = st.checkin_time || '14:00';
         if ($('ghSetCheckoutTime')) $('ghSetCheckoutTime').value = st.checkout_time || '12:00';
         if ($('ghSetNote')) $('ghSetNote').value = st.checkin_note || '';
+        if ($('ghSetPayInfo')) $('ghSetPayInfo').value = st.payment_info || '';
+        if ($('ghSetPayUrl')) $('ghSetPayUrl').value = st.payment_url || '';
+        if ($('ghSetReqPay')) $('ghSetReqPay').checked = st.require_payment_before_loc !== false;
       }
       window.__ghDecide = async (id, stage, dec, assignUnit) => {
         try { await apiCall('admin_decideGuesthouseBooking', { booking_id: id, stage, decision: dec, assign_unit: assignUnit || '' }); await refreshGuesthouse(); }
+        catch (e) { alert('خطا: ' + e.message); }
+      };
+      window.__ghConfirmPay = async (id, dec) => {
+        try { await apiCall('admin_confirmGuesthousePayment', { booking_id: id, decision: dec }); await refreshGuesthouse(); }
         catch (e) { alert('خطا: ' + e.message); }
       };
       window.__ghSendLoc = async (id) => {
@@ -8596,6 +8613,9 @@
             checkin_time: ($('ghSetCheckinTime')?.value || '14:00').trim(),
             checkout_time: ($('ghSetCheckoutTime')?.value || '12:00').trim(),
             checkin_note: $('ghSetNote').value.trim(),
+            payment_info: ($('ghSetPayInfo')?.value || '').trim(),
+            payment_url: ($('ghSetPayUrl')?.value || '').trim(),
+            require_payment_before_loc: Boolean($('ghSetReqPay')?.checked),
           });
           alert('✅ تنظیمات محرمانه مهمانسرا ذخیره شد.');
           await refreshGuesthouse();
@@ -12661,7 +12681,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v166</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v167</span>
   </footer>
 </body>
 </html>
