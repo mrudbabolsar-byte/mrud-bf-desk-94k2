@@ -11886,7 +11886,9 @@
                 <span class="pill pill-info">${esc(r.status)} | ${esc(r.city)}</span>
               </div>
               <div class="muted" style="margin-top:4px;">زمان: ${toFa(esc(r.created_jalali))} | کارشناس: ${esc(r.assigned_staff_id || '—')} | تصویر: ${toFa(r.photo_count || 0)} فایل</div>
-              ${r.survey_verified === 'TRUE' ? `<div style="margin-top:5px;font-size:.78rem;color:#15803d;font-weight:600;">✅ موقعیت و مالکیت دولتی توسط نقشه‌بردار تایید شد${r.linked_legal_case_id ? (' — پرونده حقوقی: <span dir="ltr">' + esc(r.linked_legal_case_id) + '</span>') : ''}</div>` : ''}
+              ${r.survey_verified === 'TRUE' ? `<div style="margin-top:5px;font-size:.78rem;color:#15803d;font-weight:600;">✅ موقعیت و مالکیت دولتی توسط نقشه‌بردار تایید شد${r.protection_report_status ? (' | یگان حفاظت: ' + esc(r.protection_report_status)) : ''}${r.linked_legal_case_id ? (' — پرونده حقوقی: <span dir="ltr">' + esc(r.linked_legal_case_id) + '</span>') : ''}</div>` : ''}
+              ${r.legal_letter_no ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">مکاتبه با معاونت املاک و یگان حفاظت: ${esc(r.legal_letter_no)}</div>` : ''}
+              ${r.protection_report_note ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">گزارش یگان حفاظت اراضی: ${esc(r.protection_report_note)}</div>` : ''}
               ${r.survey_verified === 'FALSE' ? '<div style="margin-top:5px;font-size:.78rem;color:#b45309;">ℹ️ خارج از اراضی دولتی تشخیص داده شد</div>' : ''}
               ${r.survey_note ? `<div class="muted" style="font-size:.76rem;margin-top:2px;">یادداشت نقشه‌بردار: ${esc(r.survey_note)}</div>` : ''}
               ${r.address_text ? `<div style="margin-top:6px;"><strong>نشانی:</strong> ${esc(r.address_text)}</div>` : ''}
@@ -11894,13 +11896,18 @@
               ${r.map_url ? `<div style="margin-top:6px;"><a href="${esc(r.map_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;">📍 مشاهده موقعیت روی نقشه</a></div>` : ''}
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
                 <select id="cvSt_${esc(r.report_id)}" style="padding:5px 8px;">
-                  ${['در انتظار تایید موقعیت نقشه‌بردار','دریافت شده','در حال بررسی','اعزام کارشناس','ارجاع به حقوقی جهت تشکیل پرونده قضایی','ارجاع به مراجع قانونی','رسیدگی شد','موردی احراز نشد'].map((st) => `<option value="${st}" ${st === r.status ? 'selected' : ''}>${st}</option>`).join('')}
+                  ${['در انتظار تایید موقعیت نقشه‌بردار','ارجاع به حقوقی جهت مکاتبه با معاونت املاک و یگان حفاظت اراضی','در انتظار گزارش یگان حفاظت اراضی','تشکیل پرونده حقوقی پس از گزارش یگان حفاظت','دریافت شده','در حال بررسی','اعزام کارشناس','ارجاع به مراجع قانونی','رسیدگی شد','موردی احراز نشد'].map((st) => `<option value="${st}" ${st === r.status ? 'selected' : ''}>${st}</option>`).join('')}
                 </select>
                 <input id="cvRsp_${esc(r.report_id)}" value="${esc(r.public_response || '')}" placeholder="پاسخ نمایشی هنگام پیگیری با کد..." style="flex:1; min-width:200px; padding:5px 8px;" />
                 <button type="button" class="btn btn-primary" style="padding:5px 12px; font-size:0.8rem; background:#166534;" onclick="window.__saveCivic('${esc(r.report_id)}')">ذخیره</button>
                 ${(r.survey_verified !== 'TRUE' && r.survey_verified !== 'FALSE' && (isCurrentDirector() || ['STF-06','STF-10'].includes(String((state.actor && state.actor.staff_id) || '').toUpperCase()))) ? `
-                  <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem; background:#0f766e;" onclick="window.__verifyCivicLand('${esc(r.report_id)}', true)">✅ تایید موقعیت و ارجاع به حقوقی</button>
+                  <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem; background:#0f766e;" onclick="window.__verifyCivicLand('${esc(r.report_id)}', true)">✅ تایید موقعیت و ارجاع به حقوقی (مکاتبه یگان حفاظت)</button>
                   <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="window.__verifyCivicLand('${esc(r.report_id)}', false)">❌ خارج از اراضی دولتی</button>
+                ` : ''}
+                ${(r.survey_verified === 'TRUE' && !r.linked_legal_case_id && r.protection_report_status !== 'عدم نیاز به اقدام حقوقی' && (isCurrentDirector() || ['STF-06','STF-01'].includes(String((state.actor && state.actor.staff_id) || '').toUpperCase()))) ? `
+                  <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.76rem;" onclick="window.__civicProtectionAction('${esc(r.report_id)}', 'letter_sent')">✉️ ثبت مکاتبه با معاونت/یگان</button>
+                  <button type="button" class="btn btn-primary" style="padding:5px 9px; font-size:0.76rem; background:#1d4ed8;" onclick="window.__civicProtectionAction('${esc(r.report_id)}', 'need_legal')">⚖️ گزارش یگان: اقدام حقوقی</button>
+                  <button type="button" class="btn btn-outline" style="padding:5px 9px; font-size:0.76rem;" onclick="window.__civicProtectionAction('${esc(r.report_id)}', 'no_legal_needed')">✓ عدم نیاز به اقدام حقوقی</button>
                 ` : ''}
               </div>
             </div>`).join('');
@@ -11918,8 +11925,31 @@
           const r = await apiCall('admin_surveyorVerifyCivicReport', { report_id: id, approved, survey_note: note });
           if (window.__showToast) {
             window.__showToast(approved
-              ? ('✅ تایید شد و پرونده حقوقی ' + (r.linked_legal_case_id || '') + ' برای پیگیری قضایی ایجاد شد.')
+              ? '✅ موقعیت تایید و جهت مکاتبه با معاونت املاک و یگان حفاظت اراضی به واحد حقوقی ارجاع شد.'
               : 'ℹ️ بررسی نقشه‌برداری ثبت و به گزارش‌دهنده پیام تشکر ارسال شد.');
+          }
+          await loadCivicReportsAdmin();
+        } catch (err) { alert('خطا: ' + err.message); }
+      };
+      window.__civicProtectionAction = async (id, mode) => {
+        const letterNo = mode === 'letter_sent'
+          ? (prompt('شماره و تاریخ مکاتبه با معاونت املاک و حقوقی و یگان حفاظت اراضی:', '') ?? null)
+          : '';
+        if (mode === 'letter_sent' && letterNo === null) return;
+        const note = mode === 'letter_sent'
+          ? ''
+          : (prompt(mode === 'need_legal'
+              ? 'خلاصه گزارش یگان حفاظت اراضی (جهت درج در پرونده حقوقی):'
+              : 'خلاصه گزارش یگان حفاظت اراضی (علت عدم نیاز به اقدام حقوقی):', '') ?? null);
+        if (mode !== 'letter_sent' && note === null) return;
+        try {
+          const r = await apiCall('admin_recordProtectionUnitReport', {
+            report_id: id, mode, legal_letter_no: letterNo, protection_report_note: note,
+          });
+          if (window.__showToast) {
+            if (mode === 'letter_sent') window.__showToast('✉️ مکاتبه ثبت شد و منتظر گزارش یگان حفاظت اراضی است.');
+            else if (mode === 'need_legal') window.__showToast('⚖️ پرونده حقوقی ' + (r.linked_legal_case_id || '') + ' بر اساس گزارش یگان حفاظت تشکیل شد.');
+            else window.__showToast('✅ گزارش یگان حفاظت ثبت شد (عدم نیاز به اقدام حقوقی).');
           }
           await loadCivicReportsAdmin();
         } catch (err) { alert('خطا: ' + err.message); }
@@ -13245,7 +13275,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v174</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v175</span>
   </footer>
 </body>
 </html>
