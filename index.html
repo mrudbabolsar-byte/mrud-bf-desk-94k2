@@ -636,11 +636,14 @@
     }
     .focus-grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
     @media (max-width: 720px) {
+      .focus-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 460px) {
       .focus-grid-3 { grid-template-columns: 1fr; }
     }
     .focus-stat {
@@ -13350,7 +13353,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v176</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v177</span>
   </footer>
 </body>
 </html>
