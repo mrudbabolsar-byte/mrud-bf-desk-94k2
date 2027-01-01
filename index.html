@@ -77,6 +77,8 @@
     .ml-btn-ok:hover{background:#d1fae5}
     .ml-btn-x{border:none;background:transparent;color:#64748b;font-size:.95rem;padding:2px 5px}
     .ml-card-box{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.85rem;line-height:1.7}
+    .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.54);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+    .modal-overlay-top{align-items:flex-start;padding:18px}
     .ml-tab-btn.is-active{background:#0f766e;color:#fff;border-color:#0f766e}
     @media (max-width:760px){.pf-grid-3,.pf-grid-2{grid-template-columns:1fr}.pf-field label{min-height:auto}.ml-strip{padding:8px 10px}}
 </style>
@@ -4345,7 +4347,7 @@
   </div>
 
   <!-- پنجره ۲۰ ثانیه‌ای توضیح نکته آموزشی -->
-  <div id="mlDetailModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.52); display:flex; align-items:center; justify-content:center; padding:16px; z-index:135;">
+  <div id="mlDetailModal" class="modal-overlay hidden" style="z-index:135;">
     <div class="card" style="max-width:540px; width:100%; max-height:90vh; overflow-y:auto; margin:0; padding:18px;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
         <div>
@@ -4372,6 +4374,7 @@
         <span id="mlDetMyStats"></span>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-outline" id="btnMlOpenLesson" style="margin-left:auto; font-size:.76rem;">✍️ پیشنهاد درس‌آموخته بی‌نام</button>
         <button type="button" class="btn btn-outline" id="btnMlDetLater">⏰ بعداً یادآوری کن</button>
         <button type="button" class="btn btn-outline" id="btnMlDetSave">🔖 ذخیره</button>
         <button type="button" class="btn btn-primary" id="btnMlDetLearned" style="background:#0f766e;">✓ یاد گرفتم</button>
@@ -4380,7 +4383,7 @@
   </div>
 
   <!-- پنجره مدیریت آموزش کوتاه و تبدیل بخشنامه با هوش مصنوعی (ویژه رئیس) -->
-  <div id="mlAdminModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:136; overflow-y:auto;">
+  <div id="mlAdminModal" class="modal-overlay modal-overlay-top hidden" style="z-index:136;">
     <div class="card" style="max-width:780px; width:100%; max-height:92vh; overflow-y:auto; margin:0; padding:18px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">🎓 مدیریت آموزش کوتاه و تولید هوشمند از بخشنامه</h3>
@@ -4458,6 +4461,33 @@
       <div id="mlTabStats" class="hidden">
         <div class="muted" style="font-size:.78rem; margin-bottom:8px;">نمای تجمیعی و بدون نام صرفاً برای پایش پوشش آموزشی حوزه‌ها (بدون رتبه‌بندی فردی همکاران).</div>
         <div id="mlAdminStatsWrap"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0;">
+          <button type="button" class="btn btn-outline" id="btnMlBaleRemindPreview">📨 پیش‌نمایش یادآور هفتگی بله</button>
+          <span id="mlBaleRemindStatus" class="muted" style="font-size:.76rem;"></span>
+          <span id="mlHealthBadge" class="pill" style="margin-right:auto; background:#f0fdfa; color:#0f766e; font-size:.72rem;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنجره پیشنهاد درس‌آموخته بی‌نام همکاران (فاز ۲ آموزش) -->
+  <div id="mlLessonModal" class="modal-overlay hidden" style="z-index:137;">
+    <div class="card" style="max-width:480px; width:100%; margin:0; padding:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:1rem;">✍️ ثبت پیشنهاد درس‌آموخته (بی‌نام)</h3>
+        <button type="button" class="btn btn-outline" id="btnCloseMlLesson" style="padding:4px 10px;">بستن</button>
+      </div>
+      <div class="muted" style="font-size:.76rem; margin-bottom:8px;">تجربه کاربردی خودتان را بدون نام اشخاص یا شماره پرونده بنویسید. اطلاعات هویتی خودکار حذف شده و فقط پس از تایید رئیس نمایش داده می‌شود.</div>
+      <div class="pf-field" style="margin-bottom:8px;">
+        <label for="mlLessonTitle" style="min-height:auto;">عنوان کوتاه</label>
+        <input id="mlLessonTitle" maxlength="60" placeholder="مثلاً: چک‌لیست استعلام قبل از نوبت دفترخانه" />
+      </div>
+      <div class="pf-field" style="margin-bottom:10px;">
+        <label for="mlLessonText" style="min-height:auto;">نکته یک‌خطی قابل استفاده برای سایر همکاران</label>
+        <textarea id="mlLessonText" rows="3" maxlength="200" placeholder="چه نکته‌ای یاد گرفتید که کار بعدی را سریع‌تر یا دقیق‌تر می‌کند؟"></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-primary" id="btnSubmitMlLesson" style="background:#0f766e;">ارسال برای تایید رئیس</button>
       </div>
     </div>
   </div>
@@ -5865,7 +5895,7 @@
             if (c) c.status = isApprove ? 'جاری' : 'رد شده';
           }
           renderAll();
-          return alert('✅ تصمیم در حالت پیش‌نمایش آزمایشی اعمال شد.');
+          return window.__showToast('✅ تصمیم در حالت پیش‌نمایش آزمایشی اعمال شد.');
         }
         try {
           await apiCall('admin_decideProposal', { ref_type: refType, ref_id: refId, decision, note });
@@ -7328,7 +7358,7 @@
             $('legalCaseForm')?.classList.add('hidden');
           }
           await loadLegalCases();
-          alert('✅ پرونده حقوقی حذف شد.');
+          window.__showToast('✅ پرونده حقوقی حذف شد.');
         } catch (err) {
           alert(err.message);
         }
@@ -8801,7 +8831,7 @@
             bale_pay_provider_token: ($('ghSetBalePayToken')?.value || '').trim(),
             clear_bale_pay_token: Boolean($('ghSetClearBalePayToken')?.checked),
           });
-          alert('✅ تنظیمات محرمانه مهمانسرا ذخیره شد.');
+          window.__showToast('✅ تنظیمات محرمانه مهمانسرا ذخیره شد.');
           await refreshGuesthouse();
         } catch (err) { alert('خطا: ' + err.message); }
       });
@@ -9574,7 +9604,7 @@
             request_id: lastCopilotResult.ref_id,
             message_text: 'تحلیل دستیار هوشمند: ' + (lastCopilotResult.history_summary || '') + '\nپیش‌نویس پاسخ آماده است.',
           });
-          alert('✅ یادداشت در سابقه داخلی پرونده ثبت شد.');
+          window.__showToast('✅ یادداشت در سابقه داخلی پرونده ثبت شد.');
         } catch (err) { alert(err.message); }
       };
 
@@ -10040,7 +10070,7 @@
               renderFinanceModalView(p, p.finance);
               renderAll();
             }
-            return alert('✅ وضعیت مالی در حالت پیش‌نمایش آزمایشی ذخیره شد.');
+            return window.__showToast('✅ وضعیت مالی در حالت پیش‌نمایش آزمایشی ذخیره شد.');
           }
           const updated = await apiCall('admin_upsertProjectFinance', payload);
           state.data.Projects = (await apiCall('admin_listProjects')) || state.data.Projects || [];
@@ -10081,7 +10111,7 @@
           renderFinanceModalView(p, updated);
           renderAll();
           await loadProjectFinanceTimeline(currentFinanceProjectId);
-          alert('✅ درخواست مالی به کارشناس امور مالی و کمیته برنامه‌ریزی (STF-05) ارسال و در بله اطلاع‌رسانی شد.');
+          window.__showToast('✅ درخواست مالی به کارشناس امور مالی و کمیته برنامه‌ریزی (STF-05) ارسال و در بله اطلاع‌رسانی شد.');
         } catch (err) {
           alert('خطا: ' + err.message);
         } finally {
@@ -10369,7 +10399,7 @@
           renderFinanceModalView(p, p.finance || { project_id: currentFinanceProjectId });
           renderAll();
           await loadProjectFinanceTimeline(currentFinanceProjectId);
-          alert('✅ وضعیت ۶ مرحله‌ای متقاضیان نهضت ملی ذخیره شد.');
+          window.__showToast('✅ وضعیت ۶ مرحله‌ای متقاضیان نهضت ملی ذخیره شد.');
         } catch (err) {
           alert('خطا: ' + err.message);
         } finally {
@@ -10408,7 +10438,7 @@
           });
           $('pbAddForm').reset();
           await loadProjectBankTimeline(currentBankProjectId);
-          alert('✅ رکورد در بانک اطلاعات پروژه ثبت شد.');
+          window.__showToast('✅ رکورد در بانک اطلاعات پروژه ثبت شد.');
         } catch (err) {
           alert('خطا: ' + err.message);
         } finally {
@@ -11629,7 +11659,7 @@
           $('fvPhotos').value = '';
           $('fvPhotoThumbs').innerHTML = '';
           await loadFieldVisitsTimeline();
-          alert('✅ بازدید میدانی با موفقیت ثبت شد.');
+          window.__showToast('✅ بازدید میدانی با موفقیت ثبت شد.');
         } catch (err) {
           alert('خطا: ' + err.message);
         } finally {
@@ -12880,14 +12910,16 @@
         const d = new Date();
         return 'mrud_ml_hide_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
       }
-      function mlNotify(msg) {
+      function showToast(msg, ms = 3000) {
         const el = $('execToast');
         if (!el) return;
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(window.__mlToastTimer);
-        window.__mlToastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        window.__mlToastTimer = setTimeout(() => el.classList.remove('show'), ms);
       }
+      window.__showToast = showToast;
+      function mlNotify(msg) { showToast(msg, 2800); }
       function mlCurrentTip() {
         if (!mlState.queue.length) return null;
         return mlState.queue[mlState.idx % mlState.queue.length] || null;
@@ -13040,6 +13072,11 @@
               ).join('') +
               '</tbody></table>';
           }
+          try {
+            const hl = await apiCall('admin_getSystemHealthSummary');
+            const hb = $('mlHealthBadge');
+            if (hb) hb.textContent = 'خطاهای امروز سرور: ' + toFa(hl.errors_today || 0) + ' | شیت‌ها: ' + toFa(hl.sheets_count || 0);
+          } catch (eH) {}
         } catch (err) {
           alert('خطا در بارگذاری مدیریت آموزش: ' + err.message);
         }
@@ -13054,6 +13091,7 @@
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #e2e8f0;padding:7px 2px;font-size:.8rem;' + (t.active ? '' : 'opacity:.55;') + '">' +
             '<div style="flex:1;">' +
               '<span class="ml-dom-pill" style="margin-left:6px;">' + esc(t.domain_label || t.domain) + '</span>' +
+              (t.origin === 'lesson_learned' && !t.active ? '<span class="pill" style="background:#fef3c7;color:#92400e;font-size:.66rem;margin-left:5px;">⏳ درس‌آموخته منتظر تایید</span>' : '') +
               '<strong>' + esc(t.title) + '</strong>' +
               '<div style="color:#334155;margin-top:2px;">' + esc(t.one_liner) + '</div>' +
             '</div>' +
@@ -13145,13 +13183,46 @@
           await mlLoadFeed(true);
         } catch (err) { alert('خطا: ' + err.message); }
       });
+      $('btnMlOpenLesson')?.addEventListener('click', () => {
+        $('mlDetailModal')?.classList.add('hidden');
+        $('mlLessonModal')?.classList.remove('hidden');
+      });
+      $('btnCloseMlLesson')?.addEventListener('click', () => $('mlLessonModal')?.classList.add('hidden'));
+      $('btnSubmitMlLesson')?.addEventListener('click', async () => {
+        if (!state.live) { showToast('ثبت درس‌آموخته نیاز به ورود آنلاین دارد.'); return; }
+        const txt = ($('mlLessonText')?.value || '').trim();
+        if (txt.length < 15) return alert('لطفاً حداقل یک جمله کوتاه (۱۵ کاراکتر) بنویسید.');
+        try {
+          await apiCall('admin_submitLessonLearned', {
+            title: ($('mlLessonTitle')?.value || '').trim(),
+            lesson_text: txt,
+          });
+          if ($('mlLessonTitle')) $('mlLessonTitle').value = '';
+          if ($('mlLessonText')) $('mlLessonText').value = '';
+          $('mlLessonModal')?.classList.add('hidden');
+          showToast('✅ پیشنهاد درس‌آموخته بی‌نام شما برای تایید رئیس ثبت شد.');
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      $('btnMlBaleRemindPreview')?.addEventListener('click', async () => {
+        try {
+          const pre = await apiCall('admin_sendWeeklyMicroLearningReminders', { dry_run: true });
+          const st = $('mlBaleRemindStatus');
+          if (!pre.eligible_count) { if (st) st.textContent = 'هیچ همکار متصل در بله با نکته جدید یافت نشد.'; return; }
+          if (st) st.textContent = toFa(pre.eligible_count) + ' همکار واجد دریافت هستند.';
+          if (confirm('یک نکته یک‌خطی اختیاری برای ' + pre.eligible_count + ' همکار متصل در چت خصوصی بله ارسال شود؟')) {
+            const res = await apiCall('admin_sendWeeklyMicroLearningReminders', { dry_run: false });
+            showToast('✅ یادآور کوتاه هفته برای ' + toFa(res.sent_count || 0) + ' همکار ارسال شد.');
+            if (st) st.textContent = 'ارسال شد: ' + toFa(res.sent_count || 0) + ' نفر';
+          }
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
       window.__mlLoadFeed = mlLoadFeed;
       setTimeout(() => { mlLoadFeed(false); }, 600);
 
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v172</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v173</span>
   </footer>
 </body>
 </html>
