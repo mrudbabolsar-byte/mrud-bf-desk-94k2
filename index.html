@@ -66,7 +66,19 @@
     .nhm-mini-chip.is-warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
     .nhm-mini-chip.is-bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
     .nhm-ai-filled{border-color:#10b981 !important;background:#ecfdf5 !important;box-shadow:0 0 0 2px rgba(16,185,129,.18) !important}
-    @media (max-width:760px){.pf-grid-3,.pf-grid-2{grid-template-columns:1fr}.pf-field label{min-height:auto}}
+    .ml-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;margin:0 0 10px 0;background:linear-gradient(90deg,#f0fdfa 0%,#f8fafc 100%);border:1px solid #ccfbf1;border-right:3px solid #0f766e;border-radius:10px;font-size:.82rem;color:#0f172a;flex-wrap:wrap}
+    .ml-strip-main{display:flex;align-items:center;gap:8px;flex:1;min-width:220px}
+    .ml-dom-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#ccfbf1;color:#115e59;font-size:.7rem;font-weight:700;white-space:nowrap}
+    .ml-text{line-height:1.5;color:#1e293b}
+    .ml-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+    .ml-btn{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:7px;padding:3px 8px;font-size:.72rem;cursor:pointer;font-family:inherit;white-space:nowrap;transition:.15s}
+    .ml-btn:hover{background:#f1f5f9;border-color:#94a3b8}
+    .ml-btn-ok{border-color:#6ee7b7;background:#ecfdf5;color:#065f46;font-weight:600}
+    .ml-btn-ok:hover{background:#d1fae5}
+    .ml-btn-x{border:none;background:transparent;color:#64748b;font-size:.95rem;padding:2px 5px}
+    .ml-card-box{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.85rem;line-height:1.7}
+    .ml-tab-btn.is-active{background:#0f766e;color:#fff;border-color:#0f766e}
+    @media (max-width:760px){.pf-grid-3,.pf-grid-2{grid-template-columns:1fr}.pf-field label{min-height:auto}.ml-strip{padding:8px 10px}}
 </style>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -690,6 +702,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
           دستیار هوشمند
         </button>
+        <button type="button" class="btn btn-outline hidden" id="btnMlReopen" title="نمایش نکته کوتاه امروز" style="border-color:#99f6e4;color:#0f766e;font-size:.78rem;">💡 نکته امروز</button>
         <button type="button" class="btn btn-outline" id="btnToggleFullMode">همه ابزارها</button>
         <button type="button" class="btn btn-outline hidden" id="btnOpenSetPw">تنظیم رمز</button>
         <button type="button" class="btn btn-ghost" id="btnOpenLiveModal">ورود</button>
@@ -813,6 +826,22 @@
       <div class="kpi k-project"><span>امورات متقاضی محور</span><strong id="kpiProject">۰</strong></div>
       <div class="kpi k-response"><span>پاسخگویی</span><strong id="kpiResponse">۰</strong></div>
       <div class="kpi k-director"><span>دستورکار عقب‌افتاده / فوری</span><strong id="kpiDirectives">۰</strong></div>
+    </div>
+
+    <!-- نوار آموزش کوتاه و اختیاری همکاران (Micro-Learning یک‌خطی، نقش‌محور و غیراجباری) -->
+    <div id="mlStrip" class="ml-strip hidden" role="region" aria-label="نکته کوتاه آموزشی امروز">
+      <div class="ml-strip-main">
+        <span aria-hidden="true" style="font-size:1rem;">💡</span>
+        <span id="mlDomPill" class="ml-dom-pill">نکته امروز</span>
+        <span id="mlOneLiner" class="ml-text"></span>
+      </div>
+      <div class="ml-actions">
+        <button type="button" class="ml-btn" id="btnMlDetail" title="خواندن توضیح ۲۰ ثانیه‌ای">📖 ۲۰ ثانیه</button>
+        <button type="button" class="ml-btn ml-btn-ok" id="btnMlLearned" title="ثبت و مرور ۲۱ روز دیگر">✓ یاد گرفتم</button>
+        <button type="button" class="ml-btn" id="btnMlNext" title="نکته بعدی">🔄</button>
+        <button type="button" class="ml-btn hidden" id="btnMlAdmin" title="مدیریت نکات آموزشی و تبدیل بخشنامه">⚙️ مدیریت</button>
+        <button type="button" class="ml-btn ml-btn-x" id="btnMlHideToday" title="فعلاً امروز پنهان شود (بدون جریمه یا تکرار)" aria-label="پنهان کردن نکته امروز">×</button>
+      </div>
     </div>
 
     <!-- ناوبری دوطبقه یکپارچه و مجزا (هر واحد فقط سربرگ حوزه خودش را می‌بیند) -->
@@ -4311,6 +4340,124 @@
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
         <button type="button" class="btn btn-outline" id="btnCloseEditNews">انصراف</button>
         <button type="button" class="btn btn-primary" id="btnSaveEditNews">ذخیره در سایت و کانال بله</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنجره ۲۰ ثانیه‌ای توضیح نکته آموزشی -->
+  <div id="mlDetailModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.52); display:flex; align-items:center; justify-content:center; padding:16px; z-index:135;">
+    <div class="card" style="max-width:540px; width:100%; max-height:90vh; overflow-y:auto; margin:0; padding:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+        <div>
+          <span id="mlDetDomain" class="ml-dom-pill" style="margin-bottom:4px;">حوزه</span>
+          <h3 id="mlDetTitle" style="margin:4px 0 0 0; font-size:1.05rem;">عنوان نکته</h3>
+        </div>
+        <button type="button" class="btn btn-outline" id="btnCloseMlDetail" style="padding:4px 10px;">بستن</button>
+      </div>
+      <div class="ml-card-box" style="background:#f0fdfa; border:1px solid #99f6e4; color:#115e59; font-weight:600;" id="mlDetOneLiner"></div>
+      <div class="ml-card-box" style="background:#f8fafc; border:1px solid #e2e8f0;">
+        <strong style="display:block; color:#334155; font-size:.78rem;">🎯 چرا مهم است؟</strong>
+        <div id="mlDetWhy"></div>
+      </div>
+      <div class="ml-card-box" style="background:#ecfdf5; border:1px solid #a7f3d0;">
+        <strong style="display:block; color:#065f46; font-size:.78rem;">✅ اقدام درست</strong>
+        <div id="mlDetDo"></div>
+      </div>
+      <div class="ml-card-box" style="background:#fffbeb; border:1px solid #fde68a;">
+        <strong style="display:block; color:#92400e; font-size:.78rem;">⚠️ اشتباه رایج</strong>
+        <div id="mlDetMistake"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; font-size:.74rem; color:#64748b;">
+        <span id="mlDetSource"></span>
+        <span id="mlDetMyStats"></span>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-outline" id="btnMlDetLater">⏰ بعداً یادآوری کن</button>
+        <button type="button" class="btn btn-outline" id="btnMlDetSave">🔖 ذخیره</button>
+        <button type="button" class="btn btn-primary" id="btnMlDetLearned" style="background:#0f766e;">✓ یاد گرفتم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنجره مدیریت آموزش کوتاه و تبدیل بخشنامه با هوش مصنوعی (ویژه رئیس) -->
+  <div id="mlAdminModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:136; overflow-y:auto;">
+    <div class="card" style="max-width:780px; width:100%; max-height:92vh; overflow-y:auto; margin:0; padding:18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">🎓 مدیریت آموزش کوتاه و تولید هوشمند از بخشنامه</h3>
+        <button type="button" class="btn btn-outline" id="btnCloseMlAdmin" style="padding:4px 10px;">بستن</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn btn-outline ml-tab-btn is-active" data-mltab="ai">✨ تولید از بخشنامه (هوش مصنوعی)</button>
+        <button type="button" class="btn btn-outline ml-tab-btn" data-mltab="list">📋 فهرست نکات</button>
+        <button type="button" class="btn btn-outline ml-tab-btn" data-mltab="stats">📊 نمای تجمیعی</button>
+      </div>
+
+      <div id="mlTabAi">
+        <div class="muted" style="font-size:.78rem; margin-bottom:8px;">متن بخشنامه، دستورالعمل یا موضوع آموزشی را وارد کنید. داده‌های شخصی به‌صورت خودکار حذف می‌شوند و پیش‌نویس نکات کوتاه برای تایید شما نمایش داده می‌شود.</div>
+        <div class="pf-grid-2" style="margin-bottom:8px;">
+          <div class="pf-field">
+            <label for="mlAiDomain" style="min-height:auto;">حوزه هدف</label>
+            <select id="mlAiDomain">
+              <option value="all">عمومی و اداری</option>
+              <option value="housing_nhm">نهضت ملی مسکن</option>
+              <option value="engineering_hse">نظام مهندسی و HSE</option>
+              <option value="road_exec">راه و پروژه‌های اجرایی</option>
+              <option value="property_deeds">املاک و اسناد دولتی</option>
+              <option value="legal">حقوقی و قضایی</option>
+              <option value="finance_plan">مالی و برنامه‌ریزی</option>
+              <option value="secretariat_archive">دبیرخانه و بایگانی</option>
+              <option value="director">مدیریت و راهبری</option>
+              <option value="work_mgmt">مدیریت کار و بهره‌وری</option>
+              <option value="integrity">ارتقای سلامت اداری</option>
+              <option value="civil_service">قانون مدیریت خدمات کشوری</option>
+              <option value="citizen_rights">حقوق شهروندی و تکریم ارباب‌رجوع</option>
+            </select>
+          </div>
+          <div class="pf-field">
+            <label for="mlAiSource" style="min-height:auto;">عنوان / شماره بخشنامه</label>
+            <input id="mlAiSource" placeholder="مثال: بخشنامه نظارت عالیه پاییز ۱۴۰۵" />
+          </div>
+        </div>
+        <div class="pf-field" style="margin-bottom:8px;">
+          <label for="mlAiText" style="min-height:auto;">متن بخشنامه یا نکته خام</label>
+          <textarea id="mlAiText" rows="4" placeholder="متن بخشنامه را اینجا بچسبانید..."></textarea>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" id="btnMlAiGenerate" style="background:#0f766e;">✨ تبدیل به نکات یک‌خطی</button>
+          <span id="mlAiStatus" class="muted" style="font-size:.78rem;"></span>
+        </div>
+        <div id="mlAiDrafts"></div>
+        <div id="mlAiSaveBar" class="hidden" style="display:flex; justify-content:flex-end; margin-top:8px;">
+          <button type="button" class="btn btn-primary" id="btnMlSaveDrafts" style="background:#059669;">✅ تایید و انتشار موارد انتخاب‌شده</button>
+        </div>
+      </div>
+
+      <div id="mlTabList" class="hidden">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+          <select id="mlListFilterDomain" style="max-width:220px;">
+            <option value="">همه حوزه‌ها</option>
+            <option value="all">عمومی و اداری</option>
+            <option value="housing_nhm">نهضت ملی مسکن</option>
+            <option value="engineering_hse">نظام مهندسی و HSE</option>
+            <option value="road_exec">راه و پروژه‌های اجرایی</option>
+            <option value="property_deeds">املاک و اسناد دولتی</option>
+            <option value="legal">حقوقی و قضایی</option>
+            <option value="finance_plan">مالی و برنامه‌ریزی</option>
+            <option value="secretariat_archive">دبیرخانه و بایگانی</option>
+            <option value="director">مدیریت و راهبری</option>
+              <option value="work_mgmt">مدیریت کار و بهره‌وری</option>
+              <option value="integrity">ارتقای سلامت اداری</option>
+              <option value="civil_service">قانون مدیریت خدمات کشوری</option>
+              <option value="citizen_rights">حقوق شهروندی و تکریم ارباب‌رجوع</option>
+          </select>
+          <span id="mlListCount" class="muted" style="font-size:.78rem;"></span>
+        </div>
+        <div id="mlAdminListWrap"></div>
+      </div>
+
+      <div id="mlTabStats" class="hidden">
+        <div class="muted" style="font-size:.78rem; margin-bottom:8px;">نمای تجمیعی و بدون نام صرفاً برای پایش پوشش آموزشی حوزه‌ها (بدون رتبه‌بندی فردی همکاران).</div>
+        <div id="mlAdminStatsWrap"></div>
       </div>
     </div>
   </div>
@@ -9009,6 +9156,7 @@
         $('tabBtnGuesthouse')?.classList.toggle('hidden', !isCurrentDirector());
         renderFollowup();
         if (!arcLoadedOnce && state.live) refreshArchiveRegister(false);
+        if (window.__mlLoadFeed && state.live) { const _mlKey = String((state.actor && state.actor.staff_id) || 'DIR'); if (window.__mlLastKey !== _mlKey) { window.__mlLastKey = _mlKey; window.__mlLoadFeed(false); } }
         else renderArchiveRegister();
         renderArchive();
         renderNewsMgmt();
@@ -12715,10 +12863,264 @@
         setTimeout(() => URL.revokeObjectURL(u), 5000);
       });
 
+      // ====== ماژول آموزش کوتاه و اختیاری همکاران (Micro-Learning فاز ۱) ======
+      const mlState = {
+        loadedFor: '',
+        queue: [],
+        idx: 0,
+        myStats: {},
+        isDirector: false,
+        drafts: [],
+        adminTips: [],
+      };
+      function mlTodayKey() {
+        const d = new Date();
+        return 'mrud_ml_hide_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      }
+      function mlNotify(msg) {
+        const el = $('execToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__mlToastTimer);
+        window.__mlToastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+      function mlCurrentTip() {
+        if (!mlState.queue.length) return null;
+        return mlState.queue[mlState.idx % mlState.queue.length] || null;
+      }
+      function mlRenderStrip() {
+        const strip = $('mlStrip');
+        const reopen = $('btnMlReopen');
+        if (!strip) return;
+        const hiddenToday = localStorage.getItem(mlTodayKey()) === '1';
+        const tip = mlCurrentTip();
+        const dirBtn = $('btnMlAdmin');
+        if (dirBtn) dirBtn.classList.toggle('hidden', !(state.live && mlState.isDirector));
+        if (!state.live || !tip) {
+          strip.classList.add('hidden');
+          if (reopen) reopen.classList.add('hidden');
+          return;
+        }
+        if (hiddenToday) {
+          strip.classList.add('hidden');
+          if (reopen) reopen.classList.remove('hidden');
+          return;
+        }
+        if (reopen) reopen.classList.add('hidden');
+        strip.classList.remove('hidden');
+        if ($('mlDomPill')) $('mlDomPill').textContent = tip.domain_label || 'نکته امروز';
+        if ($('mlOneLiner')) $('mlOneLiner').textContent = tip.one_liner || '';
+      }
+      async function mlLoadFeed(force) {
+        if (!state.live) { mlRenderStrip(); return; }
+        const actorKey = String((state.actor && state.actor.staff_id) || 'DIR');
+        if (!force && mlState.loadedFor === actorKey && mlState.queue.length) { mlRenderStrip(); return; }
+        try {
+          const activeTabBtn = document.querySelector('.tab-btn.is-active');
+          const tabHint = activeTabBtn ? (activeTabBtn.dataset.tab || '') : '';
+          const r = await apiCall('admin_getMicroLearningFeed', { tab_hint: tabHint });
+          mlState.queue = Array.isArray(r.queue) ? r.queue : (r.today_tip ? [r.today_tip] : []);
+          mlState.idx = 0;
+          mlState.myStats = r.my_stats || {};
+          mlState.isDirector = Boolean(r.is_director || isCurrentDirector());
+          mlState.loadedFor = actorKey;
+        } catch (e) {
+          mlState.queue = [];
+        }
+        mlRenderStrip();
+      }
+      function mlOpenDetail() {
+        const tip = mlCurrentTip();
+        if (!tip) return;
+        if ($('mlDetDomain')) $('mlDetDomain').textContent = (tip.domain_label || 'نکته کوتاه') + ' • ' + toFa(tip.est_seconds || 20) + ' ثانیه';
+        if ($('mlDetTitle')) $('mlDetTitle').textContent = tip.title || 'نکته کاربردی';
+        if ($('mlDetOneLiner')) $('mlDetOneLiner').textContent = tip.one_liner || '';
+        if ($('mlDetWhy')) $('mlDetWhy').textContent = tip.why_it_matters || '—';
+        if ($('mlDetDo')) $('mlDetDo').textContent = tip.do_action || '—';
+        if ($('mlDetMistake')) $('mlDetMistake').textContent = tip.common_mistake || '—';
+        if ($('mlDetSource')) $('mlDetSource').textContent = tip.source_ref ? ('منبع: ' + tip.source_ref) : '';
+        if ($('mlDetMyStats')) {
+          const ms = mlState.myStats || {};
+          $('mlDetMyStats').textContent = 'مطالعه‌شده توسط شما: ' + toFa(ms.learned_count || 0) + ' از ' + toFa(ms.total_relevant || 0);
+        }
+        $('mlDetailModal')?.classList.remove('hidden');
+      }
+      async function mlMark(status) {
+        const tip = mlCurrentTip();
+        if (!tip || !state.live) return;
+        try {
+          await apiCall('admin_markMicroLearning', { tip_id: tip.tip_id, status: status });
+          if (status === 'learned') {
+            mlState.myStats.learned_count = (mlState.myStats.learned_count || 0) + 1;
+            mlState.queue.splice(mlState.idx % mlState.queue.length, 1);
+            mlState.idx = 0;
+            mlNotify('ثبت شد — برای مرور، ۲۱ روز دیگر یادآوری می‌شود.');
+          } else if (status === 'later') {
+            mlState.queue.splice(mlState.idx % mlState.queue.length, 1);
+            mlState.idx = 0;
+            mlNotify('باشد — ۲ روز دیگر دوباره نمایش داده می‌شود.');
+          } else if (status === 'saved') {
+            mlNotify('در نشان‌شده‌های آموزشی شما ذخیره شد.');
+          }
+          $('mlDetailModal')?.classList.add('hidden');
+          mlRenderStrip();
+        } catch (err) {
+          alert('خطا: ' + err.message);
+        }
+      }
+      function mlRenderDrafts() {
+        const wrap = $('mlAiDrafts');
+        const bar = $('mlAiSaveBar');
+        if (!wrap) return;
+        if (!mlState.drafts.length) {
+          wrap.innerHTML = '';
+          if (bar) bar.classList.add('hidden');
+          return;
+        }
+        wrap.innerHTML = mlState.drafts.map((d, i) =>
+          '<div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:6px;background:#f8fafc;">' +
+            '<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">' +
+              '<input type="checkbox" class="ml-draft-chk" data-i="' + i + '" checked style="width:auto;margin-top:4px;" />' +
+              '<div style="flex:1;font-size:.82rem;">' +
+                '<strong>' + esc(d.title) + '</strong>' +
+                '<div style="color:#0f766e;margin:2px 0;">' + esc(d.one_liner) + '</div>' +
+                '<div class="muted" style="font-size:.73rem;">چرا: ' + esc(d.why_it_matters || '') + ' | اقدام: ' + esc(d.do_action || '') + '</div>' +
+              '</div>' +
+            '</label>' +
+          '</div>'
+        ).join('');
+        if (bar) bar.classList.remove('hidden');
+      }
+      async function mlRefreshAdmin() {
+        try {
+          const r = await apiCall('admin_getMicroLearningAdminSummary');
+          mlState.adminTips = Array.isArray(r.tips) ? r.tips : [];
+          mlRenderAdminList();
+          const s = r.summary || {};
+          const sw = $('mlAdminStatsWrap');
+          if (sw) {
+            sw.innerHTML =
+              '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;">' +
+                '<div class="prj-kpi-card" style="border-top-color:#0f766e;"><strong>' + toFa(s.active_tips || 0) + '</strong><span>نکات فعال</span></div>' +
+                '<div class="prj-kpi-card" style="border-top-color:#059669;"><strong>' + toFa(s.total_learned_marks || 0) + '</strong><span>تعداد «یاد گرفتم»</span></div>' +
+                '<div class="prj-kpi-card" style="border-top-color:#d97706;"><strong>' + toFa(s.total_saved_marks || 0) + '</strong><span>نشان‌شده‌ها</span></div>' +
+              '</div>' +
+              '<table class="data-table"><thead><tr><th>حوزه</th><th>نکات فعال</th><th>مجموع مطالعه</th></tr></thead><tbody>' +
+              (s.by_domain || []).map((d) =>
+                '<tr><td>' + esc(d.label) + '</td><td>' + toFa(d.active_tips) + '</td><td>' + toFa(d.learned_marks) + '</td></tr>'
+              ).join('') +
+              '</tbody></table>';
+          }
+        } catch (err) {
+          alert('خطا در بارگذاری مدیریت آموزش: ' + err.message);
+        }
+      }
+      function mlRenderAdminList() {
+        const wrap = $('mlAdminListWrap');
+        if (!wrap) return;
+        const dom = $('mlListFilterDomain')?.value || '';
+        const list = dom ? mlState.adminTips.filter((t) => t.domain === dom) : mlState.adminTips;
+        if ($('mlListCount')) $('mlListCount').textContent = toFa(list.length) + ' نکته';
+        wrap.innerHTML = list.map((t) =>
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #e2e8f0;padding:7px 2px;font-size:.8rem;' + (t.active ? '' : 'opacity:.55;') + '">' +
+            '<div style="flex:1;">' +
+              '<span class="ml-dom-pill" style="margin-left:6px;">' + esc(t.domain_label || t.domain) + '</span>' +
+              '<strong>' + esc(t.title) + '</strong>' +
+              '<div style="color:#334155;margin-top:2px;">' + esc(t.one_liner) + '</div>' +
+            '</div>' +
+            '<button type="button" class="ml-btn" onclick="window.__mlToggleTip(\'' + esc(t.tip_id) + '\',' + (t.active ? 'false' : 'true') + ')">' + (t.active ? 'غیرفعال' : 'فعال') + '</button>' +
+          '</div>'
+        ).join('');
+      }
+      window.__mlToggleTip = async (tipId, nextActive) => {
+        try {
+          await apiCall('admin_toggleMicroTip', { tip_id: tipId, active: nextActive });
+          await mlRefreshAdmin();
+          await mlLoadFeed(true);
+        } catch (err) { alert('خطا: ' + err.message); }
+      };
+      $('btnMlDetail')?.addEventListener('click', mlOpenDetail);
+      $('btnCloseMlDetail')?.addEventListener('click', () => $('mlDetailModal')?.classList.add('hidden'));
+      $('btnMlLearned')?.addEventListener('click', () => mlMark('learned'));
+      $('btnMlDetLearned')?.addEventListener('click', () => mlMark('learned'));
+      $('btnMlDetLater')?.addEventListener('click', () => mlMark('later'));
+      $('btnMlDetSave')?.addEventListener('click', () => mlMark('saved'));
+      $('btnMlNext')?.addEventListener('click', () => {
+        if (!mlState.queue.length) return;
+        mlState.idx = (mlState.idx + 1) % mlState.queue.length;
+        mlRenderStrip();
+      });
+      $('btnMlHideToday')?.addEventListener('click', () => {
+        localStorage.setItem(mlTodayKey(), '1');
+        mlRenderStrip();
+        mlNotify('نکته امروز پنهان شد؛ از دکمه «💡 نکته امروز» در بالا می‌توانید برگردانید.');
+      });
+      $('btnMlReopen')?.addEventListener('click', () => {
+        localStorage.removeItem(mlTodayKey());
+        mlRenderStrip();
+      });
+      $('btnMlAdmin')?.addEventListener('click', async () => {
+        $('mlAdminModal')?.classList.remove('hidden');
+        await mlRefreshAdmin();
+      });
+      $('btnCloseMlAdmin')?.addEventListener('click', () => $('mlAdminModal')?.classList.add('hidden'));
+      document.querySelectorAll('.ml-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ml-tab-btn').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          const k = btn.dataset.mltab;
+          $('mlTabAi')?.classList.toggle('hidden', k !== 'ai');
+          $('mlTabList')?.classList.toggle('hidden', k !== 'list');
+          $('mlTabStats')?.classList.toggle('hidden', k !== 'stats');
+        });
+      });
+      $('mlListFilterDomain')?.addEventListener('change', mlRenderAdminList);
+      $('btnMlAiGenerate')?.addEventListener('click', async () => {
+        const text = ($('mlAiText')?.value || '').trim();
+        if (text.length < 20) return alert('لطفاً متن بخشنامه یا موضوع کوتاه (حداقل ۲۰ کاراکتر) وارد کنید.');
+        const st = $('mlAiStatus');
+        if (st) st.textContent = 'در حال تحلیل و استخراج نکات کوتاه...';
+        try {
+          const r = await apiCall('admin_aiGenerateMicroTips', {
+            circular_text: text,
+            domain: $('mlAiDomain')?.value || 'all',
+            source_ref: ($('mlAiSource')?.value || '').trim(),
+          });
+          mlState.drafts = Array.isArray(r.tips) ? r.tips : [];
+          if (st) st.textContent = mlState.drafts.length + ' پیش‌نویس آماده تایید (' + (r.engine === 'ai' ? 'تحلیل هوشمند' : 'تحلیل قاعده‌مند') + ')';
+          mlRenderDrafts();
+        } catch (err) {
+          if (st) st.textContent = '';
+          alert('خطا: ' + err.message);
+        }
+      });
+      $('btnMlSaveDrafts')?.addEventListener('click', async () => {
+        const picked = [];
+        document.querySelectorAll('.ml-draft-chk').forEach((chk) => {
+          if (chk.checked) {
+            const d = mlState.drafts[Number(chk.dataset.i)];
+            if (d) picked.push(Object.assign({}, d, { origin: 'ai_circular' }));
+          }
+        });
+        if (!picked.length) return alert('حداقل یک پیش‌نویس را انتخاب کنید.');
+        try {
+          const r = await apiCall('admin_saveMicroTipsBatch', { tips: picked });
+          mlState.drafts = [];
+          mlRenderDrafts();
+          if ($('mlAiText')) $('mlAiText').value = '';
+          if ($('mlAiStatus')) $('mlAiStatus').textContent = '';
+          mlNotify(toFa(r.saved_count || picked.length) + ' نکته آموزشی با موفقیت منتشر شد.');
+          await mlRefreshAdmin();
+          await mlLoadFeed(true);
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+      window.__mlLoadFeed = mlLoadFeed;
+
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v169</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v170</span>
   </footer>
 </body>
 </html>
