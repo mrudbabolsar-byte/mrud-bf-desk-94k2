@@ -820,14 +820,6 @@
     </div>
     <div id="weeklyAiBox" class="card hidden" style="border-right:4px solid var(--brand); background:#f8fafc;"></div>
 
-    <div class="kpis">
-      <div class="kpi"><span>کل موارد باز</span><strong id="kpiTotal">۰</strong></div>
-      <div class="kpi k-routine"><span>امورات جاری</span><strong id="kpiRoutine">۰</strong></div>
-      <div class="kpi k-project"><span>امورات متقاضی محور</span><strong id="kpiProject">۰</strong></div>
-      <div class="kpi k-response"><span>پاسخگویی</span><strong id="kpiResponse">۰</strong></div>
-      <div class="kpi k-director"><span>دستورکار عقب‌افتاده / فوری</span><strong id="kpiDirectives">۰</strong></div>
-    </div>
-
     <!-- نوار آموزش کوتاه و اختیاری همکاران (Micro-Learning یک‌خطی، نقش‌محور و غیراجباری) -->
     <div id="mlStrip" class="ml-strip hidden" role="region" aria-label="نکته کوتاه آموزشی امروز">
       <div class="ml-strip-main">
@@ -842,6 +834,14 @@
         <button type="button" class="ml-btn hidden" id="btnMlAdmin" title="مدیریت نکات آموزشی و تبدیل بخشنامه">⚙️ مدیریت</button>
         <button type="button" class="ml-btn ml-btn-x" id="btnMlHideToday" title="فعلاً امروز پنهان شود (بدون جریمه یا تکرار)" aria-label="پنهان کردن نکته امروز">×</button>
       </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>کل موارد باز</span><strong id="kpiTotal">۰</strong></div>
+      <div class="kpi k-routine"><span>امورات جاری</span><strong id="kpiRoutine">۰</strong></div>
+      <div class="kpi k-project"><span>امورات متقاضی محور</span><strong id="kpiProject">۰</strong></div>
+      <div class="kpi k-response"><span>پاسخگویی</span><strong id="kpiResponse">۰</strong></div>
+      <div class="kpi k-director"><span>دستورکار عقب‌افتاده / فوری</span><strong id="kpiDirectives">۰</strong></div>
     </div>
 
     <!-- ناوبری دوطبقه یکپارچه و مجزا (هر واحد فقط سربرگ حوزه خودش را می‌بیند) -->
@@ -9156,8 +9156,11 @@
         $('tabBtnGuesthouse')?.classList.toggle('hidden', !isCurrentDirector());
         renderFollowup();
         if (!arcLoadedOnce && state.live) refreshArchiveRegister(false);
-        if (window.__mlLoadFeed && state.live) { const _mlKey = String((state.actor && state.actor.staff_id) || 'DIR'); if (window.__mlLastKey !== _mlKey) { window.__mlLastKey = _mlKey; window.__mlLoadFeed(false); } }
         else renderArchiveRegister();
+        if (window.__mlLoadFeed) {
+          const _mlKey = (state.live ? 'L:' : 'P:') + String((state.actor && state.actor.staff_id) || 'DIR');
+          if (window.__mlLastKey !== _mlKey) { window.__mlLastKey = _mlKey; window.__mlLoadFeed(false); }
+        }
         renderArchive();
         renderNewsMgmt();
         renderNotary();
@@ -12889,15 +12892,20 @@
         if (!mlState.queue.length) return null;
         return mlState.queue[mlState.idx % mlState.queue.length] || null;
       }
+      const ML_OFFLINE_PREVIEW_TIPS = [
+        { tip_id: 'PRV-1', domain: 'integrity', domain_label: 'ارتقای سلامت اداری', is_specialized: false, title: 'مدیریت شفاف تعارض منافع', one_liner: 'اگر پرونده‌ای با منافع شخصی یا خویشاوندان مرتبط است، شفاف اعلام کنید تا به همکار دیگر ارجاع شود.', why_it_matters: 'اعلام پیشگیرانه از بروز شائبه جلوگیری می‌کند.', do_action: 'در مواجهه با هر پیوند شخصی، موضوع را محترمانه اطلاع دهید.', common_mistake: 'رسیدگی با تصور کافی بودن بی‌طرفی بدون اطلاع‌رسانی.', source_ref: 'ISO 37001 / نمونه پیش‌نمایش', est_seconds: 20 },
+        { tip_id: 'PRV-2', domain: 'citizen_rights', domain_label: 'حقوق شهروندی', is_specialized: false, title: 'یکپارچگی اعلام نقص مدارک', one_liner: 'تمام مدارک ناقص یک درخواست را یک‌جا اعلام کنید تا شهروند چند بار رفت‌وآمد نکند.', why_it_matters: 'اعلام قطره‌چکانی اصلی‌ترین دلیل نارضایتی است.', do_action: 'چک‌لیست را قبل از پیام به شهروند کامل مرور کنید.', common_mistake: 'اعلام یک نقص امروز و نقص دیگر در مراجعه بعدی.', source_ref: 'منشور حقوق شهروندی / نمونه پیش‌نمایش', est_seconds: 20 },
+      ];
       function mlRenderStrip() {
         const strip = $('mlStrip');
         const reopen = $('btnMlReopen');
         if (!strip) return;
         const hiddenToday = localStorage.getItem(mlTodayKey()) === '1';
+        const isLoggedIn = Boolean(state.live || (state.actor && state.actor.staff_id) || !($('loggedOutGate')?.classList.contains('hidden') === false));
         const tip = mlCurrentTip();
         const dirBtn = $('btnMlAdmin');
-        if (dirBtn) dirBtn.classList.toggle('hidden', !(state.live && mlState.isDirector));
-        if (!state.live || !tip) {
+        if (dirBtn) dirBtn.classList.toggle('hidden', !(state.live && (mlState.isDirector || isCurrentDirector())));
+        if (!isLoggedIn) {
           strip.classList.add('hidden');
           if (reopen) reopen.classList.add('hidden');
           return;
@@ -12905,6 +12913,11 @@
         if (hiddenToday) {
           strip.classList.add('hidden');
           if (reopen) reopen.classList.remove('hidden');
+          return;
+        }
+        if (!tip) {
+          strip.classList.add('hidden');
+          if (reopen && state.live) reopen.classList.remove('hidden');
           return;
         }
         if (reopen) reopen.classList.add('hidden');
@@ -12917,7 +12930,14 @@
         if ($('mlOneLiner')) $('mlOneLiner').textContent = tip.one_liner || '';
       }
       async function mlLoadFeed(force) {
-        if (!state.live) { mlRenderStrip(); return; }
+        if (!state.live) {
+          mlState.queue = ML_OFFLINE_PREVIEW_TIPS.slice();
+          mlState.idx = 0;
+          mlState.isDirector = false;
+          mlRenderStrip();
+          return;
+        }
+        if (!state.adminKey && !state.staffToken) { mlRenderStrip(); return; }
         const actorKey = String((state.actor && state.actor.staff_id) || 'DIR');
         if (!force && mlState.loadedFor === actorKey && mlState.queue.length) { mlRenderStrip(); return; }
         try {
@@ -12930,7 +12950,10 @@
           mlState.isDirector = Boolean(r.is_director || isCurrentDirector());
           mlState.loadedFor = actorKey;
         } catch (e) {
+          console.warn('ML_FEED_ERR:', e && e.message ? e.message : e);
           mlState.queue = [];
+          mlState.isDirector = Boolean(isCurrentDirector());
+          mlState.lastError = (e && e.message) ? e.message : 'خطا در دریافت نکته امروز';
         }
         mlRenderStrip();
       }
@@ -12952,7 +12975,8 @@
       }
       async function mlMark(status) {
         const tip = mlCurrentTip();
-        if (!tip || !state.live) return;
+        if (!tip) return;
+        if (!state.live) { mlNotify('برای ذخیره وضعیت یادگیری، با حساب زنده وارد شوید.'); return; }
         try {
           await apiCall('admin_markMicroLearning', { tip_id: tip.tip_id, status: status });
           if (status === 'learned') {
@@ -13060,8 +13084,10 @@
         mlRenderStrip();
         mlNotify('نکته امروز پنهان شد؛ از دکمه «💡 نکته امروز» در بالا می‌توانید برگردانید.');
       });
-      $('btnMlReopen')?.addEventListener('click', () => {
+      $('btnMlReopen')?.addEventListener('click', async () => {
         localStorage.removeItem(mlTodayKey());
+        if (!mlState.queue.length && state.live) await mlLoadFeed(true);
+        if (!mlState.queue.length && mlState.lastError) mlNotify('خطا در بارگذاری نکته: ' + mlState.lastError);
         mlRenderStrip();
       });
       $('btnMlAdmin')?.addEventListener('click', async () => {
@@ -13120,11 +13146,12 @@
         } catch (err) { alert('خطا: ' + err.message); }
       });
       window.__mlLoadFeed = mlLoadFeed;
+      setTimeout(() => { mlLoadFeed(false); }, 600);
 
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v171</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v172</span>
   </footer>
 </body>
 </html>
