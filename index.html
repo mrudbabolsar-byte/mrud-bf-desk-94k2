@@ -1857,8 +1857,24 @@
             </div>
             <div class="pf-field" style="margin-top:8px;"><label for="ghSetNote" style="min-height:auto;">نکات تکمیلی تحویل کلید / اقامت</label><input id="ghSetNote" placeholder="همراه داشتن کارت شناسایی الزامی است" /></div>
             <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:9px; padding:10px 12px; margin-top:10px;">
-              <strong style="color:#92400e; font-size:0.83rem; display:block; margin-bottom:6px;">🏛 تنظیمات حساب رسمی اداره جهت واریز و ثبت پرداخت‌ها</strong>
-              <div style="font-size:0.74rem; color:#92400e; margin-bottom:6px;">تمام پرداخت‌های مهمانان صرفاً به حساب رسمی اداره واریز، با کد پیگیری/فیش ثبت و پس از تایید، لوکیشن ارسال می‌شود.</div>
+              <strong style="color:#92400e; font-size:0.83rem; display:block; margin-bottom:6px;">💳 تنظیمات پرداخت بله و حساب رسمی اداره</strong>
+              <div style="font-size:0.74rem; color:#92400e; margin-bottom:8px;">در صورت تنظیم توکن پرداخت بله (کیف پول / <code>sendInvoice</code>)، فاکتور رسمی به <strong>ریال</strong> در ربات ارسال و پس از پرداخت موفق، رزرو نهایی و لوکیشن خودکار ارسال می‌شود. در غیر این‌صورت مسیر ارسال فیش حساب رسمی فعال است.</div>
+              <div class="pf-grid-2" style="margin-bottom:8px; background:rgba(255,255,255,0.65); padding:8px; border-radius:8px; border:1px solid #fcd34d;">
+                <div class="pf-field">
+                  <label for="ghSetPayMode" style="min-height:auto;">روش دریافت پرداخت</label>
+                  <select id="ghSetPayMode">
+                    <option value="auto">خودکار (پرداخت بله در صورت فعال بودن، وگرنه فیش حساب رسمی)</option>
+                    <option value="bale_pay">پرداخت درون‌برنامه‌ای بله (sendInvoice)</option>
+                    <option value="receipt">واریز به حساب رسمی اداره + ارسال فیش</option>
+                  </select>
+                </div>
+                <div class="pf-field">
+                  <label for="ghSetBalePayToken" style="min-height:auto;">توکن پرداخت بله (<code>provider_token</code>) <span id="ghBalePayStatusBadge" class="pill" style="font-size:0.65rem; margin-right:4px;">نامشخص</span></label>
+                  <input id="ghSetBalePayToken" type="password" dir="ltr" autocomplete="off" placeholder="برای عدم تغییر خالی بگذارید (تست: WALLET-TEST-...)" />
+                  <label style="display:flex; align-items:center; gap:5px; margin-top:4px; font-size:0.72rem; cursor:pointer; color:#92400e;"><input type="checkbox" id="ghSetClearBalePayToken" style="width:auto;" /> حذف توکن ذخیره‌شده</label>
+                </div>
+              </div>
+              <div style="font-size:0.72rem; color:#78350f; margin-bottom:6px;">⚠️ نکته فنی: برای پاسخ‌گویی به <code>pre_checkout_query</code> ظرف ۱۰ ثانیه در پرداخت بله، ربات باید روی <strong>Webhook (رله لیارا)</strong> تنظیم باشد و نه polling یک‌دقیقه‌ای.</div>
               <div class="pf-field"><label for="ghSetPayInfo" style="min-height:auto;">مشخصات حساب رسمی اداره (نام حساب، شماره حساب/شبا، شناسه واریز)</label><textarea id="ghSetPayInfo" rows="2" placeholder="نام حساب رسمی، شماره حساب/شبا و شناسه واریز مصوب..." style="min-height:52px;"></textarea></div>
               <div class="pf-grid-2" style="margin-top:6px;">
                 <div class="pf-field"><label for="ghSetPayUrl">لینک درگاه پرداخت رسمی (اختیاری)</label><input id="ghSetPayUrl" dir="ltr" placeholder="https://..." /></div>
@@ -8481,6 +8497,15 @@
         if ($('ghSetPayInfo')) $('ghSetPayInfo').value = st.payment_info || '';
         if ($('ghSetPayUrl')) $('ghSetPayUrl').value = st.payment_url || '';
         if ($('ghSetReqPay')) $('ghSetReqPay').checked = st.require_payment_before_loc !== false;
+        if ($('ghSetPayMode')) $('ghSetPayMode').value = st.payment_mode || 'auto';
+        if ($('ghSetBalePayToken')) $('ghSetBalePayToken').value = '';
+        if ($('ghSetClearBalePayToken')) $('ghSetClearBalePayToken').checked = false;
+        const bpBadge = $('ghBalePayStatusBadge');
+        if (bpBadge) {
+          if (st.bale_pay_configured && st.bale_pay_test_mode) { bpBadge.textContent = 'آزمایشی فعال'; bpBadge.style.background = '#fef3c7'; bpBadge.style.color = '#92400e'; }
+          else if (st.bale_pay_configured) { bpBadge.textContent = 'فعال'; bpBadge.style.background = '#dcfce7'; bpBadge.style.color = '#166534'; }
+          else { bpBadge.textContent = 'تنظیم‌نشده'; bpBadge.style.background = '#f1f5f9'; bpBadge.style.color = '#475569'; }
+        }
       }
       window.__ghDecide = async (id, stage, dec, assignUnit) => {
         try { await apiCall('admin_decideGuesthouseBooking', { booking_id: id, stage, decision: dec, assign_unit: assignUnit || '' }); await refreshGuesthouse(); }
@@ -8625,6 +8650,9 @@
             payment_info: ($('ghSetPayInfo')?.value || '').trim(),
             payment_url: ($('ghSetPayUrl')?.value || '').trim(),
             require_payment_before_loc: Boolean($('ghSetReqPay')?.checked),
+            payment_mode: ($('ghSetPayMode')?.value || 'auto'),
+            bale_pay_provider_token: ($('ghSetBalePayToken')?.value || '').trim(),
+            clear_bale_pay_token: Boolean($('ghSetClearBalePayToken')?.checked),
           });
           alert('✅ تنظیمات محرمانه مهمانسرا ذخیره شد.');
           await refreshGuesthouse();
@@ -12690,7 +12718,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v168</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v169</span>
   </footer>
 </body>
 </html>
