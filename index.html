@@ -838,6 +838,7 @@
         <button type="button" class="tab-btn" data-ws="projects" data-tab="projects" data-proj-cat="road">راه</button>
         <button type="button" class="tab-btn" data-ws="projects" data-tab="projects" data-proj-cat="exec">اجرایی</button>
         <button type="button" class="tab-btn" data-ws="projects" data-tab="projects" data-proj-cat="all">همه</button>
+        <button type="button" class="tab-btn" data-ws="projects" data-tab="engcouncil" id="tabBtnEngCouncil">🏗 نظام مهندسی و HSE</button>
 
         <button type="button" class="tab-btn" data-ws="secretariat" data-tab="letters">نامه‌های وارده</button>
         <button type="button" class="tab-btn" data-ws="secretariat" data-tab="meetings">جلسات</button>
@@ -854,6 +855,7 @@
         <button type="button" class="tab-btn" data-ws="admin" data-tab="leave">مرخصی</button>
         <button type="button" class="tab-btn" data-ws="admin" data-tab="okr">اهداف (OKR)</button>
         <button type="button" class="tab-btn" data-ws="admin" data-tab="audit">🔒 گزارش امنیتی</button>
+        <button type="button" class="tab-btn" data-ws="admin" data-tab="govdeeds" id="tabBtnGovDeeds">📜 اخذ سند دولتی</button>
         <button type="button" class="tab-btn hidden" data-ws="admin" data-tab="guesthouse" id="tabBtnGuesthouse">🏠 مهمانسرا</button>
 
         <button type="button" class="tab-btn" data-ws="archive" data-tab="archive">بایگانی</button>
@@ -1596,6 +1598,132 @@
         <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
           <button type="button" class="btn btn-primary" id="btnRunArcImport" style="background:#0f2f4f;">📥 ثبت گروهی در بایگانی</button>
         </div>
+      </div>
+    </div>
+
+    <!-- اخذ سند دولتی (امور جاری — ۲ بحث اقدام و پیگیری + انتقال خودکار به بایگانی دائمی) -->
+    <section class="panel" id="panel-govdeeds">
+      <div class="card" style="border-right:4px solid #0f2f4f;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;">📜 اخذ سند دولتی (اقدام و پیگیری)</h2>
+            <p class="muted" style="margin:3px 0 0; font-size:0.8rem;">امور جاری محرمانه — تفکیک شفاف «اقدام» و «پیگیری» تا صدور سند تک‌برگ و انتقال خودکار به بایگانی دائمی اسناد دولتی.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnNewGovDeed" style="background:#0f2f4f; padding:6px 12px; font-size:0.81rem;">+ پرونده اخذ سند جدید</button>
+            <button type="button" class="btn btn-outline" id="btnRefreshGovDeeds" style="padding:6px 10px;">🔄</button>
+          </div>
+        </div>
+        <div id="gdcKpiStrip" class="prj-kpi-grid"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>کد / ملک / پلاک</th>
+                <th>مرحله</th>
+                <th>بخش اقدام</th>
+                <th>بخش پیگیری (رهگیری ثبت)</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="govDeedsBody"><tr><td colspan="5" class="muted" style="text-align:center; padding:18px;">پرونده‌ای ثبت نشده است.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div id="govDeedModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:121; overflow-y:auto;">
+      <div class="card" style="max-width:660px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">📜 ثبت / ویرایش پرونده اخذ سند دولتی</h3>
+          <button type="button" class="btn btn-outline" id="btnCloseGovDeedModal" style="padding:4px 10px;">بستن</button>
+        </div>
+        <form id="govDeedForm" class="form-grid">
+          <input type="hidden" id="gdcId" />
+          <div class="field full"><label for="gdcTitle">عنوان ملک / پرونده *</label><input id="gdcTitle" required placeholder="مثال: اخذ سند تک‌برگ اراضی ملی پلاک ..." /></div>
+          <div class="field"><label for="gdcCity">شهر</label><select id="gdcCity"><option>بابلسر</option><option>فریدونکنار</option><option>هر دو</option></select></div>
+          <div class="field"><label for="gdcPlaque">پلاک ثبتی</label><input id="gdcPlaque" dir="ltr" placeholder="125/45" /></div>
+          <div class="field full"><label for="gdcStage">مرحله ۶گانه</label><select id="gdcStage">
+            <option>۱) شناسایی و تشکیل پرونده</option><option>۲) نقشه‌برداری و جانمایی</option>
+            <option>۳) استعلامات ثبت/دستگاه‌ها</option><option>۴) ارسال و پیگیری در اداره ثبت</option>
+            <option>۵) رفع نقص / دفترخانه</option><option>۶) صدور سند تک‌برگ</option>
+          </select></div>
+          <div class="field"><label for="gdcActStatus">وضعیت بخش اقدام</label><select id="gdcActStatus"><option>در حال اقدام</option><option>اقدام نشده</option><option>تکمیل‌شده</option></select></div>
+          <div class="field"><label for="gdcFuStatus">وضعیت بخش پیگیری</label><select id="gdcFuStatus"><option>در جریان</option><option>منتظر پاسخ ثبت</option><option>رفع نقص</option><option>صادرشده</option></select></div>
+          <div class="field full"><label for="gdcActSummary">شرح آخرین اقدام</label><input id="gdcActSummary" placeholder="مثال: نقشه جانمایی تهیه و نامه استعلام به ثبت ارسال شد" /></div>
+          <div class="field full"><label for="gdcNextAct">اقدام بعدی</label><input id="gdcNextAct" placeholder="مثال: دریافت پاسخ استعلام منابع طبیعی" /></div>
+          <div class="field"><label for="gdcRefNo">شماره کلاسه / رهگیری ثبت</label><input id="gdcRefNo" dir="ltr" /></div>
+          <div class="field"><label for="gdcSerial">شماره سریال سند صادره</label><input id="gdcSerial" dir="ltr" /></div>
+          <div class="field"><label for="gdcLastFu">تاریخ آخرین پیگیری</label><input id="gdcLastFu" dir="ltr" placeholder="1405/10/10" /></div>
+          <div class="field"><label for="gdcNextFu">موعد پیگیری بعدی</label><input id="gdcNextFu" dir="ltr" placeholder="1405/10/17" /></div>
+          <div class="field full" style="display:flex; justify-content:flex-end;"><button type="submit" class="btn btn-primary" style="background:#0f2f4f;">💾 ذخیره پرونده</button></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- نظام مهندسی: بازدیدهای دوره‌ای ماده ۳۴ و ۳۵ + HSE + گزارش و ثبت در سامانه -->
+    <section class="panel" id="panel-engcouncil">
+      <div class="card" style="border-right:4px solid #0369a1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;">🏗 نظام مهندسی (بازدیدهای ماده ۳۴ و ۳۵ + HSE و ثبت در سامانه)</h2>
+            <p class="muted" style="margin:3px 0 0; font-size:0.8rem;">امور جاری — ثبت گزارش‌های دوره‌ای نظارت عالیه و ایمنی کارگاه‌ها، پیگیری اخطاریه‌ها و تیک ثبت در سامانه. (خدمت عمومی «پروانه اشتغال به‌کار مهندسی — SRV-16» در پرتال شهروندی فعال است.)</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnNewEngVisit" style="background:#0369a1; border-color:#0369a1; padding:6px 12px; font-size:0.81rem;">+ ثبت بازدید جدید</button>
+            <button type="button" class="btn btn-outline" id="btnRefreshEngVisits" style="padding:6px 10px;">🔄</button>
+          </div>
+        </div>
+        <div id="engKpiStrip" class="prj-kpi-grid"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;" id="engFilterChips">
+          <button type="button" class="btn btn-primary" data-eng-f="all" style="padding:4px 10px; font-size:0.79rem;">همه</button>
+          <button type="button" class="btn btn-outline" data-eng-f="ماده ۳۴" style="padding:4px 10px; font-size:0.79rem;">ماده ۳۴</button>
+          <button type="button" class="btn btn-outline" data-eng-f="ماده ۳۵" style="padding:4px 10px; font-size:0.79rem;">ماده ۳۵</button>
+          <button type="button" class="btn btn-outline" data-eng-f="HSE" style="padding:4px 10px; font-size:0.79rem;">HSE</button>
+          <button type="button" class="btn btn-outline" data-eng-f="unreg" style="padding:4px 10px; font-size:0.79rem;">⏳ ثبت‌نشده در سامانه</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>کد / نوع بازدید</th>
+                <th>پروژه / ناظر / مالک</th>
+                <th>تاریخ / دوره / موعد بعدی</th>
+                <th>نتیجه و گزارش</th>
+                <th>ثبت در سامانه</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="engVisitsBody"><tr><td colspan="6" class="muted" style="text-align:center; padding:18px;">بازدیدی ثبت نشده است.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div id="engVisitModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:flex-start; justify-content:center; padding:18px; z-index:121; overflow-y:auto;">
+      <div class="card" style="max-width:660px; width:100%; max-height:94vh; overflow-y:auto; margin:0; padding:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">🏗 ثبت / ویرایش بازدید نظام مهندسی و HSE</h3>
+          <button type="button" class="btn btn-outline" id="btnCloseEngModal" style="padding:4px 10px;">بستن</button>
+        </div>
+        <form id="engVisitForm" class="form-grid">
+          <input type="hidden" id="engId" />
+          <div class="field"><label for="engType">نوع بازدید *</label><select id="engType"><option>ماده ۳۵ قانون نظام مهندسی</option><option>ماده ۳۴ قانون نظام مهندسی</option><option>بازدید دوره‌ای HSE</option></select></div>
+          <div class="field"><label for="engCity">شهر</label><select id="engCity"><option>بابلسر</option><option>فریدونکنار</option></select></div>
+          <div class="field full"><label for="engProj">نام پروژه / ساختمان / کارگاه *</label><input id="engProj" required /></div>
+          <div class="field"><label for="engPlaque">پلاک ثبتی / محدوده</label><input id="engPlaque" dir="ltr" /></div>
+          <div class="field"><label for="engPeriod">دوره بازدید</label><input id="engPeriod" placeholder="مثال: زمستان ۱۴۰۵ / دوره ۲" /></div>
+          <div class="field"><label for="engOwner">مالک / سازنده</label><input id="engOwner" /></div>
+          <div class="field"><label for="engSup">مهندس ناظر / مجری</label><input id="engSup" /></div>
+          <div class="field"><label for="engDate">تاریخ بازدید</label><input id="engDate" dir="ltr" placeholder="1405/10/10" /></div>
+          <div class="field"><label for="engNextDate">موعد بازدید دوره‌ای بعدی</label><input id="engNextDate" dir="ltr" placeholder="1405/11/10" /></div>
+          <div class="field"><label for="engResult">نتیجه بازدید</label><select id="engResult"><option>منطبق / عادی</option><option>تذکر و اخطاریه</option><option>توقف کار / تخلف</option><option>ارجاع به شورای انتظامی</option></select></div>
+          <div class="field"><label for="engReportNo">شماره گزارش</label><input id="engReportNo" dir="ltr" /></div>
+          <div class="field full"><label for="engSummary">خلاصه گزارش / یافته HSE / اخطاریه</label><input id="engSummary" /></div>
+          <div class="field"><label style="display:flex;align-items:center;gap:6px;margin-top:20px;cursor:pointer;font-weight:700;"><input type="checkbox" id="engPortalReg" style="width:auto;" /> ✅ در سامانه ثبت شده است</label></div>
+          <div class="field"><label for="engPortalTrack">کد رهگیری سامانه</label><input id="engPortalTrack" dir="ltr" /></div>
+          <div class="field full" style="display:flex; justify-content:flex-end;"><button type="submit" class="btn btn-primary" style="background:#0369a1;">💾 ذخیره بازدید</button></div>
+        </form>
       </div>
     </div>
 
@@ -8482,6 +8610,137 @@
       });
       $('tabBtnGuesthouse')?.addEventListener('click', () => { if (!ghCache) refreshGuesthouse(); });
 
+      let gdcCache = null, engCache = null, engFilter = 'all';
+      async function refreshGovDeeds() {
+        if (!state.live) return;
+        try { gdcCache = (await apiCall('admin_listGovDeedCases')) || []; renderGovDeeds(); } catch (e) { console.warn('gdc:', e.message); }
+      }
+      function renderGovDeeds() {
+        const rows = gdcCache || [];
+        const over = rows.filter((r) => r.is_overdue).length;
+        const issued = rows.filter((r) => r.archive_id || String(r.stage || '').includes('صدور')).length;
+        if ($('gdcKpiStrip')) {
+          $('gdcKpiStrip').innerHTML =
+            '<div class="prj-kpi-card" style="border-top-color:#0f2f4f;"><strong>' + toFa(rows.length) + ' پرونده</strong><span>کل اخذ سند دولتی</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:' + (over > 0 ? '#dc2626' : '#0f766e') + ';"><strong>' + toFa(over) + ' مورد</strong><span>پیگیری دارای تأخیر</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:#15803d;"><strong>' + toFa(issued) + ' سند</strong><span>صادرشده / بایگانی دائمی</span></div>';
+        }
+        if ($('govDeedsBody')) {
+          $('govDeedsBody').innerHTML = rows.length ? rows.map((r) =>
+            '<tr><td><div dir="ltr" style="font-weight:800;">' + esc(r.deed_case_id) + '</div><strong>' + esc(r.title) + '</strong><div class="muted" style="font-size:.71rem;">' + esc(r.city) + (r.reg_plaque ? (' • پلاک ' + esc(r.reg_plaque)) : '') + '</div></td>' +
+            '<td><span class="pill ' + (r.archive_id ? 'pill-ok' : 'pill-info') + '" style="font-size:.7rem;">' + esc(r.stage) + '</span>' + (r.archive_id ? '<div style="font-size:.68rem;color:#15803d;">بایگانی: ' + esc(r.archive_id) + '</div>' : '') + '</td>' +
+            '<td style="font-size:.76rem;"><strong>' + esc(r.action_status) + '</strong><div>' + esc(r.action_summary || '—') + '</div>' + (r.next_action ? '<div class="muted">بعدی: ' + esc(r.next_action) + '</div>' : '') + '</td>' +
+            '<td style="font-size:.76rem;"><span class="pill ' + (r.is_overdue ? 'pill-danger' : 'pill-warn') + '" style="font-size:.68rem;">' + (r.is_overdue ? '🔴 تأخیر پیگیری' : esc(r.followup_status)) + '</span>' + (r.external_ref_no ? '<div>ثبت: ' + esc(r.external_ref_no) + '</div>' : '') + '<div class="muted">موعد: ' + toFa(esc(r.next_followup_jalali || '—')) + '</div></td>' +
+            '<td style="white-space:nowrap;"><button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;" onclick="window.__gdcEdit(\'' + esc(r.deed_case_id) + '\')">✏️</button> ' +
+            (!r.archive_id ? '<button type="button" class="btn btn-primary" style="padding:2px 6px;font-size:.7rem;background:#15803d;" onclick="window.__gdcArchive(\'' + esc(r.deed_case_id) + '\')">📥 بایگانی سند</button>' : '') + '</td></tr>'
+          ).join('') : '<tr><td colspan="5" class="muted" style="text-align:center; padding:18px;">پرونده‌ای ثبت نشده است.</td></tr>';
+        }
+      }
+      window.__gdcEdit = (id) => {
+        const r = (gdcCache || []).find((x) => x.deed_case_id === id); if (!r) return;
+        $('gdcId').value = r.deed_case_id; $('gdcTitle').value = r.title || ''; $('gdcCity').value = r.city || 'بابلسر';
+        $('gdcPlaque').value = r.reg_plaque || ''; $('gdcStage').value = r.stage || '۱) شناسایی و تشکیل پرونده';
+        $('gdcActStatus').value = r.action_status || 'در حال اقدام'; $('gdcFuStatus').value = r.followup_status || 'در جریان';
+        $('gdcActSummary').value = r.action_summary || ''; $('gdcNextAct').value = r.next_action || '';
+        $('gdcRefNo').value = r.external_ref_no || ''; $('gdcSerial').value = r.deed_serial || '';
+        $('gdcLastFu').value = r.last_followup_jalali || ''; $('gdcNextFu').value = r.next_followup_jalali || '';
+        $('govDeedModal')?.classList.remove('hidden');
+      };
+      window.__gdcArchive = async (id) => {
+        if (!confirm('این سند دولتی با نگهداری «دائمی» به بایگانی اسناد دولتی منتقل شود؟')) return;
+        try { const res = await apiCall('admin_transferGovDeedToArchive', { deed_case_id: id }); alert('✅ منتقل شد — کلاسه: ' + (res.classe_code || res.archive_id)); await refreshGovDeeds(); } catch (e) { alert('خطا: ' + e.message); }
+      };
+      $('btnNewGovDeed')?.addEventListener('click', () => { $('govDeedForm')?.reset(); $('gdcId').value = ''; $('govDeedModal')?.classList.remove('hidden'); });
+      $('btnCloseGovDeedModal')?.addEventListener('click', () => $('govDeedModal')?.classList.add('hidden'));
+      $('btnRefreshGovDeeds')?.addEventListener('click', refreshGovDeeds);
+      $('tabBtnGovDeeds')?.addEventListener('click', () => { if (!gdcCache) refreshGovDeeds(); });
+      $('govDeedForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('admin_upsertGovDeedCase', {
+            deed_case_id: $('gdcId').value.trim(), title: $('gdcTitle').value.trim(), city: $('gdcCity').value,
+            reg_plaque: $('gdcPlaque').value.trim(), stage: $('gdcStage').value,
+            action_status: $('gdcActStatus').value, followup_status: $('gdcFuStatus').value,
+            action_summary: $('gdcActSummary').value.trim(), next_action: $('gdcNextAct').value.trim(),
+            external_ref_no: $('gdcRefNo').value.trim(), deed_serial: $('gdcSerial').value.trim(),
+            last_followup_jalali: $('gdcLastFu').value.trim(), next_followup_jalali: $('gdcNextFu').value.trim(),
+          });
+          $('govDeedModal')?.classList.add('hidden'); await refreshGovDeeds();
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+
+      async function refreshEngVisits() {
+        if (!state.live) return;
+        try { engCache = (await apiCall('admin_listEngCouncilVisits')) || []; renderEngVisits(); } catch (e) { console.warn('eng:', e.message); }
+      }
+      function renderEngVisits() {
+        const all = engCache || [];
+        const unreg = all.filter((r) => !r.portal_registered).length;
+        const hseCnt = all.filter((r) => String(r.visit_type || '').includes('HSE')).length;
+        if ($('engKpiStrip')) {
+          $('engKpiStrip').innerHTML =
+            '<div class="prj-kpi-card" style="border-top-color:#0369a1;"><strong>' + toFa(all.length) + ' بازدید</strong><span>کل گزارش‌های ماده ۳۴، ۳۵ و HSE</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:#059669;"><strong>' + toFa(hseCnt) + ' مورد</strong><span>بازدید دوره‌ای HSE</span></div>' +
+            '<div class="prj-kpi-card" style="border-top-color:' + (unreg > 0 ? '#dc2626' : '#15803d') + ';"><strong>' + toFa(unreg) + ' مورد</strong><span>' + (unreg > 0 ? 'منتظر ثبت در سامانه' : 'همگی ثبت‌شده ✅') + '</span></div>';
+        }
+        const rows = all.filter((r) => {
+          if (engFilter === 'all') return true;
+          if (engFilter === 'unreg') return !r.portal_registered;
+          return String(r.visit_type || '').includes(engFilter);
+        });
+        if ($('engVisitsBody')) {
+          $('engVisitsBody').innerHTML = rows.length ? rows.map((r) =>
+            '<tr><td><div dir="ltr" style="font-weight:800;">' + esc(r.eng_visit_id) + '</div><span class="pill pill-info" style="font-size:.67rem;">' + esc(r.visit_type) + '</span></td>' +
+            '<td style="font-size:.78rem;"><strong>' + esc(r.project_title) + '</strong><div class="muted">' + esc(r.city) + (r.supervisor_engineer ? (' • ناظر: ' + esc(r.supervisor_engineer)) : '') + (r.owner_or_builder ? (' • ' + esc(r.owner_or_builder)) : '') + '</div></td>' +
+            '<td style="font-size:.76rem;">' + toFa(esc(r.visit_date_jalali)) + (r.period_label ? ('<div>' + esc(r.period_label) + '</div>') : '') + (r.next_visit_jalali ? ('<div class="' + (r.is_next_overdue ? 'pill pill-danger' : 'muted') + '" style="font-size:.67rem;">بعدی: ' + toFa(esc(r.next_visit_jalali)) + '</div>') : '') + '</td>' +
+            '<td style="font-size:.76rem;"><strong>' + esc(r.result_status) + '</strong>' + (r.report_no ? (' (ش: ' + esc(r.report_no) + ')') : '') + '<div class="muted">' + esc(r.report_summary || '') + '</div></td>' +
+            '<td>' + (r.portal_registered ? ('<span class="pill pill-ok" style="font-size:.69rem;">✅ ثبت‌شده</span><div class="muted" style="font-size:.67rem;">' + toFa(esc(r.portal_reg_date_jalali || '')) + '</div>') : ('<button type="button" class="btn btn-primary" style="padding:3px 7px;font-size:.69rem;background:#0f766e;" onclick="window.__engMarkReg(\'' + esc(r.eng_visit_id) + '\')">✅ ثبت شد در سامانه</button>')) + '</td>' +
+            '<td><button type="button" class="btn btn-outline" style="padding:2px 6px;font-size:.7rem;" onclick="window.__engEdit(\'' + esc(r.eng_visit_id) + '\')">✏️</button></td></tr>'
+          ).join('') : '<tr><td colspan="6" class="muted" style="text-align:center; padding:18px;">موردی یافت نشد.</td></tr>';
+        }
+      }
+      window.__engMarkReg = async (id) => {
+        try { await apiCall('admin_markEngCouncilPortalRegistered', { eng_visit_id: id }); await refreshEngVisits(); } catch (e) { alert('خطا: ' + e.message); }
+      };
+      window.__engEdit = (id) => {
+        const r = (engCache || []).find((x) => x.eng_visit_id === id); if (!r) return;
+        $('engId').value = r.eng_visit_id; $('engType').value = r.visit_type || 'ماده ۳۵ قانون نظام مهندسی';
+        $('engCity').value = r.city || 'بابلسر'; $('engProj').value = r.project_title || '';
+        $('engPlaque').value = r.reg_plaque || ''; $('engPeriod').value = r.period_label || '';
+        $('engOwner').value = r.owner_or_builder || ''; $('engSup').value = r.supervisor_engineer || '';
+        $('engDate').value = r.visit_date_jalali || ''; $('engNextDate').value = r.next_visit_jalali || '';
+        $('engResult').value = r.result_status || 'منطبق / عادی'; $('engReportNo').value = r.report_no || '';
+        $('engSummary').value = r.report_summary || ''; $('engPortalReg').checked = Boolean(r.portal_registered);
+        $('engPortalTrack').value = r.portal_tracking_no || '';
+        $('engVisitModal')?.classList.remove('hidden');
+      };
+      $('engFilterChips')?.querySelectorAll('[data-eng-f]').forEach((b) => {
+        b.addEventListener('click', () => {
+          engFilter = b.dataset.engF;
+          $('engFilterChips').querySelectorAll('[data-eng-f]').forEach((x) => { x.className = 'btn ' + (x === b ? 'btn-primary' : 'btn-outline'); });
+          renderEngVisits();
+        });
+      });
+      $('btnNewEngVisit')?.addEventListener('click', () => { $('engVisitForm')?.reset(); $('engId').value = ''; $('engVisitModal')?.classList.remove('hidden'); });
+      $('btnCloseEngModal')?.addEventListener('click', () => $('engVisitModal')?.classList.add('hidden'));
+      $('btnRefreshEngVisits')?.addEventListener('click', refreshEngVisits);
+      $('tabBtnEngCouncil')?.addEventListener('click', () => { if (!engCache) refreshEngVisits(); });
+      $('engVisitForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('admin_upsertEngCouncilVisit', {
+            eng_visit_id: $('engId').value.trim(), visit_type: $('engType').value, city: $('engCity').value,
+            project_title: $('engProj').value.trim(), reg_plaque: $('engPlaque').value.trim(),
+            period_label: $('engPeriod').value.trim(), owner_or_builder: $('engOwner').value.trim(),
+            supervisor_engineer: $('engSup').value.trim(), visit_date_jalali: $('engDate').value.trim(),
+            next_visit_jalali: $('engNextDate').value.trim(), result_status: $('engResult').value,
+            report_no: $('engReportNo').value.trim(), report_summary: $('engSummary').value.trim(),
+            portal_registered: Boolean($('engPortalReg').checked), portal_tracking_no: $('engPortalTrack').value.trim(),
+          });
+          $('engVisitModal')?.classList.add('hidden'); await refreshEngVisits();
+        } catch (err) { alert('خطا: ' + err.message); }
+      });
+
       function renderArchive() {
         const body = $('archiveBody');
         if (!body) return;
@@ -12402,7 +12661,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v164</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v165</span>
   </footer>
 </body>
 </html>
