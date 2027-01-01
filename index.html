@@ -80,6 +80,43 @@
     .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.54);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
     .modal-overlay-top{align-items:flex-start;padding:18px}
     .ml-tab-btn.is-active{background:#0f766e;color:#fff;border-color:#0f766e}
+    /* سوییچر زیبا و واضح بین «کارهای امروز» و «همه ابزارها» */
+    .mode-switcher-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      padding:8px 12px;margin:0 0 12px 0;
+      background:#ffffff;border:1px solid var(--line);border-radius:14px;
+      box-shadow:0 2px 10px rgba(15,23,42,.05);
+    }
+    .mode-seg{
+      display:inline-flex;align-items:center;gap:4px;padding:4px;
+      background:#f1f5f9;border-radius:12px;border:1px solid #e2e8f0;
+    }
+    .mode-seg-btn{
+      border:0;background:transparent;color:#475569;font-family:inherit;font-size:.84rem;font-weight:700;
+      padding:7px 16px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+      transition:all .18s ease;white-space:nowrap;
+    }
+    .mode-seg-btn:hover{color:#0f172a;background:rgba(255,255,255,.7);}
+    .mode-seg-btn.is-active-today{
+      background:linear-gradient(135deg,#0f766e,#0d9488);color:#ffffff;
+      box-shadow:0 3px 10px rgba(15,118,110,.28);
+    }
+    .mode-seg-btn.is-active-full{
+      background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#ffffff;
+      box-shadow:0 3px 10px rgba(37,99,235,.26);
+    }
+    .mode-hint{font-size:.78rem;color:#64748b;display:flex;align-items:center;gap:6px;}
+    body.is-locked #modeSwitcherBar,
+    body.is-locked #mlStrip{display:none !important;}
+    body.is-focus #mlStrip{display:flex;}
+    body.is-focus #mlStrip.hidden{display:none !important;}
+    @media (max-width:640px){
+      .mode-switcher-bar{padding:8px 10px;justify-content:center;}
+      .mode-seg{width:100%;}
+      .mode-seg-btn{flex:1;justify-content:center;padding:8px 10px;font-size:.82rem;}
+      .mode-hint{display:none;}
+    }
+
     @media (max-width:760px){.pf-grid-3,.pf-grid-2{grid-template-columns:1fr}.pf-field label{min-height:auto}.ml-strip{padding:8px 10px}}
 </style>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -805,22 +842,14 @@
     </div>
 
     <!-- ==================== نمای ساده و خلوت روزانه (بدون حذف هیچ قابلیتی) ==================== -->
-    <div id="focusView">
-      <div id="focusRoleSubtitle" class="muted" style="margin-bottom:14px; font-size:0.88rem;"></div>
-      <div class="focus-grid-3" id="focusStatsRow"></div>
-      <div id="focusMainList"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; justify-content:center;" id="focusQuickActions"></div>
-    </div>
-
-    <div class="status-strip">
-      <div id="modeInfo">وضعیت فعلی: <span class="pill pill-warn">فایلی بارگذاری نشده</span></div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline hidden" id="btnFocusBrief" style="padding:5px 11px; font-size:0.8rem;">گزارش تمرکز امروز</button>
-        <button type="button" class="btn btn-outline hidden" id="btnWeeklyAiBrief" style="padding:5px 11px; font-size:0.8rem;">تحلیل هفتگی</button>
-        <div class="muted" id="snapshotTime" style="font-size:0.78rem;"></div>
+    <!-- سوییچر یک‌پارچه و چشم‌نواز بین «کارهای امروز» و «همه ابزارها» -->
+    <div id="modeSwitcherBar" class="mode-switcher-bar" role="navigation" aria-label="تغییر نمای کاری">
+      <div class="mode-seg" role="tablist">
+        <button type="button" role="tab" class="mode-seg-btn" id="btnSegToday" aria-selected="false">☀️ کارهای امروز</button>
+        <button type="button" role="tab" class="mode-seg-btn" id="btnSegFull" aria-selected="true">🧰 همه ابزارها</button>
       </div>
+      <div class="mode-hint" id="modeHintText">در حال نمایش تمام ابزارها و گزارش‌های مدیریتی</div>
     </div>
-    <div id="weeklyAiBox" class="card hidden" style="border-right:4px solid var(--brand); background:#f8fafc;"></div>
 
     <!-- نوار آموزش کوتاه و اختیاری همکاران (Micro-Learning یک‌خطی، نقش‌محور و غیراجباری) -->
     <div id="mlStrip" class="ml-strip hidden" role="region" aria-label="نکته کوتاه آموزشی امروز">
@@ -837,6 +866,23 @@
         <button type="button" class="ml-btn ml-btn-x" id="btnMlHideToday" title="فعلاً امروز پنهان شود (بدون جریمه یا تکرار)" aria-label="پنهان کردن نکته امروز">×</button>
       </div>
     </div>
+
+    <div id="focusView">
+      <div id="focusRoleSubtitle" class="muted" style="margin-bottom:14px; font-size:0.88rem;"></div>
+      <div class="focus-grid-3" id="focusStatsRow"></div>
+      <div id="focusMainList"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; justify-content:center;" id="focusQuickActions"></div>
+    </div>
+
+    <div class="status-strip">
+      <div id="modeInfo">وضعیت فعلی: <span class="pill pill-warn">فایلی بارگذاری نشده</span></div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline hidden" id="btnFocusBrief" style="padding:5px 11px; font-size:0.8rem;">گزارش تمرکز امروز</button>
+        <button type="button" class="btn btn-outline hidden" id="btnWeeklyAiBrief" style="padding:5px 11px; font-size:0.8rem;">تحلیل هفتگی</button>
+        <div class="muted" id="snapshotTime" style="font-size:0.78rem;"></div>
+      </div>
+    </div>
+    <div id="weeklyAiBox" class="card hidden" style="border-right:4px solid var(--brand); background:#f8fafc;"></div>
 
     <div class="kpis">
       <div class="kpi"><span>کل موارد باز</span><strong id="kpiTotal">۰</strong></div>
@@ -4803,9 +4849,38 @@
         const isFocus = document.body.classList.contains('is-focus');
         const btn = $('btnToggleFullMode');
         const btnBar = $('btnToggleFullModeBar');
-        if (btn) btn.textContent = isFocus ? 'همه ابزارها' : 'نمای ساده روزانه';
-        if (btnBar) btnBar.textContent = isFocus ? '⋯ همه ابزارها (نمای کامل)' : '✨ نمای ساده روزانه';
+        const segT = $('btnSegToday');
+        const segF = $('btnSegFull');
+        const hint = $('modeHintText');
+        if (btn) btn.textContent = isFocus ? '🧰 همه ابزارها' : '☀️ کارهای امروز';
+        if (btnBar) btnBar.textContent = isFocus ? '🧰 همه ابزارها (نمای کامل)' : '☀️ کارهای امروز';
+        if (segT) {
+          segT.classList.toggle('is-active-today', isFocus);
+          segT.setAttribute('aria-selected', String(isFocus));
+        }
+        if (segF) {
+          segF.classList.toggle('is-active-full', !isFocus);
+          segF.setAttribute('aria-selected', String(!isFocus));
+        }
+        if (hint) {
+          hint.textContent = isFocus
+            ? 'نمای متمرکز روزانه — اولویت‌های فوری و نکته کوتاه امروز'
+            : 'در حال نمایش تمام ابزارها، کارتابل‌ها و گزارش‌های مدیریتی';
+        }
       }
+      function setFocusMode(wantFocus) {
+        if (wantFocus) {
+          document.body.classList.add('is-focus');
+          if (typeof renderFocusHome === 'function') renderFocusHome();
+        } else {
+          document.body.classList.remove('is-focus');
+        }
+        syncFocusToggleLabel();
+        if (typeof syncWorkspaceTabs === 'function') syncWorkspaceTabs();
+        if (window.__mlLoadFeed) window.__mlLoadFeed(false);
+      }
+      $('btnSegToday')?.addEventListener('click', () => setFocusMode(true));
+      $('btnSegFull')?.addEventListener('click', () => setFocusMode(false));
 
       function toggleFocusFullMode() {
         document.body.classList.toggle('is-focus');
@@ -13275,7 +13350,7 @@
     })();
   </script>
   <footer class="no-print" style="text-align:center; padding:12px 16px 20px; font-size:0.74rem; color:#64748b;">
-    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v175</span>
+    اداره راه و شهرسازی شهرستان بابلسر و فریدونکنار | <span dir="ltr">v176</span>
   </footer>
 </body>
 </html>
